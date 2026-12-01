@@ -3,22 +3,22 @@
     {
       "id": "livetip",
       "name": "直播提示",
-      "version": "1.9.1",
-      "download": "https://fgexpig.cc/plugins/livetip.zip?v=1.9.1",
-      "preview": "https://fgexpig.cc/plugins/previews/livetip.webp?v=1.9.1",
-      "sha256": "4099f33d16f9ccf1503b62e0e50e1d9b91a6afdb272aa29e057f4146498b3c72",
+      "version": "2.0.0",
+      "download": "https://fgexpig.cc/plugins/livetip.zip?v=2.0.0",
+      "preview": "https://fgexpig.cc/plugins/previews/livetip.webp?v=2.0.0",
+      "sha256": "a6965b2d1931ef2daf526e1bc8bcf3ef5d778ca88360c6f67b5901059de4fbd2",
       "author": "FGSteam团队",
-      "updated": "2026-11-06"
+      "updated": "2026-12-01"
     },
     {
       "id": "jfes110game",
       "name": "打地鼠",
-      "version": "1.2.1",
-      "download": "https://fgexpig.cc/plugins/jfes110game.zip?v=1.2.1",
-      "preview": "https://fgexpig.cc/plugins/previews/jfes110game.webp?v=1.2.1",
-      "sha256": "4b7fb3cda0870983375fc1433b1be8d546b1775aed25cc7d7328b02d088e5271",
+      "version": "1.2.2",
+      "download": "https://fgexpig.cc/plugins/jfes110game.zip?v=1.2.2",
+      "preview": "https://fgexpig.cc/plugins/previews/jfes110game.webp?v=1.2.2",
+      "sha256": "d36b8bdb3904bc85f3aea3bf7657e21d466b2ee50e06064e1c1b5e5c0d29a664",
       "author": "2026糖豆人拜年纪制作组",
-      "updated": "2026-11-02"
+      "updated": "2026-12-01"
     },
     {
       "id": "draw",
@@ -33,12 +33,12 @@
     {
       "id": "zhubiao",
       "name": "猪标",
-      "version": "1.3",
-      "download": "https://fgexpig.cc/plugins/zhubiao.zip?v=1.3",
-      "preview": "https://fgexpig.cc/plugins/previews/zhubiao.webp?v=1.3",
-      "sha256": "571217c36063aae82c7c4ab7c46790155a31cae7ec36da2a191ff22f279a174a",
+      "version": "1.5",
+      "download": "https://fgexpig.cc/plugins/zhubiao.zip?v=1.5",
+      "preview": "https://fgexpig.cc/plugins/previews/zhubiao.webp?v=1.5",
+      "sha256": "eabb12104e15d385ac5406b13e8c36e4056aa49bd07f5ca7f72041ce0b10370e",
       "author": "苏沐沐_Official、杰某official",
-      "updated": "2026-06-09"
+      "updated": "2026-12-01"
     },
     {
       "id": "gacha",
