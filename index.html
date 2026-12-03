@@ -2,384 +2,251 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<title>探索的猪仔官方网站</title>
-<meta name="description" content="探索的猪仔官方网站：收录糖豆人拜年纪、奥林PIG运动会、煎炸镇等系列活动的资料。">
-<meta name="application-name" content="探索的猪仔官方网站">
+<!-- 线上根路径直接渲染 web/ 里的新版；所有相对资源仍指向 web/ 内部与仓库根媒体目录 -->
+<base href="/web/">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FGSteam</title>
+<meta name="description" content="FGSteam 桌面版官网。把活动、商店、库存、社区与插件，收进同一个窗口。">
+<meta name="application-name" content="FGSteam">
+<meta name="theme-color" content="#08090c">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="探索的猪仔官方网站">
-<meta property="og:title" content="探索的猪仔官方网站">
-<meta property="og:description" content="探索的猪仔官方网站：收录糖豆人拜年纪、奥林PIG运动会、煎炸镇等系列活动的资料。">
-<meta name="twitter:card" content="summary">
-<link rel="icon" href="favicon.ico?v=7" type="image/x-icon">
-<link rel="shortcut icon" href="favicon.ico?v=7">
-<link rel="apple-touch-icon" href="favicon.ico?v=7">
-<link rel="stylesheet" href="css/style.css?v=20261104lb1">
+<meta property="og:site_name" content="FGSteam">
+<meta property="og:title" content="FGSteam · FGEXPIG">
+<meta property="og:description" content="一场活动，一个社区，一整个桌面。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/data/media.js"></script>
 </head>
 <body>
 
-<!-- 启动视频与进入页 -->
-<div class="startup-overlay" id="startupOverlay" hidden>
-  <video class="startup-video" id="startupVideo" src="wallpaper/start.mp4" playsinline preload="none"></video>
-  <!-- 开场图片序列：logo/1~5 每张 3 秒（含淡入淡出），播放完才进入登录页 -->
-  <img class="startup-splash-art" id="startupSplashA" alt="" draggable="false" hidden>
-  <img class="startup-splash-art" id="startupSplashB" alt="" draggable="false" hidden>
-  <div class="startup-sync" id="startupSync" hidden>
-    <p class="startup-sync-text">DOWNLOADING</p>
-    <div class="startup-sync-row">
-      <div class="startup-sync-bar"><i class="startup-sync-fill" id="startupSyncFill"></i></div>
-      <span class="startup-sync-count" id="startupSyncCount">0 / 0</span>
-    </div>
-  </div>
-  <div class="startup-audio-start" id="startupAudioStart" hidden>点击播放视频</div>
-  <div class="startup-landing" id="startupLanding" hidden>
-    <img class="startup-logo" id="startupLogo" alt="活动 Logo" draggable="false" loading="eager" decoding="async" hidden>
-    <div class="startup-press">PRESS ANY BUTTON</div>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<div class="curtain" id="curtain" aria-hidden="true">
+  <div class="curtain-core">
+    <span class="curtain-mark"><i></i><i></i><i></i></span>
+    <span class="curtain-name">FGSteam</span>
+    <span class="curtain-bar"><i></i></span>
   </div>
 </div>
-
-<!-- 壁纸层（新层覆盖旧层淡入） -->
-<div class="bg-layer" id="bgA"></div>
-<div class="bg-layer" id="bgB"></div>
-<div class="bg-tint"></div>
-
-<!-- 页面容器：每个 logo 对应一个 page，data-page 以 logo 名为唯一标识 -->
-<main id="pages"></main>
-
-<!-- 顶部区域：左（用户/等级/称号） · 中（三大导航） · 右（曲名/专辑） -->
-<header class="topbar" id="topbar">
-  <!-- 中部导航 -->
-  <nav class="topnav" id="topnav"></nav>
-
-  <!-- 顶栏两侧按键提示：直接挂在顶栏上，不参与导航内部布局 -->
-  <img class="topbar-key-icon topbar-key-icon-left key-icon" data-key-icon-action="prevNav" alt="" aria-hidden="true" draggable="false">
-  <img class="topbar-key-icon topbar-key-icon-right key-icon" data-key-icon-action="nextNav" alt="" aria-hidden="true" draggable="false">
-
-  <!-- 顶栏两侧按键提示：直接挂在顶栏上，不参与导航内部布局 -->
-
-  <!-- 外屏模式：顶栏中央分页操作栏 -->
-  <div class="top-actions" id="topActions" hidden>
-    <button class="top-action-button top-action-left" id="topActionLeft" type="button" aria-label="返回"></button>
-    <nav class="topnav top-action-nav" id="topActionNav" aria-label="页面分页"></nav>
-    <button class="top-action-button top-action-right" id="topActionRight" type="button" aria-label="页面操作"></button>
-  </div>
-
-  <!-- 外屏模式：活动 logo 入口（外屏不再显示） -->
-
-  <!-- 主页顶栏统计：左侧 游玩/点赞/点踩，右侧 点赞率/赞踩比（数据来自暂停菜单原来的 5 项） -->
-  <div class="tb-stats tb-stats-left" id="homeStatsLeft">
-    <div class="pause-stat-item"><span class="pause-stat-value" data-stat="plays">N/A</span><span class="pause-stat-label"><span class="pause-stat-scope">全地图</span>游玩数</span></div>
-    <span class="pause-stat-divider" aria-hidden="true"></span>
-    <div class="pause-stat-item"><span class="pause-stat-value" data-stat="likes">N/A</span><span class="pause-stat-label"><span class="pause-stat-scope">全地图</span>点赞数</span></div>
-    <span class="pause-stat-divider" aria-hidden="true"></span>
-    <div class="pause-stat-item"><span class="pause-stat-value" data-stat="dislikes">N/A</span><span class="pause-stat-label"><span class="pause-stat-scope">全地图</span>点踩数</span></div>
-  </div>
-  <div class="tb-stats tb-stats-right" id="homeStatsRight">
-    <div class="pause-stat-item"><span class="pause-stat-value" data-stat="dislikeRate">N/A</span><span class="pause-stat-label"><span class="pause-stat-scope">全地图</span>点踩率</span></div>
-    <span class="pause-stat-divider" aria-hidden="true"></span>
-    <div class="pause-stat-item"><span class="pause-stat-value" data-stat="likeRate">N/A</span><span class="pause-stat-label"><span class="pause-stat-scope">全地图</span>点赞率</span></div>
-    <span class="pause-stat-divider" aria-hidden="true"></span>
-    <div class="pause-stat-item"><span class="pause-stat-value" data-stat="likeRatio">N/A</span><span class="pause-stat-label"><span class="pause-stat-scope">全地图</span>赞踩比</span></div>
-  </div>
-</header>
-
-<!-- 底栏右侧：当前播放曲目 + 播放/暂停按键（与左下角提示同一套 key-hint 样式） -->
-<button class="now-playing key-hint-button bottom-key-hint" id="nowPlaying" type="button" data-key-hint-action="toggleMusic" aria-label="播放/暂停">
-  <span class="key-hint-label bottom-key-hint-label" id="playerName">未播放</span>
-  <img class="key-icon key-hint-icon" data-key-icon-action="toggleMusic" alt="" aria-hidden="true" draggable="false">
-</button>
-
-<!-- 访客用户：点头像弹出的下拉菜单（登录 / 设置 / 退出至菜单），访客不进入暂停菜单 -->
-<div class="guest-menu" id="guestMenu" role="menu" aria-hidden="true">
-  <button class="guest-menu-item" id="guestMenuLogin" type="button" role="menuitem"><span>登录</span></button>
-  <button class="guest-menu-item" id="guestMenuSettings" type="button" role="menuitem"><span>设置</span></button>
-  <button class="guest-menu-item" id="guestMenuExit" type="button" role="menuitem"><span>退出至菜单</span></button>
-</div>
-
-
-<!-- 底部 logo 刻度槽 -->
-<div class="dock-wrap">
-  <div class="dock" id="dock">
-    <div class="dock-track" id="dockTrack"></div>
-    <div class="dock-selected-frame" id="dockSelectedFrame" aria-hidden="true"></div>
-  </div>
-  <img class="dock-side-key dock-side-key-left key-icon" data-key-icon-action="prevActivity" alt="" aria-hidden="true" draggable="false">
-  <img class="dock-side-key dock-side-key-right key-icon" data-key-icon-action="nextActivity" alt="" aria-hidden="true" draggable="false">
-  <div class="ruler" aria-hidden="true"></div>
-  <div class="ruler-major" aria-hidden="true"></div>
-</div>
-
-<!-- 左下角按键提示 -->
-<div class="bottom-key-hints" id="bottomKeyHints"></div>
-
-
-<!-- 内屏活动选择页 -->
-
-<!-- 全屏暂停菜单 -->
-<section class="pause-menu" id="pauseMenu" aria-hidden="true">
-  <!-- 网页价值（Tokens）= 固定基数 5,877,718,906 + 截图里的数值，填两数之和；改完同步 app.html，再运行 build\tools\rebuild-desktop-manifest.bat -->
-  <!-- 暂停菜单顶部：全地图统计（exe 独占，5 项，中间 4 条分割线） -->
-    <!-- 左下角版本号（按键 + 文字，点击或按 V / RS / R3 进入更新日志） -->
-  <div class="sidebar-inner pause-menu-inner">
-
-
-    <div class="sidebar-panel account-page" id="panelAccounts" hidden>
-      <div class="account-topbar"></div>
-      <div class="account-bottom-actions" id="accountBottomActions">
-        <button class="settings-back" id="accountBackBottom" type="button">
-          <img class="key-icon settings-back-icon" data-key-icon-action="subpageBack" alt="" aria-hidden="true" draggable="false">
-          <span class="settings-back-label">返回</span>
-        </button>
-        <button class="settings-back account-logout-top" id="accountLogoutTop" type="button">
-          <img class="key-icon settings-back-icon" data-key-icon-action="logoutAccount" alt="" aria-hidden="true" draggable="false">
-          <span class="settings-back-label">退出登录</span>
-        </button>
-      </div>
-      <div class="account-page-center">
-        <form class="account-login-card" id="accountLoginForm">
-          <div class="account-login-title">登录</div>
-          <div class="account-login-fields">
-            <input class="login-input" id="accountLoginUser" type="text" placeholder="账号" autocomplete="username">
-            <input class="login-input" id="accountLoginPass" type="password" placeholder="密码" autocomplete="current-password">
-            <div class="login-error" id="accountLoginError"></div>
-            <div class="login-actions">
-              <button class="login-cancel" id="accountLoginClear" type="button">取消</button>
-              <button class="login-btn" id="accountLoginSubmit" type="submit">确认</button>
-            </div>
-          </div>
-        </form>
-        <div class="account-login-note">本网站的账号系统仅向“煎炸的豬”的社群成员提供，故不开放注册系统！</div>
-      </div>
-    </div>
-    <div class="sidebar-panel settings-page" id="panelSettings" hidden>
-      <div class="settings-topnav">
-        <img class="settings-topnav-key settings-topnav-key-left key-icon" data-key-icon-action="prevNav" alt="" aria-hidden="true" draggable="false">
-        <nav class="topnav settings-tabs" aria-label="设置分类">
-          <div class="topnav-thumb no-anim">
-            <div class="topnav-thumb-inner"></div>
-          </div>
-          <button class="topnav-item settings-tab active is-active" type="button" data-settings-tab="interface">
-            <img class="topnav-item-effect" alt="" aria-hidden="true">
-            <span class="topnav-item-label">界面</span>
-          </button>
-          <button class="topnav-item settings-tab" type="button" data-settings-tab="display">
-            <img class="topnav-item-effect" alt="" aria-hidden="true">
-            <span class="topnav-item-label">显示</span>
-          </button>
-          <button class="topnav-item settings-tab" type="button" data-settings-tab="control">
-            <img class="topnav-item-effect" alt="" aria-hidden="true">
-            <span class="topnav-item-label">控制</span>
-          </button>
-          <button class="topnav-item settings-tab" type="button" data-settings-tab="language">
-            <img class="topnav-item-effect" alt="" aria-hidden="true">
-            <span class="topnav-item-label">语言</span>
-          </button>
-          <button class="topnav-item settings-tab" type="button" data-settings-tab="sponsor">
-            <img class="topnav-item-effect" alt="" aria-hidden="true">
-            <span class="topnav-item-label">赞助</span>
-          </button>
-          <button class="topnav-item settings-tab" type="button" data-settings-tab="other">
-            <img class="topnav-item-effect" alt="" aria-hidden="true">
-            <span class="topnav-item-label">其他</span>
-          </button>
-        </nav>
-        <img class="settings-topnav-key settings-topnav-key-right key-icon" data-key-icon-action="nextNav" alt="" aria-hidden="true" draggable="false">
-      </div>
-      <div class="settings-bottom-actions" id="settingsBottomActions">
-        <button class="settings-back" id="settingsBack" type="button">
-          <img class="key-icon settings-back-icon" data-key-icon-action="subpageBack" alt="" aria-hidden="true" draggable="false">
-          <span class="settings-back-label">返回</span>
-        </button>
-        <div class="settings-bottom-hints" id="settingsBottomHints"></div>
-      </div>
-      <div class="settings-layout">
-        <div class="settings-left">
-          <section class="settings-section" data-settings-panel="display">
-            <div class="sidebar-list theme-list">
-              <div class="theme-control toggle-option" id="performanceModeCard" role="button" tabindex="0">
-                <span class="settings-card-label">性能模式</span>
-                <div class="settings-card-control">
-                  <span class="theme-value" id="performanceModeVal">关闭</span>
-                  <input class="theme-toggle" id="performanceMode" type="checkbox" role="switch" aria-label="性能模式">
-                </div>
-              </div>
-              <div class="theme-control" id="desktopQualityCard">
-                <span class="settings-card-label">画质</span>
-                <div class="settings-card-control">
-                  <span class="theme-value" id="imageQualityVal">极低</span>
-                  <div class="settings-stepper">
-                    <button class="settings-step-btn" id="imageQualityPrev" type="button" aria-label="降低画质">‹</button>
-                    <button class="settings-step-btn" id="imageQualityNext" type="button" aria-label="提高画质">›</button>
-                  </div>
-                  <select class="theme-select settings-native-select" id="imageQuality" aria-label="画质" hidden>
-                    <option value="1">极低</option>
-                    <option value="2">低</option>
-                    <option value="3">中</option>
-                    <option value="4">高</option>
-                    <option value="5">极高</option>
-                  </select>
-                </div>
-              </div>
-              <div class="quality-category-list" id="qualityCategoryList"></div>
-            </div>
-          </section>
-          <section class="settings-section" data-settings-panel="control" hidden>
-            <div class="sidebar-list theme-list keybind-list" id="keybindList"></div>
-          </section>
-          <section class="settings-section" data-settings-panel="language" hidden>
-            <div class="sidebar-list font-list" id="languageList"></div>
-          </section>
-          <section class="settings-section" data-settings-panel="sponsor" hidden>
-            <div class="sidebar-list theme-list">
-              <button class="theme-control sponsor-option" type="button" data-sponsor-image="wallpaper/wx.png">
-                <span class="settings-card-label">使用微信支付</span>
-                <span class="sponsor-arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
-                </span>
-              </button>
-              <button class="theme-control sponsor-option" type="button" data-sponsor-image="wallpaper/zfb.jpg">
-                <span class="settings-card-label">使用支付宝支付</span>
-                <span class="sponsor-arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
-                </span>
-              </button>
-              <div class="theme-control sponsor-account">
-                <span class="settings-card-label">使用贝宝支付（付款至NTKSCurseN@outlook.com账户）</span>
-              </div>
-            </div>
-          </section>
-          <section class="settings-section" data-settings-panel="other" hidden>
-            <div class="sidebar-list theme-list">
-              <div class="theme-control" id="fortuneModeCard">
-                <span class="settings-card-label">每日运势</span>
-                <div class="settings-card-control">
-                  <span class="theme-value" id="fortuneModeVal">开启</span>
-                  <div class="settings-stepper">
-                    <button class="settings-step-btn" id="fortuneModePrev" type="button" aria-label="上一个">‹</button>
-                    <button class="settings-step-btn" id="fortuneModeNext" type="button" aria-label="下一个">›</button>
-                  </div>
-                </div>
-              </div>
-              <div class="theme-control toggle-option" id="autoDownloadCard" role="button" tabindex="0">
-                <span class="settings-card-label">自动下载更新</span>
-                <div class="settings-card-control">
-                  <span class="theme-value" id="autoDownloadVal">开启</span>
-                  <input class="theme-toggle" id="autoDownload" type="checkbox" role="switch" aria-label="自动下载更新">
-                </div>
-              </div>
-              <button class="theme-control sponsor-option" id="settingsCheckUpdate" type="button">
-                <span class="settings-card-label">检查 FGSteam 更新</span>
-                <span class="sponsor-arrow" aria-hidden="true">›</span>
-              </button>
-              <button class="theme-control sponsor-option" id="settingsBackup" type="button">
-                <span class="settings-card-label">备份恢复</span>
-                <span class="sponsor-arrow" aria-hidden="true">›</span>
-              </button>
-              <button class="theme-control sponsor-option" id="settingsLogout" type="button">
-                <span class="settings-card-label">退出登录</span>
-                <span class="sponsor-arrow" aria-hidden="true">›</span>
-              </button>
-              <button class="theme-control sponsor-option" id="settingsExitToMenu" type="button">
-                <span class="settings-card-label">退出至菜单</span>
-                <span class="sponsor-arrow" aria-hidden="true">›</span>
-              </button>
-              <button class="theme-control sponsor-option" id="settingsQuit" type="button">
-                <span class="settings-card-label">退出</span>
-                <span class="sponsor-arrow" aria-hidden="true">›</span>
-              </button>
-            </div>
-          </section>
-          <section class="settings-section" data-settings-panel="interface" hidden>
-            <div class="sidebar-list theme-list">
-              <div class="theme-control">
-                <span class="settings-card-label">亮度</span>
-                <div class="settings-card-control">
-                  <span class="theme-value" id="wallpaperDimVal">0%</span>
-                  <input class="theme-range" id="wallpaperDim" type="range" min="0" max="70" step="1" value="0">
-                </div>
-              </div>
-              <div class="theme-control">
-                <span class="settings-card-label">模糊度</span>
-                <div class="settings-card-control">
-                  <span class="theme-value" id="cardBlurVal">1px</span>
-                  <input class="theme-range" id="cardBlur" type="range" min="0" max="24" step="1" value="1">
-                </div>
-              </div>
-              <div class="theme-control" id="fxLevelControl">
-                <span class="settings-card-label">沉浸光效</span>
-                <div class="settings-card-control">
-                  <span class="theme-value" id="fxLevelVal">3级</span>
-                  <input class="theme-range" id="fxLevel" type="range" min="0" max="3" step="1" value="3">
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-        <aside class="settings-description" id="settingsDescription">
-          <h3 id="settingsDescriptionTitle">显示</h3>
-          <p id="settingsDescriptionText">调整壁纸亮度、卡片模糊、性能模式和画质。</p>
-          <h4 class="settings-description-subtitle" id="settingsDescriptionSubtitle" hidden></h4>
-          <p id="settingsDescriptionExtra" hidden></p>
-        </aside>
-      </div>
-    </div>
-
-
-  </div>
-</section>
-
-<!-- 侧边栏遮罩 -->
-<div class="sidebar-mask" id="sidebarMask"></div>
-
-<!-- 赞助二维码弹窗 -->
-<div class="sponsor-overlay" id="sponsorOverlay" hidden>
-  <img id="sponsorImage" alt="赞助二维码">
-</div>
-
-<!-- 登录弹窗 -->
-<div class="login-overlay" id="loginOverlay">
-  <div class="login-dialog">
-    <div class="login-title">账号登录</div>
-    <input class="login-input" id="loginUser" type="text" placeholder="账号" autocomplete="username">
-    <input class="login-input" id="loginPass" type="password" placeholder="密码" autocomplete="current-password">
-    <div class="login-error" id="loginError"></div>
-    <div class="login-actions">
-      <button class="login-cancel" id="loginCancel" type="button">取消</button>
-      <button class="login-btn" id="loginSubmit" type="button">确认</button>
-    </div>
-    <button class="login-logout" id="loginLogout" type="button">退出登录</button>
-  </div>
-</div>
-
-<!-- 按键图标统一白描边：基于 alpha 形态膨胀，避免多向阴影造成视觉偏心 -->
-<svg class="key-icon-filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
-  <defs>
-    <filter id="key-icon-outline" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-      <feMorphology in="SourceAlpha" operator="dilate" radius="1" result="expanded"></feMorphology>
-      <feFlood flood-color="#fff" result="white"></feFlood>
-      <feComposite in="white" in2="expanded" operator="in" result="outline"></feComposite>
-      <feMerge>
-        <feMergeNode in="outline"></feMergeNode>
-        <feMergeNode in="SourceGraphic"></feMergeNode>
-      </feMerge>
-    </filter>
-  </defs>
-</svg>
-
-<!-- 跟随鼠标的称号主题光球 -->
+<canvas id="stardust" aria-hidden="true"></canvas>
 <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
+<div class="chapter-rail" id="chapterRail" aria-hidden="true"></div>
+<div class="read-ring" id="readRing" aria-hidden="true">
+  <svg viewBox="0 0 44 44"><circle class="read-ring-bg" cx="22" cy="22" r="19"/><circle class="read-ring-fg" id="readRingFg" cx="22" cy="22" r="19"/></svg>
+  <span id="readRingNum">00</span>
+</div>
 
-<script src="js/emoji-manifest.js"></script>
-<script src="js/emoji-trim-data.js"></script>
-<script src="js/emoji-trim.js"></script>
-<script src="js/achv-icon-fit.js"></script>
-<script src="js/map-score-wasm.js"></script>
-<script src="js/map-stats.js?v=20261104lb1"></script>
-<script src="js/sync-manifest.js?v=20261104lb1"></script>
-<script src="i18n/index.js?v=20261114i18n1"></script>
-<script src="js/i18n.js?v=20261104lb1"></script>
-<script src="js/outer-settings-pages.js?v=20261104lb1"></script>
-<script src="js/main.js?v=20261114act2"></script>
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="返回顶部">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span>FGSteam</span>
+  </a>
+  <nav class="nav-links" aria-label="章节导航">
+    <a href="#archive" data-nav="archive">视觉</a>
+    <a href="#discover" data-nav="discover">探索</a>
+    <a href="#connect" data-nav="connect">连接</a>
+    <a href="#sound" data-nav="sound">声景</a>
+  </nav>
+  <a class="nav-cta magnetic" href="#download">获取应用</a>
+  <div class="nav-progress" id="navProgress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+  <!-- 首屏：app 主菜单式壁纸幻灯片 -->
+  <section class="stage" id="top">
+    <div class="stage-slides" id="stageSlides" aria-hidden="true"></div>
+    <div class="stage-veil" aria-hidden="true"></div>
+    <div class="stage-grain" aria-hidden="true"></div>
+
+    <div class="stage-body">
+      <p class="stage-kicker" data-intro>FGEXPIG <span>·</span> 桌面版</p>
+      <h1 class="stage-title" id="stageTitle" aria-label="FGSteam">FGSteam</h1>
+      <p class="stage-desc" data-intro>一场活动，一个社区，一整个桌面。<br>把散落各处的糖豆人日常，收进同一个窗口。</p>
+      <div class="stage-actions" data-intro>
+        <a class="button button-main magnetic" href="https://github.com/JianZhaNoSwine/FGEXPIG-FGSteam/releases/latest/download/latest.exe" rel="noopener noreferrer">下载 Windows 版</a>
+        <a class="button button-ghost" href="#archive">进入档案</a>
+      </div>
+      <p class="stage-meta" data-intro>Windows 10 / 11 <span>·</span> x64 <span>·</span> 免费下载</p>
+    </div>
+
+    <div class="stage-slide-meta" aria-hidden="true">
+      <span class="stage-slide-caption" id="slideCaption">JZP2000 · 2026 拜年纪</span>
+      <span class="stage-counter"><span id="slideNow">01</span><i><b id="slideProgress"></b></i><span id="slideTotal">--</span></span>
+    </div>
+    <a class="stage-scroll" href="#archive" aria-label="向下浏览"><span class="stage-scroll-line"></span>向下浏览</a>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+
+  <!-- 概览：数量全部由资源清单驱动 -->
+  <section class="intro" aria-label="档案概览">
+    <div class="section-wrap">
+      <p class="intro-lead reveal">把一整个活动宇宙，<span class="mark">收进一个窗口。</span></p>
+      <div class="intro-grid">
+        <p class="intro-text reveal">从活动视觉到社区日常，从主题曲到即点即玩的插件。FGSteam 把散落的片段整理成一条完整的时间线，随时回去看看。</p>
+        <dl class="intro-stats reveal">
+          <div><dd data-stat="logos">--</dd><dt>枚活动标志</dt></div>
+          <div><dd data-stat="walls">--</dd><dt>张活动壁纸</dt></div>
+          <div><dd data-stat="music">--</dd><dt>段主题旋律</dt></div>
+          <div><dd data-stat="locales">12</dd><dt>种显示语言</dt></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视觉档案：logo 带 + 壁纸河 -->
+  <section class="chapter archive" id="archive">
+    <div class="chapter-head section-wrap">
+      <p class="chapter-tag reveal">视觉 <span>Archive</span></p>
+      <h2 class="reveal">每一届活动<br>都有自己的颜色</h2>
+      <p class="chapter-desc reveal">从拜年纪到奥林 PIG 运动会，全部壁纸与标志，串起一路走来的活动。</p>
+    </div>
+
+    <div class="archive-block section-wrap" id="logoArchive">
+      <div class="archive-block-head">
+        <h3>每一枚标志，<span>一路走来</span></h3>
+        <p>LOGO ARCHIVE · <span id="logoCount">--</span></p>
+      </div>
+      <div class="logo-gallery" id="logoGallery" aria-label="活动标志画廊"></div>
+    </div>
+
+    <div class="archive-block section-wrap" id="wallArchive">
+      <div class="archive-block-head">
+        <h3>每一张壁纸，<span>一路的风景</span></h3>
+        <p>WALLPAPER ARCHIVE · <span id="wallCount">--</span></p>
+      </div>
+      <div class="wall-gallery" id="wallGallery" aria-label="活动壁纸画廊"></div>
+    </div>
+  </section>
+
+  <!-- 探索：商店四视图 -->
+  <section class="chapter" id="discover">
+    <div class="chapter-head section-wrap">
+      <p class="chapter-tag reveal">探索 <span>Discover</span></p>
+      <h2 class="reveal">发现值得追的活动</h2>
+      <p class="chapter-desc reveal">活动首页、热销榜、折扣专区、个人日历。上新和优惠，不用四处翻。</p>
+    </div>
+    <div class="shot-column section-wrap">
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12"><div class="shot-frame"><img src="pictures/商店.webp" alt="商店首页界面" loading="lazy"></div><figcaption><span>商店首页</span><span>活动轮播与游戏卡片</span></figcaption></figure>
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12"><div class="shot-frame"><img src="pictures/商店热销.webp" alt="热销榜界面" loading="lazy"></div><figcaption><span>热销榜</span><span>排名与数据一目了然</span></figcaption></figure>
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12"><div class="shot-frame"><img src="pictures/商店折扣.webp" alt="折扣与活动界面" loading="lazy"></div><figcaption><span>折扣与活动</span><span>优惠集中在这里</span></figcaption></figure>
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12"><div class="shot-frame"><img src="pictures/商店日历.webp" alt="个人日历界面" loading="lazy"></div><figcaption><span>个人日历</span><span>重要节点提前安排</span></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 收藏：库存叠层 -->
+  <section class="chapter chapter-collect" id="collect">
+    <div class="chapter-head section-wrap">
+      <p class="chapter-tag reveal">收藏 <span>Collect</span></p>
+      <h2 class="reveal">你的收藏，一目了然</h2>
+      <p class="chapter-desc reveal">按发行日排列的库存与自定义合集。拥有什么、还差什么，一眼看明白。</p>
+    </div>
+    <div class="shot-column section-wrap">
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12"><div class="shot-frame"><img src="pictures/库存.webp" alt="库存界面" loading="lazy"></div><figcaption><span>库存</span><span>按发行日排列</span></figcaption></figure>
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12"><div class="shot-frame"><img src="pictures/库存合集.webp" alt="库存合集界面" loading="lazy"></div><figcaption><span>自定义合集</span><span>只显示已拥有的内容</span></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 连接：社区聚焦网格 -->
+  <section class="chapter chapter-connect" id="connect">
+    <div class="chapter-head section-wrap">
+      <p class="chapter-tag reveal">连接 <span>Connect</span></p>
+      <h2 class="reveal">热闹一直在发生</h2>
+      <p class="chapter-desc reveal">社区、排行、任务、会员、工单，还有聊天室。找到同好，跟上节奏。点开任意画面查看大图。</p>
+    </div>
+    <div class="shot-column section-wrap">
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12" data-full="pictures/社区.webp"><div class="shot-frame"><img src="pictures/社区.webp" alt="社区首页界面" loading="lazy"></div><figcaption><span>社区首页</span><span>热点与帖子</span></figcaption></figure>
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12" data-full="pictures/社区排行.webp"><div class="shot-frame"><img src="pictures/社区排行.webp" alt="社区排行榜界面" loading="lazy"></div><figcaption><span>排行榜</span><span>同好之间的进度</span></figcaption></figure>
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12" data-full="pictures/社区任务.webp"><div class="shot-frame"><img src="pictures/社区任务.webp" alt="任务与奖励界面" loading="lazy"></div><figcaption><span>任务与奖励</span><span>每天回来都有新目标</span></figcaption></figure>
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12" data-full="pictures/社区会员.webp"><div class="shot-frame"><img src="pictures/社区会员.webp" alt="会员界面" loading="lazy"></div><figcaption><span>会员</span><span>身份与权益一目了然</span></figcaption></figure>
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12" data-full="pictures/社区充值.webp"><div class="shot-frame"><img src="pictures/社区充值.webp" alt="充值界面" loading="lazy"></div><figcaption><span>充值</span><span>猪石与余额记录</span></figcaption></figure>
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12" data-full="pictures/社区工单.webp"><div class="shot-frame"><img src="pictures/社区工单.webp" alt="工单界面" loading="lazy"></div><figcaption><span>工单</span><span>问题有处可提</span></figcaption></figure>
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12" data-full="pictures/聊天.webp"><div class="shot-frame"><img src="pictures/聊天.webp" alt="聊天室界面" loading="lazy"></div><figcaption><span>聊天室</span><span>话就在这里发生</span></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 声景：音乐频谱可视化 -->
+  <section class="chapter sound" id="sound">
+    <div class="sound-stage">
+      <canvas id="spectrum" aria-hidden="true"></canvas>
+      <canvas id="spectrumRing" aria-hidden="true"></canvas>
+      <div class="sound-disc" id="soundDisc" aria-hidden="true"></div>
+      <div class="sound-veil" aria-hidden="true"></div>
+      <div class="section-wrap sound-inner">
+        <p class="chapter-tag reveal">声景 <span>Soundscape</span></p>
+        <h2 class="reveal split-reveal">点开，听听<br>熟悉的旋律</h2>
+        <p class="chapter-desc reveal">每一届活动都有自己的主题曲。选择一段，让频谱和光环跟着旋律起伏。</p>
+        <div class="sound-player reveal">
+          <button class="sound-skip" id="soundPrev" type="button" aria-label="上一首">‹</button>
+          <button class="sound-toggle magnetic" id="soundToggle" type="button" aria-label="播放音乐"><span class="sound-icon" id="soundIcon">▶</span></button>
+          <button class="sound-skip" id="soundNext" type="button" aria-label="下一首">›</button>
+          <div class="sound-info">
+            <strong id="soundTitle">—</strong>
+            <span id="soundStatus">准备就绪 · 点击播放</span>
+            <div class="sound-timeline">
+              <span id="soundCurrent">0:00</span>
+              <div class="sound-track" id="soundTrack" role="slider" tabindex="0" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="soundFill"></i><b id="soundKnob"></b></div>
+              <span id="soundDuration">0:00</span>
+            </div>
+          </div>
+          <button class="sound-mute" id="soundMute" type="button" aria-label="静音">♪</button>
+          <div class="sound-choices-wrap"><div class="sound-choices" id="soundChoices"></div></div>
+        </div>
+        <p class="sound-hint" id="soundHint" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 扩展：插件对开 -->
+  <section class="chapter chapter-extend" id="extend">
+    <div class="chapter-head section-wrap">
+      <p class="chapter-tag reveal">扩展 <span>Extend</span></p>
+      <h2 class="reveal">让桌面长出更多玩法</h2>
+      <p class="chapter-desc reveal">插件和内置小游戏，点开就能玩。桌面不只是资料库。</p>
+    </div>
+    <div class="shot-column section-wrap">
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12"><div class="shot-frame"><img src="pictures/插件.webp" alt="插件列表界面" loading="lazy"></div><figcaption><span>插件</span><span>小工具与小游戏</span></figcaption></figure>
+      <p class="column-copy reveal">桌面里收着一批即点即玩的扩展：抽奖、直播提示、小游戏。它们和主界面共用同一套登录与数据。<a class="text-link" href="#download">下载后直接体验</a></p>
+      <figure class="shot shot-column-item reveal" data-tilt data-parallax="0.12"><div class="shot-frame"><img src="pictures/插件详情.webp" alt="插件详情界面" loading="lazy"></div><figcaption><span>插件详情</span><span>点开就能玩</span></figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 全宽宣言 -->
+  <section class="statement">
+    <div class="statement-bg" id="statementBg" aria-hidden="true"></div>
+    <div class="statement-veil" aria-hidden="true"></div>
+    <div class="statement-body section-wrap">
+      <p class="statement-kicker reveal">FGSteam</p>
+      <h2 class="reveal split-reveal">把整个活动宇宙<br>带到你面前</h2>
+    </div>
+  </section>
+
+  <section class="download" id="download">
+    <div class="download-panel section-wrap reveal">
+      <p class="download-kicker">准备好了吗</p>
+      <h2>装好，就能出发</h2>
+      <p class="download-desc">下载桌面版，打开就是熟悉的活动宇宙。</p>
+      <a class="button button-main button-large magnetic" href="https://github.com/JianZhaNoSwine/FGEXPIG-FGSteam/releases/latest/download/latest.exe" rel="noopener noreferrer">下载 Windows 版</a>
+      <p class="download-source">安装包来自 GitHub 最新发布版本</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner section-wrap">
+    <span class="footer-brand">FGSteam</span><p>为热爱而造</p>
+    <a href="https://github.com/JianZhaNoSwine/FGEXPIG-FGSteam" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="界面截图大图" hidden>
+  <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭大图">×</button>
+  <img id="lightboxImg" src="" alt=""><p id="lightboxCap"></p>
+</div>
+<audio id="audio" preload="none"></audio>
+<script src="assets/js/main.js" defer></script>
 </body>
 </html>
