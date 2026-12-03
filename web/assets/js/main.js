@@ -141,7 +141,7 @@
       el.className = 'stage-slide';
       el.style.transform = 'scale(1.3)';
       var img = document.createElement('img');
-      img.src = '../wallpaper/' + n + '.webp';
+      img.src = 'wallpaper/' + n + '.webp';
       img.alt = '';
       img.decoding = 'async';
       el.appendChild(img);
@@ -255,7 +255,7 @@
   var logoGallery = $('#logoGallery');
   if (logoGallery) {
     logoGallery.innerHTML = logoNames.map(function (n, i) {
-      return '<figure class="logo-tile reveal" style="--i:' + i + '"><img src="../logo/' + n + '.webp" alt="' + n + ' 活动标志" loading="lazy"><figcaption>' + n + '</figcaption></figure>';
+      return '<figure class="logo-tile reveal" style="--i:' + i + '"><img src="logo/' + n + '.webp" alt="' + n + ' 活动标志" loading="lazy"><figcaption>' + n + '</figcaption></figure>';
     }).join('');
     if (!reduced && window.matchMedia('(hover: hover)').matches) {
       logoGallery.addEventListener('pointermove', function (e) {
@@ -268,7 +268,7 @@
   var wallGallery = $('#wallGallery');
   if (wallGallery) {
     wallGallery.innerHTML = wallNames.map(function (n, i) {
-      return '<figure class="wall-tile reveal" style="--i:' + i + '"><img src="../wallpaper/' + n + '.webp" alt="' + n + ' 活动壁纸" loading="lazy"><figcaption>' + n + '</figcaption></figure>';
+      return '<figure class="wall-tile reveal" style="--i:' + i + '"><img src="wallpaper/' + n + '.webp" alt="' + n + ' 活动壁纸" loading="lazy"><figcaption>' + n + '</figcaption></figure>';
     }).join('');
   }
 
@@ -597,7 +597,7 @@
     ensureGraph();
     if (audio.getAttribute('data-track') !== name) {
       audio.setAttribute('data-track', name);
-      audio.src = '../music/' + encodeURIComponent(name) + '.mp3';
+      audio.src = 'music/' + encodeURIComponent(name) + '.mp3';
       audio.load();
       if (fill) fill.style.transform = 'scaleX(0)';
       if (knob) knob.style.left = '0%';

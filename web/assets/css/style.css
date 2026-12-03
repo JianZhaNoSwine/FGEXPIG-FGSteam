@@ -242,7 +242,7 @@ button{font:inherit;color:inherit}
 
 /* ── 全宽宣言 ───────────────────────────── */
 .statement{position:relative;min-height:min(88vh,820px);display:flex;align-items:center;overflow:hidden;isolation:isolate;padding:120px 0}
-.statement-bg{position:absolute;inset:-16% 0;z-index:-2;background:url("../../../wallpaper/JFES195.webp") center/cover no-repeat;transform:translate3d(0,var(--sy,0px),0);will-change:transform}
+.statement-bg{position:absolute;inset:-16% 0;z-index:-2;background:url("/wallpaper/JFES195.webp") center/cover no-repeat;transform:translate3d(0,var(--sy,0px),0);will-change:transform}
 .statement-veil{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,9,12,.86),rgba(8,9,12,.35) 70%),linear-gradient(0deg,var(--bg),transparent 24%,transparent 76%,var(--bg))}
 .statement-kicker{margin:0 0 28px;font-size:11px;letter-spacing:.42em;color:var(--pink)}
 .statement-body h2{margin:0;font-size:clamp(2.8rem,7.2vw,7rem);line-height:1.06;font-weight:700;letter-spacing:-.065em}
