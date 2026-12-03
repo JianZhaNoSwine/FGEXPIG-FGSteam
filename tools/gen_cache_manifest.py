@@ -26,12 +26,20 @@ FOLDERS = (
 )
 
 
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+def normalize_for_site(path: Path, data: bytes) -> bytes:
+    """Cloudflare serves text files with LF line endings.
+
+    The source .txt files use CRLF; the site rewrites them to LF, so the
+    manifest must hash the bytes the client actually receives or the
+    checksum check would reject every text file.
+    """
+    if path.suffix.lower() == ".txt":
+        return data.replace(b"\r\n", b"\n")
+    return data
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
 
 def site_path(raw: str, fallback: str) -> str:
@@ -55,12 +63,13 @@ def main() -> None:
             url = "/" + "/".join(
                 quote(part, safe="") for part in relative.split("/")
             )
+            data = normalize_for_site(path, path.read_bytes())
             files.append(
                 {
                     "path": relative,
                     "url": url,
-                    "size": path.stat().st_size,
-                    "sha256": sha256_file(path),
+                    "size": len(data),
+                    "sha256": sha256_bytes(data),
                 }
             )
 
