@@ -1,54 +1,54 @@
 {
   "plugins": [
     {
-      "id": "livetip",
-      "name": "直播提示",
-      "version": "2.0.0",
-      "download": "https://fgexpig.cc/plugins/livetip.zip?v=2.0.0",
-      "preview": "https://fgexpig.cc/plugins/previews/livetip.webp?v=2.0.0",
-      "sha256": "a6965b2d1931ef2daf526e1bc8bcf3ef5d778ca88360c6f67b5901059de4fbd2",
       "author": "FGSteam团队",
-      "updated": "2026-12-01"
-    },
-    {
-      "id": "jfes110game",
-      "name": "打地鼠",
-      "version": "1.2.2",
-      "download": "https://fgexpig.cc/plugins/jfes110game.zip?v=1.2.2",
-      "preview": "https://fgexpig.cc/plugins/previews/jfes110game.webp?v=1.2.2",
-      "sha256": "d36b8bdb3904bc85f3aea3bf7657e21d466b2ee50e06064e1c1b5e5c0d29a664",
-      "author": "2026糖豆人拜年纪制作组",
-      "updated": "2026-12-01"
-    },
-    {
+      "download": "https://fgexpig.cc/plugins/draw.zip?v=1.5.0",
       "id": "draw",
       "name": "抽签",
-      "version": "1.4.1",
-      "download": "https://fgexpig.cc/plugins/draw.zip?v=1.4.1",
-      "preview": "https://fgexpig.cc/plugins/previews/draw.webp?v=1.4.1",
-      "sha256": "6518709e2a6b8b883cd8eaacd92c3fa528f62c1f14c126e84c96c87c5d772efc",
+      "preview": "https://fgexpig.cc/plugins/previews/draw.webp?v=1.5.0",
+      "sha256": "20895e9736e3256bb57b33c4c1b87c8e025aeaf4c85861e0aec301dfd80a7013",
+      "updated": "2026-12-01",
+      "version": "1.5.0"
+    },
+    {
       "author": "FGSteam团队",
-      "updated": "2026-11-02"
-    },
-    {
-      "id": "zhubiao",
-      "name": "猪标",
-      "version": "1.5",
-      "download": "https://fgexpig.cc/plugins/zhubiao.zip?v=1.5",
-      "preview": "https://fgexpig.cc/plugins/previews/zhubiao.webp?v=1.5",
-      "sha256": "eabb12104e15d385ac5406b13e8c36e4056aa49bd07f5ca7f72041ce0b10370e",
-      "author": "苏沐沐_Official、杰某official",
-      "updated": "2026-12-01"
-    },
-    {
+      "download": "https://fgexpig.cc/plugins/gacha.zip?v=1.2.1",
       "id": "gacha",
       "name": "抽卡",
-      "version": "1.1.0",
-      "download": "https://fgexpig.cc/plugins/gacha.zip?v=1.1.0",
-      "preview": "https://fgexpig.cc/plugins/previews/gacha.webp?v=1.1.0",
-      "sha256": "6f65a7c9a822e298115623a653688b5b288e084618707f11d9a8a4015ac992ce",
+      "preview": "https://fgexpig.cc/plugins/previews/gacha.webp?v=1.2.1",
+      "sha256": "dedcf9986557a4f49a6c8300f4802a8ca51f985ffae667498357d2daec3b27b1",
+      "updated": "2026-12-01",
+      "version": "1.2.1"
+    },
+    {
+      "author": "2026糖豆人拜年纪制作组",
+      "download": "https://fgexpig.cc/plugins/jfes110game.zip?v=1.2.2",
+      "id": "jfes110game",
+      "name": "打地鼠",
+      "preview": "https://fgexpig.cc/plugins/previews/jfes110game.webp?v=1.2.2",
+      "sha256": "f15f1b0573ec15854d79a28af25450348324ac58fd9c29353e6e8942350b1016",
+      "updated": "2026-12-01",
+      "version": "1.2.2"
+    },
+    {
       "author": "FGSteam团队",
-      "updated": "2026-11-12"
+      "download": "https://fgexpig.cc/plugins/livetip.zip?v=2.1.11",
+      "id": "livetip",
+      "name": "直播提示",
+      "preview": "https://fgexpig.cc/plugins/previews/livetip.webp?v=2.1.11",
+      "sha256": "847e21ce51aed0f7ac47d63096db7cf97f08ee39456724cbd059c1bf7c1f793e",
+      "updated": "2026-12-01",
+      "version": "2.1.11"
+    },
+    {
+      "author": "苏沐沐_Official、杰某official",
+      "download": "https://fgexpig.cc/plugins/zhubiao.zip?v=1.6.0",
+      "id": "zhubiao",
+      "name": "猪标",
+      "preview": "https://fgexpig.cc/plugins/previews/zhubiao.webp?v=1.6.0",
+      "sha256": "ee033e0b8b409c0f17202742de6c80e53e91cdd15197cea44fbbce9fede5df84",
+      "updated": "2026-12-01",
+      "version": "1.6.0"
     }
   ]
 }

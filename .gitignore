@@ -1,6 +1,0 @@
-node_modules/
-.pnpm-store/
-
-# 网站构建工具产物
-build/rust/target/
-build/tools/bin/

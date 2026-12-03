@@ -1,7 +1,0 @@
-# robots.txt — 探索的猪仔官方网站
-# 页面、脚本、图片、资料都是网站正常显示所必需的，所以全部允许抓取。
-
-User-agent: *
-Allow: /
-
-Sitemap: https://fgexpig.cc/sitemap.xml
