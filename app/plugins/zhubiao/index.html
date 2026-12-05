@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>猪标</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <h1 class="sr-only">猪标</h1>
+    <section class="grid" aria-label="猪标鼠标指针状态预览">
+      <figure class="tile"><img src="previews/Arrow.webp" alt="" draggable="false"><figcaption>正常选择</figcaption></figure>
+      <figure class="tile"><img src="previews/Help.webp" alt="" draggable="false"><figcaption>帮助选择</figcaption></figure>
+      <figure class="tile"><img src="previews/AppStarting.webp" alt="" draggable="false"><figcaption>后台运行</figcaption></figure>
+      <figure class="tile"><img src="previews/Wait.webp" alt="" draggable="false"><figcaption>忙</figcaption></figure>
+      <figure class="tile"><img src="previews/crosshair.webp" alt="" draggable="false"><figcaption>精确选择</figcaption></figure>
+      <figure class="tile"><img src="previews/IBeam.webp" alt="" draggable="false"><figcaption>文本选择</figcaption></figure>
+      <figure class="tile"><img src="previews/NWPen.webp" alt="" draggable="false"><figcaption>手写</figcaption></figure>
+      <figure class="tile"><img src="previews/No.webp" alt="" draggable="false"><figcaption>不可用</figcaption></figure>
+      <figure class="tile"><img src="previews/SizeNS.webp" alt="" draggable="false"><figcaption>垂直调整</figcaption></figure>
+      <figure class="tile"><img src="previews/SizeWE.webp" alt="" draggable="false"><figcaption>水平调整</figcaption></figure>
+      <figure class="tile"><img src="previews/SizeNWSE.webp" alt="" draggable="false"><figcaption>对角线调整 1</figcaption></figure>
+      <figure class="tile"><img src="previews/SizeNESW.webp" alt="" draggable="false"><figcaption>对角线调整 2</figcaption></figure>
+      <figure class="tile"><img src="previews/SizeAll.webp" alt="" draggable="false"><figcaption>移动</figcaption></figure>
+      <figure class="tile"><img src="previews/UpArrow.webp" alt="" draggable="false"><figcaption>候选选择</figcaption></figure>
+      <figure class="tile"><img src="previews/Hand.webp" alt="" draggable="false"><figcaption>链接选择</figcaption></figure>
+      <figure class="tile"><img src="previews/Pin.webp" alt="" draggable="false"><figcaption>位置</figcaption></figure>
+      <figure class="tile"><img src="previews/Person.webp" alt="" draggable="false"><figcaption>个人选择</figcaption></figure>
+      <button id="bilibili" class="tile tile-link" type="button" title="在浏览器中打开作者哔哩哔哩主页">
+        <img src="previews/Bilibili.webp" alt="" draggable="false">
+        <span class="tile-caption">作者哔哩哔哩主页</span>
+      </button>
+    </section>
+    <div class="size-row">
+      <span id="cursor-size-value" class="size-value">指针大小：1（32 px）</span>
+      <input id="cursor-size" type="range" min="1" max="15" step="1" value="1" aria-label="鼠标指针大小" disabled>
+    </div>
+  </main>
+  <!-- Plugin user data lives in this folder: user_data.json / user_data.js. -->
+  <script>
+  (function(){
+    function pluginId(){
+      var parts=location.pathname.split('/');
+      return parts.length>=2?decodeURIComponent(parts[parts.length-2]):'';
+    }
+    try{
+      var snapshot={};
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k.indexOf('fgsteam.')===0)snapshot[k]=localStorage.getItem(k);
+      }
+      if(window.ipc&&pluginId()){
+        window.ipc.postMessage('fgsteam-data:'+pluginId()+':export:'+
+          encodeURIComponent(JSON.stringify(snapshot)));
+      }
+    }catch(e){}
+    document.write('<script src="user_data.js?ts='+Date.now()+'"><'+'/script>');
+    try{
+      var data=window.__fgsteamData||{};
+      var raw=window.__fgsteamRawSet||Storage.prototype.setItem;
+      for(var key in data){
+        if(Object.prototype.hasOwnProperty.call(data,key)){
+          raw.call(localStorage,key,String(data[key]));
+        }
+      }
+    }catch(e){}
+  })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

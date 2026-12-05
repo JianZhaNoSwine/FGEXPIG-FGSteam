@@ -4435,6 +4435,18 @@
       "sha256": "5a0265882ea42ee69cc561c7e3a46806824008745cf20edadf29c50cbc013db3"
     },
     {
+      "path": "resources/JFES110/awards/2026金猪鼻最佳赛道.webp",
+      "url": "/resources/JFES110/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E4%BD%B3%E8%B5%9B%E9%81%93.webp",
+      "size": 1814422,
+      "sha256": "82d8627230ff3d57916320b21b43f6b63d6c8ab6fa4379bf816116fa6fb3170b"
+    },
+    {
+      "path": "resources/JFES110/awards/2026金猪鼻最佳重制复刻.webp",
+      "url": "/resources/JFES110/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E4%BD%B3%E9%87%8D%E5%88%B6%E5%A4%8D%E5%88%BB.webp",
+      "size": 1881162,
+      "sha256": "2c3d4a53ac9751bee7087105226d9fd4fbf90501d5d0f3ed67360f0009a884b8"
+    },
+    {
       "path": "resources/JFES110/icons/万无一失.webp",
       "url": "/resources/JFES110/icons/%E4%B8%87%E6%97%A0%E4%B8%80%E5%A4%B1.webp",
       "size": 27250,
@@ -4615,6 +4627,12 @@
       "sha256": "cffde77a5b2a455fc24f4509e5b427c6f785693c17c0cc40ab50203ad3599e20"
     },
     {
+      "path": "resources/JFES115/awards/2026金猪鼻最佳解压艺术.webp",
+      "url": "/resources/JFES115/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E4%BD%B3%E8%A7%A3%E5%8E%8B%E8%89%BA%E6%9C%AF.webp",
+      "size": 1792018,
+      "sha256": "3b6bd4e5be5c104bf6cf2fe54d2f44908f79645d528925ba05183852626c8d68"
+    },
+    {
       "path": "resources/JFES115/icons/一击必破.webp",
       "url": "/resources/JFES115/icons/%E4%B8%80%E5%87%BB%E5%BF%85%E7%A0%B4.webp",
       "size": 20746,
@@ -4769,6 +4787,12 @@
       "url": "/resources/JFES120/pictures/%E6%97%A7%E6%96%87%E4%BB%B6%E9%A3%9E%E9%B8%9F.webp",
       "size": 147644,
       "sha256": "7424c75eeb6d2b4556d7e67cf74903746b29a2280d64a4bd9ee756e8ccebfdd3"
+    },
+    {
+      "path": "resources/JFES130/awards/2026金猪鼻最佳关卡竞赛.webp",
+      "url": "/resources/JFES130/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E4%BD%B3%E5%85%B3%E5%8D%A1%E7%AB%9E%E8%B5%9B.webp",
+      "size": 1565760,
+      "sha256": "209d2f30c7f600652f64da23e1ac6dd3fcf49dffdc78ff54172cce24950efa69"
     },
     {
       "path": "resources/JFES130/news.txt",
@@ -5245,6 +5269,12 @@
       "sha256": "586f1276b74c7d5239ebde689735f69f9be3de1465298cbf2de0785c71b23842"
     },
     {
+      "path": "resources/JFES140/awards/2026金猪鼻最佳高难跑酷.webp",
+      "url": "/resources/JFES140/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E4%BD%B3%E9%AB%98%E9%9A%BE%E8%B7%91%E9%85%B7.webp",
+      "size": 1266236,
+      "sha256": "a4c43bff81751cf9c9d94eced0345302c2e2b22898b067206d3aad45d49c92f9"
+    },
+    {
       "path": "resources/JFES140/news.txt",
       "url": "/resources/JFES140/news.txt",
       "size": 6730,
@@ -5693,6 +5723,12 @@
       "url": "/resources/JFES160/pictures/%E8%A1%A8%E6%83%85%E5%A1%94.webp",
       "size": 3163604,
       "sha256": "edd71933fb0f55c23c3411ffbc2d00586bacd0c1ae03ddfab9f1448f1d991a20"
+    },
+    {
+      "path": "resources/JFES170/awards/2026金猪鼻最佳内容体验.webp",
+      "url": "/resources/JFES170/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E4%BD%B3%E5%86%85%E5%AE%B9%E4%BD%93%E9%AA%8C.webp",
+      "size": 1365712,
+      "sha256": "50cc2b5c880b5e4b727b5bb1f18f2f1c7f4a50cc5305f574736369e45d266459"
     },
     {
       "path": "resources/JFES170/icons/一圈不漏.webp",
@@ -6331,6 +6367,18 @@
       "sha256": "d976b429fd75b6415b704b0bd80ec1c5cc007414ea3d080ff9166a1d0378d7ca"
     },
     {
+      "path": "resources/JFES175/awards/2026金猪鼻年度终极地图.webp",
+      "url": "/resources/JFES175/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E5%B9%B4%E5%BA%A6%E7%BB%88%E6%9E%81%E5%9C%B0%E5%9B%BE.webp",
+      "size": 1591138,
+      "sha256": "1cfcd7817693ae930c78efc5fdd4f050bcaadaff7581f0d9085ad3681acb3ca0"
+    },
+    {
+      "path": "resources/JFES175/awards/2026金猪鼻最佳结构设计.webp",
+      "url": "/resources/JFES175/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E4%BD%B3%E7%BB%93%E6%9E%84%E8%AE%BE%E8%AE%A1.webp",
+      "size": 1563892,
+      "sha256": "b99fdfb838dfb36dba6e21a978432f53ccc9ae3eb255a9fc68efcd60460da216"
+    },
+    {
       "path": "resources/JFES175/icons/世界绕猫打转.webp",
       "url": "/resources/JFES175/icons/%E4%B8%96%E7%95%8C%E7%BB%95%E7%8C%AB%E6%89%93%E8%BD%AC.webp",
       "size": 32424,
@@ -6461,6 +6509,18 @@
       "url": "/resources/JFES175/pictures/%E5%9C%B0%E5%9B%BE.webp",
       "size": 90174,
       "sha256": "139e308d1594ca6a05cb1479a2bcafc48336a3cd4a5abdd141c2a8f0c86373a1"
+    },
+    {
+      "path": "resources/JFES180/awards/2026金猪鼻最佳扩展内容.webp",
+      "url": "/resources/JFES180/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E4%BD%B3%E6%89%A9%E5%B1%95%E5%86%85%E5%AE%B9.webp",
+      "size": 1364116,
+      "sha256": "105f88f05ad42bacabe8f2b8f1ebb97323b8628082d8878697a83ced0b13ccac"
+    },
+    {
+      "path": "resources/JFES180/awards/2026金猪鼻最佳生存.webp",
+      "url": "/resources/JFES180/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E4%BD%B3%E7%94%9F%E5%AD%98.webp",
+      "size": 1381656,
+      "sha256": "4fe9ea42325c8eb2c118b243c5b0e23c3e6d906c97769d580f76d491ea46464a"
     },
     {
       "path": "resources/JFES180/icons/大猪钟.webp",
@@ -6973,6 +7033,12 @@
       "sha256": "97846707c5531488ce48cb8071ecdca8bc0b70054536b3b6fa8685c675c17951"
     },
     {
+      "path": "resources/JFES190/awards/2026金猪鼻最佳得分.webp",
+      "url": "/resources/JFES190/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E4%BD%B3%E5%BE%97%E5%88%86.webp",
+      "size": 1557774,
+      "sha256": "1c264e02f538db4d0b80a22db4764765180eab9ed2d6af18a55f3aa6d863525c"
+    },
+    {
       "path": "resources/JFES190/icons/信仰之跃.webp",
       "url": "/resources/JFES190/icons/%E4%BF%A1%E4%BB%B0%E4%B9%8B%E8%B7%83.webp",
       "size": 25532,
@@ -7313,6 +7379,12 @@
       "url": "/resources/JFES195/pictures/%E9%A4%90%E6%A1%8C%E7%A4%BC%E4%BB%AA.webp",
       "size": 637626,
       "sha256": "e0a917cd7ef25065a87a13ec1d401b6604704b8ce31bcc5d00a453723148c35e"
+    },
+    {
+      "path": "resources/JZP2000/awards/2026金猪鼻最受期待游戏.webp",
+      "url": "/resources/JZP2000/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E5%8F%97%E6%9C%9F%E5%BE%85%E6%B8%B8%E6%88%8F.webp",
+      "size": 1729334,
+      "sha256": "efb4f0abfa6e2fd9030e1a4c8b6accd79988d825e52c87b1d3cdc526b2159075"
     },
     {
       "path": "ui/ac1.webp",

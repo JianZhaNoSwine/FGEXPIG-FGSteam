@@ -1,0 +1,116 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+
+/// 纯本地 UI 偏好（不进数据库、不随账号走）。
+///
+/// 存储：`%APPDATA%\FGSteam\settings.json`
+/// ```json
+/// {"friendCollapsed": false, "displayLocale": "en",
+///  "fortuneOncePerDay": false, "fortuneSilent": false,
+///  "musicGlobal": false, "fortuneLastToastDay": ""}
+/// ```
+/// 只在启动时读一次，用户改变好友卡展开/收起、显示语言、运势通知或
+/// 音乐作用域时同步写回。最大化是临时态，不记录；退出最大化时按这里
+/// 保存的偏好还原。
+abstract final class LocalSettings {
+  static bool friendCollapsed = false;
+
+  /// 显示语言代码（默认英文）。合法值见 i18n/kI18nLocales。
+  static String displayLocale = 'en';
+
+  /// 每日运势：勾选后同一业务日只在首次开屏弹出通知（默认每次开屏都弹）。
+  static final ValueNotifier<bool> fortuneOncePerDay = ValueNotifier<bool>(false);
+
+  /// 每日运势：勾选后通知静音，不播放 c1~c11 音效。
+  static final ValueNotifier<bool> fortuneSilent = ValueNotifier<bool>(false);
+
+  /// 音乐作用域：false 只在库存页播放（默认），true 任意页面播放。
+  static final ValueNotifier<bool> musicGlobal = ValueNotifier<bool>(false);
+
+  /// 最近一次真正弹出运势通知的业务日，用于「每天只弹一次」判定。
+  static String fortuneLastToastDay = '';
+
+  static File? get _file {
+    final dir = Platform.environment['APPDATA'];
+    if (dir == null || dir.isEmpty) return null;
+    return File('$dir\\FGSteam\\settings.json');
+  }
+
+  /// 启动同步读取：首帧之前调用，保证好友卡初始形态就是用户上次的选择。
+  static void load() {
+    try {
+      final file = _file;
+      if (file == null || !file.existsSync()) return;
+      final decoded = jsonDecode(file.readAsStringSync());
+      if (decoded is Map<String, dynamic>) {
+        friendCollapsed = decoded['friendCollapsed'] == true;
+        final loc = decoded['displayLocale'];
+        if (loc is String && loc.isNotEmpty) displayLocale = loc;
+        fortuneOncePerDay.value = decoded['fortuneOncePerDay'] == true;
+        fortuneSilent.value = decoded['fortuneSilent'] == true;
+        musicGlobal.value = decoded['musicGlobal'] == true;
+        final day = decoded['fortuneLastToastDay'];
+        if (day is String) fortuneLastToastDay = day;
+      }
+    } catch (_) {
+      // 文件损坏时保持默认展开，不影响启动。
+    }
+  }
+
+  static void saveFriendCollapsed(bool value) {
+    friendCollapsed = value;
+    _write();
+  }
+
+  /// 保存显示语言；非法/空值忽略。
+  static void saveDisplayLocale(String value) {
+    if (value.isEmpty) return;
+    displayLocale = value;
+    _write();
+  }
+
+  static void setFortuneOncePerDay(bool value) {
+    fortuneOncePerDay.value = value;
+    _write();
+  }
+
+  static void setFortuneSilent(bool value) {
+    fortuneSilent.value = value;
+    _write();
+  }
+
+  static void setMusicGlobal(bool value) {
+    musicGlobal.value = value;
+    _write();
+  }
+
+  /// 运势通知真正弹出后记录业务日；同一天不重复写盘。
+  static void noteFortuneToastShown(String dayKey) {
+    if (dayKey.isEmpty || fortuneLastToastDay == dayKey) return;
+    fortuneLastToastDay = dayKey;
+    _write();
+  }
+
+  /// 一次性写回全部偏好，避免多个 setter 互相覆盖丢字段。
+  static void _write() {
+    try {
+      final file = _file;
+      if (file == null) return;
+      file.parent.createSync(recursive: true);
+      file.writeAsStringSync(
+        jsonEncode(<String, dynamic>{
+          'friendCollapsed': friendCollapsed,
+          'displayLocale': displayLocale,
+          'fortuneOncePerDay': fortuneOncePerDay.value,
+          'fortuneSilent': fortuneSilent.value,
+          'musicGlobal': musicGlobal.value,
+          'fortuneLastToastDay': fortuneLastToastDay,
+        }),
+      );
+    } catch (_) {
+      // 写失败只影响下次启动的还原，当前会话状态不变。
+    }
+  }
+}

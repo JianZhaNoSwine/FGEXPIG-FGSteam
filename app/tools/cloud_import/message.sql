@@ -1,0 +1,167 @@
+-- 个人邮箱：自编号、收件人、邮件标题、邮件内容、附赠猪石、附赠猪币、
+-- 是否已读（同时代表已归档）、时间戳。附赠猪币/猪石为 NULL 代表该邮件不赠送。
+-- 客户端用登录令牌调用 message_list / message_archive；有无附件都是同一个
+-- 「已读/领取」按钮，服务端按 is_read 幂等并在首次归档时发放附件。
+-- 服务端按 sessions 解析收件人，不给 anon 直接读写表权限。
+-- plpgsql 局部变量一律 v_ 前缀。
+
+create table if not exists public."541_others_message" (
+  id bigserial primary key,                                   -- 第一列：自编号
+  recipient text not null,                                    -- 第二列：收件人
+  title text not null,                                        -- 第三列：邮件标题
+  content text not null default '',                           -- 第四列：邮件内容
+  gift_stone bigint,                                          -- 第五列：附赠猪石（NULL=不送）
+  gift_coin bigint,                                           -- 第六列：附赠猪币（NULL=不送）
+  is_read boolean not null default false,                     -- 第七列：是否已读/已归档
+  created_at timestamptz not null default now()               -- 第八列：时间戳（兼发放时刻）
+);
+-- 旧版双列状态已废弃：服务端与客户端统一只看 is_read。
+alter table public."541_others_message" drop column if exists is_claimed;
+alter table public."541_others_message" enable row level security;
+
+-- 读取当前登录用户的邮件列表（按编号倒序，最新在前）。
+create or replace function public.message_list(p_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_user text;
+  v_items jsonb;
+begin
+  select s.user_id into v_user
+    from "013_core_online" s
+   where s.token_hash = encode(digest(p_token, 'sha256'), 'hex')
+     and s.expires_at > now();
+  if v_user is null then
+    return jsonb_build_object('ok', false, 'error', 'unauthorized');
+  end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', id, 'title', title, 'content', content,
+    'gift_stone', gift_stone, 'gift_coin', gift_coin,
+    'is_read', is_read, 'created_at', created_at
+  ) order by id desc), '[]'::jsonb)
+    into v_items
+    from public."541_others_message"
+   where recipient = v_user and created_at <= now();
+  return jsonb_build_object('ok', true, 'items', v_items);
+end $$;
+grant execute on function public.message_list(text) to anon, authenticated;
+
+-- 旧版标已读/单独领取函数已被 message_archive 取代。
+drop function if exists public.message_read(text, bigint);
+drop function if exists public.message_claim(text, bigint);
+
+-- 归档一封邮件：单事务标记已读并发放附件（仅本人、仅已发放邮件）。
+-- 重复调用幂等，不会重复发奖。
+create or replace function public.message_archive(p_token text, p_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_user text;
+  v_stone bigint;
+  v_coin bigint;
+  v_read boolean;
+begin
+  select s.user_id into v_user
+    from "013_core_online" s
+   where s.token_hash = encode(digest(p_token, 'sha256'), 'hex')
+     and s.expires_at > now();
+  if v_user is null then
+    return jsonb_build_object('ok', false, 'error', 'unauthorized');
+  end if;
+  select gift_stone, gift_coin, is_read into v_stone, v_coin, v_read
+    from public."541_others_message"
+   where id = p_id and recipient = v_user and created_at <= now() for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'not_found');
+  end if;
+  if v_read then
+    return jsonb_build_object('ok', true, 'error', 'archived');
+  end if;
+  update public."541_others_message" set is_read = true where id = p_id;
+  insert into "511_others_balance" (user_id)
+    values (v_user) on conflict (user_id) do nothing;
+  if v_stone is not null and v_stone > 0 then
+    update "511_others_balance" set stone = stone + v_stone, updated_at = now()
+      where user_id = v_user;
+  end if;
+  if v_coin is not null and v_coin > 0 then
+    update "511_others_balance" set coin = coin + v_coin, updated_at = now()
+      where user_id = v_user;
+  end if;
+  return jsonb_build_object('ok', true);
+end $$;
+grant execute on function public.message_archive(text, bigint) to anon, authenticated;
+
+-- 全员邮件：统一发放时刻 2026-12-07 17:00 (UTC+8) = 09:00 UTC。
+-- created_at 即发放时刻，未到点的邮件不进入列表、不可归档。
+-- 用标题+收件人判重，重复执行不会重复发放。
+insert into public."541_others_message"
+  (recipient, title, content, gift_stone, gift_coin, created_at)
+select a.user_id, '新用户见面礼',
+       '欢迎来到FGSteam V4！这是为您准备的见面礼，内含：300猪币，300猪石。您可以点击下方按钮来领取你的奖励。',
+       300, 300, timestamptz '2026-12-07 17:00:00+08'
+  from "011_core_accounts" a
+ where not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = a.user_id and m.title = '新用户见面礼'
+ );
+
+insert into public."541_others_message"
+  (recipient, title, content, gift_stone, gift_coin, created_at)
+select a.user_id, '传承奖励发放通知',
+       '欢迎来到FGSteam V4！系统已根据您的历史出勤记录并按照首发折扣计算为等价猪石自动发放，您可以在主页面右上角查看当前持有猪石数量。',
+       null, null, timestamptz '2026-12-07 17:00:00+08'
+  from "011_core_accounts" a
+ where not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = a.user_id and m.title = '传承奖励发放通知'
+ );
+
+insert into public."541_others_message"
+  (recipient, title, content, gift_stone, gift_coin, created_at)
+select a.user_id, '一百日大促开启通知',
+       '为庆祝FGSteam V4的前身奥林PIG运动会官网推出100天，FGSteam V4宣布举行一百日大促，当前超过10个项目正在促销中，促销截止时间12月16日4:00，促销期间使用优惠码fgsteamv4可额外叠加20%优惠。',
+       null, null, timestamptz '2026-12-07 17:00:00+08'
+  from "011_core_accounts" a
+ where not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = a.user_id and m.title = '一百日大促开启通知'
+ );
+
+insert into public."541_others_message"
+  (recipient, title, content, gift_stone, gift_coin, created_at)
+select a.user_id, '2026金猪鼻奖投票奖励',
+       '感谢参与2026金猪鼻奖投票，原定的奖励为5猪币价值0.5猪元，现已换算为等价值0.5猪元的500猪币，您可以点击下方按钮来领取你的奖励。',
+       null, 500, timestamptz '2026-12-07 17:00:00+08'
+  from "011_core_accounts" a
+ where a.nickname in ('炸鸡','咖啡豆','火锅','躺豆人','miss','彼得','掉线','猪')
+   and not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = a.user_id and m.title = '2026金猪鼻奖投票奖励'
+ );
+
+-- 猪石充值奖励：按付款账户对应到账号，正文保留付款信息的分行；12/7 17:00（UTC+8）发放。
+insert into public."541_others_message"
+  (recipient, title, content, gift_stone, gift_coin, created_at)
+select v.uid, '猪石充值奖励',
+       '感谢您对FGSteam V4开发做出的贡献，系统已为您发放充值金额对应的猪石充值奖励，您可以点击下方按钮来领取你的奖励。'
+       || chr(10) || v.detail,
+       v.stone, null, timestamptz '2026-12-07 17:00:00+08'
+  from (values
+    ('fgexpig006', 26534,
+     '付款账户：FGEXPIG006' || chr(10) || '付款项目：26534猪石' || chr(10) || '付款金额：200.00元' || chr(10) || '付款时间：2026-09-20'),
+    ('fgexpig011', 2444,
+     '付款账户：FGEXPIG011' || chr(10) || '付款项目：2444猪石' || chr(10) || '付款金额：23.14元' || chr(10) || '付款时间：2026-09-20'),
+    ('fgexpig008', 2144,
+     '付款账户：FGEXPIG008' || chr(10) || '付款项目：2144猪石' || chr(10) || '付款金额：20.00元' || chr(10) || '付款时间：2026-09-25')
+  ) as v(uid, stone, detail)
+ where not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = v.uid and m.title = '猪石充值奖励' and m.gift_stone = v.stone
+ );

@@ -1,0 +1,32 @@
+{
+  "id": "zhubiao",
+  "category": "插件",
+  "name": "猪标",
+  "version": "1.6.0",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "author": "苏沐沐_Official、杰某official",
+  "updated": "2026-12-01",
+  "cursor": {
+    "name": "猪标 V1.3",
+    "files": {
+      "Arrow": "cursors/Normal.ani",
+      "Help": "cursors/Help.ani",
+      "AppStarting": "cursors/Working.ani",
+      "Wait": "cursors/Busy.ani",
+      "crosshair": "cursors/Precision.ani",
+      "IBeam": "cursors/Text.ani",
+      "NWPen": "cursors/Handwriting.ani",
+      "No": "cursors/Unavailable.ani",
+      "SizeNS": "cursors/Vertical.ani",
+      "SizeWE": "cursors/Horizontal.ani",
+      "SizeNWSE": "cursors/Diagonal1.ani",
+      "SizeNESW": "cursors/Diagonal2.ani",
+      "SizeAll": "cursors/Move.ani",
+      "UpArrow": "cursors/Alternate.ani",
+      "Hand": "cursors/Link.ani",
+      "Pin": "cursors/Pin.ani",
+      "Person": "cursors/Person.ani"
+    }
+  }
+}

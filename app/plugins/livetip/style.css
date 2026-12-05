@@ -1,0 +1,470 @@
+:root {
+  --fg-bg: #101318;
+  --fg-surface: #151b22;
+  --fg-card: #1a222b;
+  --fg-text: #e8ebef;
+  --fg-muted: #98a3af;
+  --fg-border: #333c46;
+  --fg-accent: #e82a62;
+  --fg-accent-text: #ffffff;
+  --fg-danger: #e5484d;
+  color-scheme: dark;
+  font-family: "Sarasa Gothic SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--fg-bg);
+  color: var(--fg-text);
+}
+
+body {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Same slim custom scrollbar as the draw plugin history list. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fg-muted, #a7acb8) 36%, transparent) padding-box;
+}
+
+/* Same inset as the draw pane; the heading-to-list gap matches the row gap. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  padding: 26px 20px;
+  background: var(--fg-surface);
+}
+
+.heading {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+/* Text-only action button, same as the draw pane header buttons. */
+.ghost {
+  flex: none;
+  height: 26px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted, #a7acb8);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.12s ease;
+}
+
+.ghost:hover {
+  color: var(--fg-accent, #e82a62);
+}
+
+/* Rows sit one row-gap below the heading, matching the spacing between rows. */
+.prompt-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.prompt-row {
+  display: grid;
+  flex: none;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 9px 10px;
+  border: 1px solid var(--fg-border);
+  border-radius: 9px;
+  background: var(--fg-card);
+}
+
+.zone {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.text-zone {
+  overflow: hidden;
+}
+
+/* 选项整体右对齐，删除紧随其后不留空隙 */
+.style-zone {
+  justify-content: flex-end;
+  gap: 0;
+}
+
+.style-zone > *:not(:last-child) {
+  margin-right: 6px;
+}
+
+.prompt-text {
+  flex: 0 1 auto;
+  max-width: 70%;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-text, #f2f3f7);
+  font-size: 13px;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.prompt-text-edit {
+  display: block;
+  width: 100%;
+  min-width: 120px;
+  min-height: 64px;
+  max-height: 160px;
+  padding: 4px 6px;
+  border: 1px solid var(--fg-accent, #e82a62);
+  border-radius: 6px;
+  outline: none;
+  resize: vertical;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  background: var(--fg-card, #1b1e26);
+  color: var(--fg-text, #f2f3f7);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.prompt-delete {
+  flex: none;
+  height: 30px;
+  margin-left: 0;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, #d94a5a 13%, transparent);
+  color: #d94a5a;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.prompt-delete:hover {
+  background: color-mix(in srgb, #d94a5a 22%, transparent);
+}
+
+.style-zone {
+  gap: 6px;
+}
+
+.dropdown {
+  position: relative;
+  flex: none;
+  min-width: 0;
+}
+
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  height: 30px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid var(--fg-border, #343842);
+  border-radius: 8px;
+  outline: none;
+  background: var(--fg-card, #1b1e26);
+  color: var(--fg-text, #f2f3f7);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.dropdown-trigger:hover,
+.dropdown-trigger.is-open {
+  border-color: var(--fg-accent, #e82a62);
+}
+
+.dropdown-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdown-arrow {
+  flex: 0 0 0;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--fg-muted, #a7acb8);
+}
+
+.dropdown-menu {
+  position: fixed;
+  z-index: 9999;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--fg-border, #343842);
+  border-radius: 8px;
+  background: var(--fg-card, #1b1e26);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+.dropdown-menu::-webkit-scrollbar {
+  display: none;
+}
+
+.dropdown-option {
+  display: block;
+  width: 100%;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fg-text, #f2f3f7);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.3;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.dropdown-option:hover {
+  background: var(--fg-accent-soft, rgba(232, 42, 98, 0.18));
+  color: var(--fg-accent, #e82a62);
+}
+
+.dropdown-option.is-selected {
+  color: var(--fg-accent, #e82a62);
+}
+
+.style-zone input[type="color"] {
+  height: 30px;
+  min-width: 0;
+  border: 1px solid var(--fg-border, #343842);
+  border-radius: 8px;
+  outline: none;
+  background: var(--fg-card, #1b1e26);
+  padding: 0 4px;
+}
+
+/* 字体名可能很长：给足宽度并让下拉列表可滚动浏览所有本机字体。 */
+.style-zone .font-select {
+  flex: 0 1 210px;
+  width: 210px;
+  min-width: 120px;
+  max-width: 210px;
+}
+
+.style-zone .color-input {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.style-zone .align-select {
+  flex: 0 0 76px;
+  width: 76px;
+}
+
+.style-zone .size-select {
+  flex: 0 0 52px;
+  width: 52px;
+}
+
+.style-zone .opacity-select {
+  flex: 0 0 60px;
+  width: 60px;
+}
+
+.style-zone input[type="color"]:focus {
+  border-color: var(--fg-accent, #e82a62);
+}
+
+.format-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--fg-border, #343842);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-text, #f2f3f7);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.format-btn:hover {
+  border-color: var(--fg-accent, #e82a62);
+  color: var(--fg-accent, #e82a62);
+}
+
+.format-btn.is-active {
+  border-color: var(--fg-accent, #e82a62);
+  background: var(--fg-accent-soft, rgba(232, 42, 98, 0.18));
+  color: var(--fg-accent, #e82a62);
+}
+
+.format-btn[data-format="bold"] {
+  font-weight: 800;
+}
+
+.format-btn[data-format="italic"] {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+}
+
+.format-btn[data-format="underline"] {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.format-btn[data-format="strike"] {
+  text-decoration: line-through;
+}
+
+.empty-list {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  color: var(--fg-muted, #a7acb8);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Keep the same 26px/20px inset as the draw pane at every width; the draw
+   page has no padding media query, so shrinking it here breaks alignment. */
+@media (max-width: 760px) {
+  .prompt-row {
+    gap: 7px;
+    padding: 7px;
+  }
+
+  .zone {
+    gap: 4px;
+  }
+
+  .style-zone {
+    gap: 0;
+  }
+
+  .style-zone > *:not(:last-child) {
+    margin-right: 4px;
+  }
+
+  .style-zone .font-select {
+    flex-basis: 150px;
+    width: 150px;
+    min-width: 100px;
+    max-width: 150px;
+  }
+
+  .dropdown-trigger,
+  .style-zone input[type="color"] {
+    font-size: 10px;
+    padding: 0 2px;
+  }
+
+  .style-zone .align-select {
+    flex-basis: 70px;
+    width: 70px;
+  }
+
+  .style-zone .size-select {
+    flex-basis: 48px;
+    width: 48px;
+  }
+
+  .style-zone .opacity-select {
+    flex-basis: 54px;
+    width: 54px;
+  }
+
+  .style-zone .color-input {
+    flex-basis: 30px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .format-btn {
+    width: 30px;
+    height: 30px;
+  }
+}

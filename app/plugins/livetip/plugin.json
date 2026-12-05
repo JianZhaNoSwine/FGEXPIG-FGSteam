@@ -1,0 +1,10 @@
+{
+  "id": "livetip",
+  "category": "插件",
+  "name": "直播提示",
+  "version": "2.1.11",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "author": "FGSteam团队",
+  "updated": "2026-12-01"
+}

@@ -1,0 +1,4 @@
+# Repository-level local rules only.
+# Flutter client source is open; its cache/private/secret exclusions live in app/.gitignore.
+.DS_Store
+Thumbs.db

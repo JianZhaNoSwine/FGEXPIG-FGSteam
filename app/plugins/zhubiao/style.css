@@ -1,0 +1,223 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--fg-bg, #14161c);
+  color: var(--fg-text, #f2f3f7);
+  font-family: "Sarasa Gothic SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+}
+
+.page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 20px 32px 104px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-content: center;
+  gap: 10px;
+  width: min(920px, 100%);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 8px 10px;
+  border: 1px solid var(--fg-border, #343842);
+  border-radius: 12px;
+  background: var(--fg-card, #1b1e26);
+}
+
+.tile img {
+  width: min(56px, 9vw);
+  height: 56px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  -webkit-user-drag: none;
+}
+
+.tile figcaption,
+.tile-caption {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--fg-muted, #a7acb8);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Always keep 6 columns so the 18 tiles fill exactly three rows; shrink
+   tiles and captions on narrow windows instead of changing the layout. */
+@media (max-width: 900px) {
+  .grid {
+    gap: 6px;
+  }
+  .tile {
+    padding: 8px 4px 6px;
+    gap: 4px;
+  }
+  .tile img {
+    width: min(44px, 7vw);
+    height: 44px;
+  }
+  .tile figcaption,
+  .tile-caption {
+    font-size: 10px;
+    line-height: 14px;
+  }
+}
+
+@media (max-height: 700px) {
+  .page {
+    padding: 12px 20px 92px;
+  }
+  .grid {
+    gap: 6px;
+  }
+  .tile {
+    padding: 8px 4px 6px;
+    gap: 4px;
+  }
+  .tile img {
+    width: min(40px, 6vw);
+    height: 40px;
+  }
+  .tile figcaption,
+  .tile-caption {
+    font-size: 10px;
+    line-height: 14px;
+  }
+}
+
+@media (max-height: 560px) {
+  .page {
+    padding: 8px 16px 80px;
+  }
+  .tile img {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+.size-row {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(320px, 80%);
+  transform: translateX(-50%);
+  color: var(--fg-muted, #a7acb8);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.size-value {
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.size-row input[type="range"] {
+  width: 100%;
+  min-width: 0;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--fg-accent, #e82a62);
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+}
+
+.size-row input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fg-border, #343842);
+}
+
+.size-row input[type="range"]::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fg-accent, #e82a62);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg-accent, #e82a62) 18%, transparent);
+  -webkit-appearance: none;
+}
+
+.size-row input[type="range"]:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+button.tile {
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tile-link {
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.tile-link:hover:not(:disabled) {
+  border-color: var(--fg-accent, #e82a62);
+}
+
+.tile-link:hover:not(:disabled) .tile-caption {
+  color: var(--fg-text, #f2f3f7);
+}
+
+.tile-link:focus-visible {
+  outline: 2px solid var(--fg-accent, #e82a62);
+  outline-offset: 2px;
+}
+
+.tile-link:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.tile-link img {
+  image-rendering: auto;
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>打地鼠</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Plugin user data lives in this folder: user_data.json / user_data.js. -->
+  <script>
+  (function(){
+    function pluginId(){
+      var parts=location.pathname.split('/');
+      return parts.length>=2?decodeURIComponent(parts[parts.length-2]):'';
+    }
+    try{
+      var snapshot={};
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k.indexOf('fgsteam.')===0)snapshot[k]=localStorage.getItem(k);
+      }
+      if(window.ipc&&pluginId()){
+        window.ipc.postMessage('fgsteam-data:'+pluginId()+':export:'+
+          encodeURIComponent(JSON.stringify(snapshot)));
+      }
+    }catch(e){}
+    document.write('<script src="user_data.js?ts='+Date.now()+'"><'+'/script>');
+    try{
+      var data=window.__fgsteamData||{};
+      var raw=window.__fgsteamRawSet||Storage.prototype.setItem;
+      for(var key in data){
+        if(Object.prototype.hasOwnProperty.call(data,key)){
+          raw.call(localStorage,key,String(data[key]));
+        }
+      }
+    }catch(e){}
+  })();
+  </script>
+  <script src="minigames.js"></script>
+  <script src="plugin.js"></script>
+</body>
+</html>

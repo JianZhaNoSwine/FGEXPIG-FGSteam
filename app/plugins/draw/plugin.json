@@ -1,0 +1,11 @@
+{
+  "id": "draw",
+  "category": "插件",
+  "name": "抽签",
+  "version": "1.5.0",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "preview": "preview.webp",
+  "author": "FGSteam团队",
+  "updated": "2026-12-01"
+}

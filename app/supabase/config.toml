@@ -1,0 +1,13 @@
+project_id = "xitmyzuriqlcloakqeiy"
+
+[functions.map_token]
+verify_jwt = false
+
+[functions.map_claim]
+verify_jwt = false
+
+[functions.map_submit]
+verify_jwt = false
+
+[functions.map_fallback]
+verify_jwt = false

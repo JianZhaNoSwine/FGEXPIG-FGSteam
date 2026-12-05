@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>抽签</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="layout">
+    <section class="pane pane-list">
+      <header class="pane-head">
+        <h1>列表</h1>
+        <div class="head-actions">
+          <button id="edit-list" class="ghost" type="button">编辑</button>
+          <button id="new-list" class="ghost" type="button">新建</button>
+        </div>
+      </header>
+      <div class="list-toolbar">
+        <div id="list-picker" class="list-picker">
+          <button id="list-toggle" class="list-toggle" type="button" aria-haspopup="listbox" aria-controls="list-menu" aria-expanded="false">
+            <span id="list-label">暂无列表</span>
+            <span class="chevron" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <ol id="items" class="item-list"></ol>
+    </section>
+
+    <section class="pane pane-draw">
+      <h1>抽签</h1>
+      <div class="stage">
+        <div id="result-single" class="result-single">—</div>
+        <div id="result-caption" class="result-caption" hidden></div>
+        <div class="progress"><i></i></div>
+      </div>
+      <div class="draw-controls">
+        <div class="mode-group" role="group" aria-label="抽签模式">
+          <button class="mode-btn selected" data-mode="repeat-single" type="button">可重复单抽</button>
+          <button class="mode-btn" data-mode="unique-single" type="button">不重复单抽</button>
+          <button class="mode-btn" data-mode="unique-all" type="button">不重复连抽</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane pane-history">
+      <header class="pane-head">
+        <h1>历史</h1>
+        <button id="clear" class="ghost" type="button">清空</button>
+      </header>
+      <ol id="history" class="history"></ol>
+      <div id="history-empty" class="history-empty">暂无记录</div>
+    </section>
+  </main>
+
+  <div id="list-menu" class="list-menu" role="listbox" hidden></div>
+
+  <div id="editor" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="editor-title">
+      <header class="modal-head">
+        <h2 id="editor-title">新建列表</h2>
+        <button id="editor-close" class="icon-btn" type="button" aria-label="关闭">×</button>
+      </header>
+      <div class="modal-body">
+        <label class="field">
+          <span>列表名称</span>
+          <input id="editor-name" type="text" maxlength="60" autocomplete="off" placeholder="输入列表名称">
+        </label>
+        <div class="editor-items-head">
+          <span>列表项</span>
+          <button id="editor-append" class="ghost" type="button">＋ 添加项</button>
+        </div>
+        <div id="editor-items" class="editor-items"></div>
+      </div>
+      <footer class="modal-foot">
+        <button id="editor-delete" class="ghost danger" type="button" hidden>删除列表</button>
+        <span class="spacer"></span>
+        <button id="editor-cancel" class="ghost" type="button">取消</button>
+        <button id="editor-save" class="primary" type="button">保存</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Plugin user data lives in this folder: user_data.json / user_data.js. -->
+  <script>
+  (function(){
+    function pluginId(){
+      var parts=location.pathname.split('/');
+      return parts.length>=2?decodeURIComponent(parts[parts.length-2]):'';
+    }
+    try{
+      var snapshot={};
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k.indexOf('fgsteam.')===0)snapshot[k]=localStorage.getItem(k);
+      }
+      if(window.ipc&&pluginId()){
+        window.ipc.postMessage('fgsteam-data:'+pluginId()+':export:'+
+          encodeURIComponent(JSON.stringify(snapshot)));
+      }
+    }catch(e){}
+    document.write('<script src="user_data.js?ts='+Date.now()+'"><'+'/script>');
+    try{
+      var data=window.__fgsteamData||{};
+      var raw=window.__fgsteamRawSet||Storage.prototype.setItem;
+      for(var key in data){
+        if(Object.prototype.hasOwnProperty.call(data,key)){
+          raw.call(localStorage,key,String(data[key]));
+        }
+      }
+    }catch(e){}
+  })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

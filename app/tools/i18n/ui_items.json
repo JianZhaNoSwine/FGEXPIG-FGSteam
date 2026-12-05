@@ -1,0 +1,2444 @@
+{
+ "登录": [
+  "reuse",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "账号": [
+  "reuse",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "密码": [
+  "reuse",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "取消": [
+  "reuse",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "退出登录": [
+  "reuse",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "小游戏": [
+  "reuse",
+  [
+   "account/plugin_store.dart",
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "其他": [
+  "reuse",
+  [
+   "account/ticket_store.dart",
+   "shell/trophy_card.dart"
+  ]
+ ],
+ "免费": [
+  "reuse",
+  [
+   "account/wishlist_store.dart",
+   "activities/store_carousel_store.dart",
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "地图": [
+  "reuse",
+  [
+   "activities/map_store.dart",
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "匿名": [
+  "reuse",
+  [
+   "activities/news_bundle_store.dart"
+  ]
+ ],
+ "猪元": [
+  "reuse",
+  [
+   "currency/currency.dart"
+  ]
+ ],
+ "检查 FGSteam 更新": [
+  "reuse",
+  [
+   "help/help_menu.dart"
+  ]
+ ],
+ "更新日志": [
+  "reuse",
+  [
+   "help/help_menu.dart",
+   "shell/app_page.dart"
+  ]
+ ],
+ "暂无更新日志": [
+  "reuse",
+  [
+   "help/periodic_table.dart"
+  ]
+ ],
+ "商店": [
+  "reuse",
+  [
+   "shell/app_page.dart"
+  ]
+ ],
+ "地图跑分榜": [
+  "reuse",
+  [
+   "shell/community_leaderboard_page.dart"
+  ]
+ ],
+ "水军发言榜": [
+  "reuse",
+  [
+   "shell/community_leaderboard_page.dart"
+  ]
+ ],
+ "无": [
+  "reuse",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "青铜": [
+  "reuse",
+  [
+   "shell/community_membership_page.dart",
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "白银": [
+  "reuse",
+  [
+   "shell/community_membership_page.dart",
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "黄金": [
+  "reuse",
+  [
+   "shell/community_membership_page.dart",
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "支持者包": [
+  "reuse",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "一": [
+  "reuse",
+  [
+   "shell/community_task_page.dart",
+   "shell/store_calendar_page.dart"
+  ]
+ ],
+ "二": [
+  "reuse",
+  [
+   "shell/community_task_page.dart",
+   "shell/store_calendar_page.dart"
+  ]
+ ],
+ "三": [
+  "reuse",
+  [
+   "shell/community_task_page.dart",
+   "shell/store_calendar_page.dart"
+  ]
+ ],
+ "四": [
+  "reuse",
+  [
+   "shell/community_task_page.dart",
+   "shell/store_calendar_page.dart"
+  ]
+ ],
+ "五": [
+  "reuse",
+  [
+   "shell/community_task_page.dart",
+   "shell/store_calendar_page.dart"
+  ]
+ ],
+ "六": [
+  "reuse",
+  [
+   "shell/community_task_page.dart",
+   "shell/store_calendar_page.dart"
+  ]
+ ],
+ "日": [
+  "reuse",
+  [
+   "shell/community_task_page.dart",
+   "shell/store_calendar_page.dart"
+  ]
+ ],
+ "评论": [
+  "reuse",
+  [
+   "shell/dynamic_card.dart"
+  ]
+ ],
+ "今天": [
+  "reuse",
+  [
+   "shell/schedule_card.dart"
+  ]
+ ],
+ "返回": [
+  "reuse",
+  [
+   "shell/store_card.dart",
+   "shell/top_bar.dart"
+  ]
+ ],
+ "暂无评分": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "普遍赞誉": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "总体好评": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "褒贬不一": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "总体差评": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "极度厌恶": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "购买": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "预购": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "已拥有": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "已包含": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "中文名": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "开发商": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "发行商": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "发行日": [
+  "reuse",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "排名": [
+  "reuse",
+  [
+   "shell/store_hot_page.dart"
+  ]
+ ],
+ "切换 FGSteam 账户": [
+  "new",
+  [
+   "account/account_menu.dart"
+  ]
+ ],
+ "链接 FGSteam 账户": [
+  "new",
+  [
+   "account/account_menu.dart"
+  ]
+ ],
+ "请输入账号": [
+  "new",
+  [
+   "account/auth_store.dart"
+  ]
+ ],
+ "请输入密码": [
+  "new",
+  [
+   "account/auth_store.dart"
+  ]
+ ],
+ "网络异常，请稍后重试": [
+  "new",
+  [
+   "account/auth_store.dart"
+  ]
+ ],
+ "账号或密码不正确": [
+  "new",
+  [
+   "account/auth_store.dart"
+  ]
+ ],
+ "账号不存在或已停用": [
+  "new",
+  [
+   "account/auth_store.dart"
+  ]
+ ],
+ "登录失败": [
+  "new",
+  [
+   "account/auth_store.dart"
+  ]
+ ],
+ "登录状态校验失败": [
+  "new",
+  [
+   "account/auth_store.dart"
+  ]
+ ],
+ "购物车": [
+  "new",
+  [
+   "account/cart_store.dart",
+   "shell/store_card.dart"
+  ]
+ ],
+ "请先登录": [
+  "new",
+  [
+   "account/cart_store.dart",
+   "account/ticket_store.dart",
+   "account/wishlist_store.dart",
+   "activities/map_store.dart",
+   "shell/community_currency_page.dart",
+   "shell/community_membership_page.dart",
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "登录后才能加入购物车": [
+  "new",
+  [
+   "account/cart_store.dart"
+  ]
+ ],
+ "购物车更新失败": [
+  "new",
+  [
+   "account/cart_store.dart"
+  ]
+ ],
+ "请检查你的网络连接": [
+  "new",
+  [
+   "account/cart_store.dart",
+   "account/ticket_store.dart",
+   "account/wishlist_store.dart",
+   "activities/map_store.dart",
+   "shell/app_toast.dart",
+   "shell/community_membership_page.dart",
+   "shell/community_task_page.dart",
+   "shell/community_ticket_page.dart",
+   "shell/dock_detail.dart",
+   "shell/level_bar.dart",
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "购物车移除成功": [
+  "new",
+  [
+   "account/cart_store.dart"
+  ]
+ ],
+ "你移除了1项商品": [
+  "new",
+  [
+   "account/cart_store.dart"
+  ]
+ ],
+ "购物车添加成功": [
+  "new",
+  [
+   "account/cart_store.dart"
+  ]
+ ],
+ "粉": [
+  "new",
+  [
+   "account/dock_collection_store.dart"
+  ]
+ ],
+ "红": [
+  "new",
+  [
+   "account/dock_collection_store.dart"
+  ]
+ ],
+ "橙": [
+  "new",
+  [
+   "account/dock_collection_store.dart"
+  ]
+ ],
+ "黄": [
+  "new",
+  [
+   "account/dock_collection_store.dart"
+  ]
+ ],
+ "绿": [
+  "new",
+  [
+   "account/dock_collection_store.dart"
+  ]
+ ],
+ "青": [
+  "new",
+  [
+   "account/dock_collection_store.dart"
+  ]
+ ],
+ "蓝": [
+  "new",
+  [
+   "account/dock_collection_store.dart"
+  ]
+ ],
+ "紫": [
+  "new",
+  [
+   "account/dock_collection_store.dart"
+  ]
+ ],
+ "白": [
+  "new",
+  [
+   "account/dock_collection_store.dart"
+  ]
+ ],
+ "默认": [
+  "new",
+  [
+   "account/dock_collection_store.dart",
+   "shell/dock_detail.dart"
+  ]
+ ],
+ "好友列表": [
+  "new",
+  [
+   "account/friend_store.dart"
+  ]
+ ],
+ "登录成功": [
+  "new",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "登录已过期": [
+  "new",
+  [
+   "account/login_page.dart",
+   "shell/app_shell.dart"
+  ]
+ ],
+ "部分账户令牌发生了变动": [
+  "new",
+  [
+   "account/login_page.dart",
+   "shell/app_shell.dart"
+  ]
+ ],
+ "该账号的登录状态已失效，请重新输入密码": [
+  "new",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "账户已退出": [
+  "new",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "以访客的身份浏览": [
+  "new",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "切换账户": [
+  "new",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "登录中…": [
+  "new",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "使用其他账号登录": [
+  "new",
+  [
+   "account/login_page.dart"
+  ]
+ ],
+ "青铜会员": [
+  "new",
+  [
+   "account/member_store.dart"
+  ]
+ ],
+ "5%悬赏增益": [
+  "new",
+  [
+   "account/member_store.dart"
+  ]
+ ],
+ "白银会员": [
+  "new",
+  [
+   "account/member_store.dart"
+  ]
+ ],
+ "10%悬赏增益/随机黑胶会员": [
+  "new",
+  [
+   "account/member_store.dart"
+  ]
+ ],
+ "黄金会员": [
+  "new",
+  [
+   "account/member_store.dart"
+  ]
+ ],
+ "20%悬赏增益/随机黑胶会员/月度专属红包": [
+  "new",
+  [
+   "account/member_store.dart"
+  ]
+ ],
+ "月付": [
+  "new",
+  [
+   "account/member_store.dart"
+  ]
+ ],
+ "季付": [
+  "new",
+  [
+   "account/member_store.dart"
+  ]
+ ],
+ "年付": [
+  "new",
+  [
+   "account/member_store.dart"
+  ]
+ ],
+ "会员信息": [
+  "new",
+  [
+   "account/member_store.dart"
+  ]
+ ],
+ "鬃棕踪宗综总纵邹走奏揍租足卒族祖诅阻组钻纂嘴醉最罪尊遵昨左佐柞做作坐座": [
+  "new",
+  [
+   "account/pinyin_initial.dart"
+  ]
+ ],
+ "无法调整系统指针大小": [
+  "new",
+  [
+   "account/plugin_host.dart"
+  ]
+ ],
+ "无法应用系统指针": [
+  "new",
+  [
+   "account/plugin_host.dart"
+  ]
+ ],
+ "无法恢复系统默认指针": [
+  "new",
+  [
+   "account/plugin_host.dart"
+  ]
+ ],
+ "新提示文本": [
+  "new",
+  [
+   "account/plugin_host.dart"
+  ]
+ ],
+ "游戏评测": [
+  "new",
+  [
+   "account/ticket_store.dart"
+  ]
+ ],
+ "BUG报告": [
+  "new",
+  [
+   "account/ticket_store.dart"
+  ]
+ ],
+ "建议功能": [
+  "new",
+  [
+   "account/ticket_store.dart"
+  ]
+ ],
+ "问题咨询": [
+  "new",
+  [
+   "account/ticket_store.dart"
+  ]
+ ],
+ "登录后才能提交工单": [
+  "new",
+  [
+   "account/ticket_store.dart"
+  ]
+ ],
+ "提交失败": [
+  "new",
+  [
+   "account/ticket_store.dart",
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "愿望单": [
+  "new",
+  [
+   "account/wishlist_store.dart",
+   "shell/store_card.dart"
+  ]
+ ],
+ "登录后才能加入愿望单": [
+  "new",
+  [
+   "account/wishlist_store.dart"
+  ]
+ ],
+ "愿望单更新失败": [
+  "new",
+  [
+   "account/wishlist_store.dart"
+  ]
+ ],
+ "暂未上架": [
+  "new",
+  [
+   "account/wishlist_store.dart",
+   "activities/store_carousel_store.dart",
+   "shell/store_cart_page.dart",
+   "shell/store_detail_page.dart",
+   "shell/store_hot_page.dart",
+   "shell/store_search.dart"
+  ]
+ ],
+ "愿望单移除成功": [
+  "new",
+  [
+   "account/wishlist_store.dart"
+  ]
+ ],
+ "你移除了1项愿望": [
+  "new",
+  [
+   "account/wishlist_store.dart"
+  ]
+ ],
+ "愿望单添加成功": [
+  "new",
+  [
+   "account/wishlist_store.dart"
+  ]
+ ],
+ "活动音乐": [
+  "new",
+  [
+   "activities/activity_music.dart"
+  ]
+ ],
+ "广告音乐": [
+  "new",
+  [
+   "activities/activity_music.dart"
+  ]
+ ],
+ "大吉": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "上吉": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "中吉": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "小吉": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "吉": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "末吉": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "平": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "末凶": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "小凶": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "凶": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "大凶": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "今日运势": [
+  "new",
+  [
+   "activities/fortune_store.dart"
+  ]
+ ],
+ "登录后才能入库": [
+  "new",
+  [
+   "activities/map_store.dart"
+  ]
+ ],
+ "入库失败": [
+  "new",
+  [
+   "activities/map_store.dart"
+  ]
+ ],
+ "入库成功": [
+  "new",
+  [
+   "activities/map_store.dart"
+  ]
+ ],
+ "今日推出": [
+  "new",
+  [
+   "activities/store_banner_store.dart"
+  ]
+ ],
+ "广告": [
+  "new",
+  [
+   "activities/store_banner_store.dart"
+  ]
+ ],
+ "即将推出": [
+  "new",
+  [
+   "activities/store_banner_store.dart"
+  ]
+ ],
+ "现已推出": [
+  "new",
+  [
+   "activities/store_banner_store.dart"
+  ]
+ ],
+ "标准": [
+  "new",
+  [
+   "activities/store_carousel_store.dart"
+  ]
+ ],
+ "彩杯": [
+  "new",
+  [
+   "activities/trophy_store.dart",
+   "shell/trophy_card.dart"
+  ]
+ ],
+ "银杯": [
+  "new",
+  [
+   "activities/trophy_store.dart",
+   "shell/trophy_card.dart"
+  ]
+ ],
+ "铜杯": [
+  "new",
+  [
+   "activities/trophy_store.dart",
+   "shell/trophy_card.dart"
+  ]
+ ],
+ "金杯": [
+  "new",
+  [
+   "activities/trophy_store.dart",
+   "shell/trophy_card.dart"
+  ]
+ ],
+ "猪币": [
+  "new",
+  [
+   "currency/currency.dart"
+  ]
+ ],
+ "币": [
+  "new",
+  [
+   "currency/currency.dart"
+  ]
+ ],
+ "元": [
+  "new",
+  [
+   "currency/currency.dart",
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "猪石": [
+  "new",
+  [
+   "currency/currency.dart"
+  ]
+ ],
+ "石": [
+  "new",
+  [
+   "currency/currency.dart"
+  ]
+ ],
+ "显示网格线": [
+  "new",
+  [
+   "develop/develop_menu.dart"
+  ]
+ ],
+ "未发布（开发构建）": [
+  "new",
+  [
+   "help/app_version.dart"
+  ]
+ ],
+ "更新内容": [
+  "new",
+  [
+   "help/changelog_store.dart"
+  ]
+ ],
+ "版本信息": [
+  "new",
+  [
+   "help/help_menu.dart",
+   "help/version_dialog.dart"
+  ]
+ ],
+ "无法连接更新服务器": [
+  "new",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "更新信息不完整": [
+  "new",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "下载失败": [
+  "new",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "下载更新": [
+  "new",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "检查中…": [
+  "new",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "已是最新": [
+  "new",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "更新中…": [
+  "new",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "立即更新": [
+  "new",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "重试": [
+  "new",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "更新失败": [
+  "new",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "检查更新": [
+  "new",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "当前版本": [
+  "new",
+  [
+   "help/version_dialog.dart"
+  ]
+ ],
+ "内部代号": [
+  "new",
+  [
+   "help/version_dialog.dart"
+  ]
+ ],
+ "发布时间": [
+  "new",
+  [
+   "help/version_dialog.dart"
+  ]
+ ],
+ "操作系统": [
+  "new",
+  [
+   "help/version_dialog.dart"
+  ]
+ ],
+ "库存": [
+  "new",
+  [
+   "shell/app_page.dart"
+  ]
+ ],
+ "社区": [
+  "new",
+  [
+   "shell/app_page.dart"
+  ]
+ ],
+ "插件": [
+  "new",
+  [
+   "shell/app_page.dart"
+  ]
+ ],
+ "我的": [
+  "new",
+  [
+   "shell/app_page.dart"
+  ]
+ ],
+ "日志": [
+  "new",
+  [
+   "shell/app_page.dart"
+  ]
+ ],
+ "下载": [
+  "new",
+  [
+   "shell/app_page.dart"
+  ]
+ ],
+ "上次刷新于：暂无数据": [
+  "new",
+  [
+   "shell/community_card.dart"
+  ]
+ ],
+ "社区首页": [
+  "new",
+  [
+   "shell/community_card.dart"
+  ]
+ ],
+ "排行榜": [
+  "new",
+  [
+   "shell/community_card.dart",
+   "shell/map_leaderboard_card.dart"
+  ]
+ ],
+ "任务与奖励": [
+  "new",
+  [
+   "shell/community_card.dart"
+  ]
+ ],
+ "会员与成长": [
+  "new",
+  [
+   "shell/community_card.dart"
+  ]
+ ],
+ "猪石购买": [
+  "new",
+  [
+   "shell/community_card.dart"
+  ]
+ ],
+ "添加": [
+  "new",
+  [
+   "shell/community_card.dart"
+  ]
+ ],
+ "微信支付": [
+  "new",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "支付宝支付": [
+  "new",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "登录后才能查看收款二维码": [
+  "new",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "二维码加载失败，请稍后重试": [
+  "new",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "立即支付": [
+  "new",
+  [
+   "shell/community_currency_page.dart",
+   "shell/community_membership_page.dart",
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "自定义 猪石": [
+  "new",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "汇率为1元100猪石。充值时请备注学号或名称，否则可能充值失败。": [
+  "new",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "充值完成后将于3个工作日内发放猪石。自定义充值已使用最优惠充值法。": [
+  "new",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "猪石持有": [
+  "new",
+  [
+   "shell/community_currency_page.dart",
+   "shell/community_membership_page.dart",
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "金额": [
+  "new",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "货币": [
+  "new",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "支付": [
+  "new",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "结算后预计": [
+  "new",
+  [
+   "shell/community_currency_page.dart",
+   "shell/community_membership_page.dart",
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "二维码加载中…": [
+  "new",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "暂无发言数据": [
+  "new",
+  [
+   "shell/community_leaderboard_page.dart"
+  ]
+ ],
+ "富豪资产榜": [
+  "new",
+  [
+   "shell/community_leaderboard_page.dart"
+  ]
+ ],
+ "暂无资产数据": [
+  "new",
+  [
+   "shell/community_leaderboard_page.dart"
+  ]
+ ],
+ "暂无地图数据": [
+  "new",
+  [
+   "shell/community_leaderboard_page.dart",
+   "shell/map_leaderboard_card.dart"
+  ]
+ ],
+ "无法购买": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "当前会员等级高于所选套餐": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "登录后才能购买会员": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "支付失败": [
+  "new",
+  [
+   "shell/community_membership_page.dart",
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "支付成功": [
+  "new",
+  [
+   "shell/community_membership_page.dart",
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "会员已更新": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "会员": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "到期": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "价格": [
+  "new",
+  [
+   "shell/community_membership_page.dart",
+   "shell/store_hot_page.dart"
+  ]
+ ],
+ "支付中...": [
+  "new",
+  [
+   "shell/community_membership_page.dart",
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "普通会员": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "等级": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "条件": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "权益": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "定价": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "月": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "季": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "年": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "黑胶会员X天": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "月度专属红包": [
+  "new",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "登录后才能签到领取猪币": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "签到失败": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "签到成功": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "今日已签到": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "每日签到": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "动态评论": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "暂无评论与回复数据": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "深度首发": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "暂无首发数据": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "优秀测评": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "暂无评测数据": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "升级活动": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "签到天数": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "游玩局数": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "特殊活动": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "暂无进行中的特殊活动": [
+  "new",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "无法提交": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "请输入工单标题": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "请描述你的诉求": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "请先登录后再提交工单": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "提交成功": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "工单已提交": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "提交中...": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "立即提交": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "描述你的诉求...": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "工单标题": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "输入标题": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "工单类型": [
+  "new",
+  [
+   "shell/community_ticket_page.dart"
+  ]
+ ],
+ "合集已保存": [
+  "new",
+  [
+   "shell/dock_detail.dart"
+  ]
+ ],
+ "合集保存失败": [
+  "new",
+  [
+   "shell/dock_detail.dart"
+  ]
+ ],
+ "重命名": [
+  "new",
+  [
+   "shell/dock_detail.dart"
+  ]
+ ],
+ "颜色": [
+  "new",
+  [
+   "shell/dock_detail.dart"
+  ]
+ ],
+ "删除": [
+  "new",
+  [
+   "shell/dock_detail.dart"
+  ]
+ ],
+ "添加新合集...": [
+  "new",
+  [
+   "shell/dock_detail.dart"
+  ]
+ ],
+ "保存并返回": [
+  "new",
+  [
+   "shell/dock_detail.dart"
+  ]
+ ],
+ "暂无动态": [
+  "new",
+  [
+   "shell/dynamic_card.dart"
+  ]
+ ],
+ "搜索动态...": [
+  "new",
+  [
+   "shell/dynamic_card.dart"
+  ]
+ ],
+ "（暂无正文）": [
+  "new",
+  [
+   "shell/dynamic_card.dart"
+  ]
+ ],
+ "暂无评论": [
+  "new",
+  [
+   "shell/dynamic_card.dart"
+  ]
+ ],
+ "暂无好友": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "暂未佩戴称号": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "自动佩戴": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "称号佩戴失败": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "称号已佩戴": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "暂无称号": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "在线": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "离开": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "离线": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "封禁": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "正在审核此内容...": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "此内容含不当文本，无法发送！": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "消息发送失败": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "从左边选择对话": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "暂无消息": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "输入消息...": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "未读": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
+ ],
+ "插件首页": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "恢复系统默认指针": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "应用猪标": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "抽取一次": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "解锁提示位置": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "锁定提示位置": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "关闭提示层": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "开启提示层": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "关闭插件网页": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "暂无插件": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "暂无小游戏": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "安装中...": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "卸载": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "安装": [
+  "new",
+  [
+   "shell/plugin_card.dart"
+  ]
+ ],
+ "暂无日程": [
+  "new",
+  [
+   "shell/schedule_card.dart"
+  ]
+ ],
+ "下一项：已完成所有日程": [
+  "new",
+  [
+   "shell/schedule_card.dart"
+  ]
+ ],
+ "地图代码已复制": [
+  "new",
+  [
+   "shell/start_game_bar.dart"
+  ]
+ ],
+ "开始游戏": [
+  "new",
+  [
+   "shell/start_game_bar.dart"
+  ]
+ ],
+ "尚未获取": [
+  "new",
+  [
+   "shell/start_game_bar.dart"
+  ]
+ ],
+ "暂无地图": [
+  "new",
+  [
+   "shell/start_game_bar.dart"
+  ]
+ ],
+ "暂无未发行活动": [
+  "new",
+  [
+   "shell/store_calendar_page.dart"
+  ]
+ ],
+ "商店首页": [
+  "new",
+  [
+   "shell/store_card.dart"
+  ]
+ ],
+ "热销榜": [
+  "new",
+  [
+   "shell/store_card.dart"
+  ]
+ ],
+ "折扣与活动": [
+  "new",
+  [
+   "shell/store_card.dart"
+  ]
+ ],
+ "个人日历": [
+  "new",
+  [
+   "shell/store_card.dart"
+  ]
+ ],
+ "移出愿望单": [
+  "new",
+  [
+   "shell/store_card.dart"
+  ]
+ ],
+ "加入愿望单": [
+  "new",
+  [
+   "shell/store_card.dart"
+  ]
+ ],
+ "搜索商店内容...": [
+  "new",
+  [
+   "shell/store_card.dart"
+  ]
+ ],
+ "第": [
+  "new",
+  [
+   "shell/store_carousel.dart"
+  ]
+ ],
+ "优惠码无效": [
+  "new",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "可能已过期或次数已用完": [
+  "new",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "优惠码已应用": [
+  "new",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "暂无购物车商品": [
+  "new",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "移除": [
+  "new",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "优惠码": [
+  "new",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "输入优惠码": [
+  "new",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "原价": [
+  "new",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "折扣": [
+  "new",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "现价": [
+  "new",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "体验": [
+  "new",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "本体": [
+  "new",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "该活动暂未上架": [
+  "new",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "已下架": [
+  "new",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "出库": [
+  "new",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "入库": [
+  "new",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "已加购": [
+  "new",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "英文名": [
+  "new",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "标签": [
+  "new",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "评价": [
+  "new",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "暂无榜单数据": [
+  "new",
+  [
+   "shell/store_hot_page.dart"
+  ]
+ ],
+ "变更": [
+  "new",
+  [
+   "shell/store_hot_page.dart"
+  ]
+ ],
+ "天数": [
+  "new",
+  [
+   "shell/store_hot_page.dart"
+  ]
+ ],
+ "新": [
+  "new",
+  [
+   "shell/store_hot_page.dart"
+  ]
+ ],
+ "通过中文名、译名、地图代码进行检索...": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "或者从右侧筛选...": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "没有找到相关内容": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "显示已选择类型": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "游戏": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "依价格缩小范围": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "依偏好缩小范围": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "隐藏库中": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "仅显示库中": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "依标签缩小范围": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "依发行年份缩小范围": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "依开发商缩小范围": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "依发行商缩小范围": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "任意价格": [
+  "new",
+  [
+   "shell/store_search.dart"
+  ]
+ ],
+ "添加时间由近及远": [
+  "new",
+  [
+   "shell/store_wishlist_page.dart"
+  ]
+ ],
+ "添加时间由远及近": [
+  "new",
+  [
+   "shell/store_wishlist_page.dart"
+  ]
+ ],
+ "发行日期由近及远": [
+  "new",
+  [
+   "shell/store_wishlist_page.dart"
+  ]
+ ],
+ "发行日期由远及近": [
+  "new",
+  [
+   "shell/store_wishlist_page.dart"
+  ]
+ ],
+ "游戏价格由高至低": [
+  "new",
+  [
+   "shell/store_wishlist_page.dart"
+  ]
+ ],
+ "游戏价格由低至高": [
+  "new",
+  [
+   "shell/store_wishlist_page.dart"
+  ]
+ ],
+ "折扣力度由高至低": [
+  "new",
+  [
+   "shell/store_wishlist_page.dart"
+  ]
+ ],
+ "折扣力度由低至高": [
+  "new",
+  [
+   "shell/store_wishlist_page.dart"
+  ]
+ ],
+ "暂无愿望单商品": [
+  "new",
+  [
+   "shell/store_wishlist_page.dart"
+  ]
+ ],
+ "排序方式": [
+  "new",
+  [
+   "shell/store_wishlist_page.dart"
+  ]
+ ],
+ "暂无奖杯": [
+  "new",
+  [
+   "shell/trophy_card.dart"
+  ]
+ ],
+ "暂无成就": [
+  "new",
+  [
+   "shell/trophy_card.dart"
+  ]
+ ],
+ "$days天 $clock": [
+  "dyn",
+  [
+   "account/chat_moderation_store.dart"
+  ]
+ ],
+ "${friend.nickname}的消息": [
+  "dyn",
+  [
+   "account/friend_store.dart"
+  ]
+ ],
+ "文本数：${entry.text}、符号数：${entry.symbols}、": [
+  "dyn",
+  [
+   "activities/community_leaderboard_store.dart"
+  ]
+ ],
+ "表情包数：${entry.stickers}": [
+  "dyn",
+  [
+   "activities/community_leaderboard_store.dart"
+  ]
+ ],
+ " 等${group.length}张": [
+  "dyn",
+  [
+   "activities/map_stats_store.dart"
+  ]
+ ],
+ "$base\\\\缓存": [
+  "dyn",
+  [
+   "currency/currency.dart",
+   "shell/community_membership_page.dart",
+   "shell/level_bar.dart",
+   "shell/trophy_card.dart"
+  ]
+ ],
+ "$base\\\\官网": [
+  "dyn",
+  [
+   "currency/currency.dart",
+   "shell/community_membership_page.dart",
+   "shell/level_bar.dart",
+   "shell/trophy_card.dart"
+  ]
+ ],
+ "下载失败：$e": [
+  "dyn",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "当前已是最新 $AppVersion.code 版本": [
+  "dyn",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "当前版本 ${AppVersion.code} / 最新版本 $latest": [
+  "dyn",
+  [
+   "help/update_dialog.dart"
+  ]
+ ],
+ "$kind获取失败": [
+  "dyn",
+  [
+   "shell/app_toast.dart"
+  ]
+ ],
+ "$days天": [
+  "dyn",
+  [
+   "shell/community_card.dart",
+   "shell/store_card.dart"
+  ]
+ ],
+ "$hours时": [
+  "dyn",
+  [
+   "shell/community_card.dart",
+   "shell/store_card.dart"
+  ]
+ ],
+ "$minutes分": [
+  "dyn",
+  [
+   "shell/community_card.dart",
+   "shell/store_card.dart"
+  ]
+ ],
+ "上次刷新于：${parts.join()}前": [
+  "dyn",
+  [
+   "shell/community_card.dart"
+  ]
+ ],
+ "结算倒计时：${parts.join()}": [
+  "dyn",
+  [
+   "shell/community_card.dart"
+  ]
+ ],
+ "${tier.yuan}元": [
+  "dyn",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "${tier.stone} 猪石": [
+  "dyn",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "${method.label}二维码": [
+  "dyn",
+  [
+   "shell/community_currency_page.dart"
+  ]
+ ],
+ "游玩数：${_commas(row.items.first.plays)}，": [
+  "dyn",
+  [
+   "shell/community_leaderboard_page.dart"
+  ]
+ ],
+ "点赞数：${_commas(row.items.first.likes)}，": [
+  "dyn",
+  [
+   "shell/community_leaderboard_page.dart"
+  ]
+ ],
+ "${MemberStore.daysOf(_duration!)}天": [
+  "dyn",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "${_MemberTable._shortNameOf(tier)}会员": [
+  "dyn",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "到期时间：${_formatDate(expiresAt)}": [
+  "dyn",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "签到${_signInOf(plan.tier)}天": [
+  "dyn",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "局数${_gamesOf(plan.tier)}局": [
+  "dyn",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "悬赏+${_bonusOf(plan.tier)}": [
+  "dyn",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "￥$integer.$cents每$unit": [
+  "dyn",
+  [
+   "shell/community_membership_page.dart"
+  ]
+ ],
+ "获取$amount猪币": [
+  "dyn",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "今日已获取$todayAmount猪币": [
+  "dyn",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ ")} 周${weekdays[day.weekday - 1]}": [
+  "dyn",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "升级为${_memberNameOf(target)}会员": [
+  "dyn",
+  [
+   "shell/community_task_page.dart"
+  ]
+ ],
+ "新合集 ${list.length + 1}": [
+  "dyn",
+  [
+   "shell/dock_detail.dart"
+  ]
+ ],
+ "新合集 ${list.length}": [
+  "dyn",
+  [
+   "shell/dock_detail.dart"
+  ]
+ ],
+ "$savedCount个合集已更新": [
+  "dyn",
+  [
+   "shell/dock_detail.dart"
+  ]
+ ],
+ "${widget.item.commentCount}评论": [
+  "dyn",
+  [
+   "shell/dynamic_card.dart"
+  ]
+ ],
+ "赞踩比：$ratio": [
+  "dyn",
+  [
+   "shell/map_leaderboard_card.dart"
+  ]
+ ],
+ "下一项：${next!.text}": [
+  "dyn",
+  [
+   "shell/schedule_card.dart"
+  ]
+ ],
+ "余${upcoming.length - 1}个日程": [
+  "dyn",
+  [
+   "shell/schedule_card.dart"
+  ]
+ ],
+ "$diff天后": [
+  "dyn",
+  [
+   "shell/schedule_card.dart"
+  ]
+ ],
+ "${-diff}天前": [
+  "dyn",
+  [
+   "shell/schedule_card.dart"
+  ]
+ ],
+ "刷新倒计时：${parts.join()}": [
+  "dyn",
+  [
+   "shell/store_card.dart"
+  ]
+ ],
+ "结算时额外减免 $percent%": [
+  "dyn",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "你购买了$itemCount项商品": [
+  "dyn",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "发行于：${widget.releaseDate}": [
+  "dyn",
+  [
+   "shell/store_cart_page.dart"
+  ]
+ ],
+ "版$": [
+  "dyn",
+  [
+   "shell/store_detail_page.dart"
+  ]
+ ],
+ "发行于：$released": [
+  "dyn",
+  [
+   "shell/store_hot_page.dart",
+   "shell/store_product_grid.dart"
+  ]
+ ]
+}

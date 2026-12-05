@@ -1,0 +1,10 @@
+{
+  "id": "gacha",
+  "category": "插件",
+  "name": "抽卡",
+  "version": "1.2.1",
+  "entry": "index.html",
+  "preview": "preview.webp",
+  "author": "FGSteam团队",
+  "updated": "2026-12-01"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "jfes110game",
+  "category": "小游戏",
+  "name": "打地鼠",
+  "version": "1.2.2",
+  "entry": "index.html",
+  "icon": "icon.webp",
+  "preview": "preview.webp",
+  "author": "2026糖豆人拜年纪制作组",
+  "updated": "2026-12-01"
+}
