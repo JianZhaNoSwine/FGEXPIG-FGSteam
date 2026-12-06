@@ -12,6 +12,7 @@ import '../account/friend_store.dart';
 import '../account/presence_store.dart';
 import '../i18n/i18n.dart';
 import '../account/chat_store.dart';
+import '../net/realtime_client.dart';
 import '../account/chat_moderation_store.dart';
 import '../account/chat_profanity.dart';
 import '../account/title_store.dart';
@@ -185,6 +186,9 @@ class FriendCard extends StatefulWidget {
       return;
     }
     selectedUserId.value = userId;
+    // 点击进入会话即本地清角标：不等待 markRead 的网络往返，
+    // 用户已经开始查看，该好友不应继续显示未读。
+    FriendStore.clearUnread(userId);
     if (!maximized.value) toggleMaximized();
   }
 
@@ -1423,16 +1427,63 @@ class _ChatPaneState extends State<_ChatPane> {
   /// 已发起加载的会话对象，避免同帧多次 build 重复拉取。
   String? _requestedPeer;
 
-  /// 发送方低频轮询：感知自己发出的消息何时被对方标为已读。
-  Timer? _readPollTimer;
-  static const Duration _readPollInterval = Duration(seconds: 3);
+  /// 会话兜底轮询：Realtime 为主路径，此定时器仅在网络断线或订阅未建立时
+  /// 维持原有感知能力，避免事件丢失导致消息停滞。
+  Timer? _sessionPollTimer;
+  static const Duration _sessionPollInterval = Duration(seconds: 3);
+
+  /// Realtime 事件回调：对方发来消息或已读我方消息时立即拉取，不走等待。
+  void _onRealtimeChatEvent(String event) {
+    if (!mounted || _currentPeer.isEmpty) return;
+    unawaited(_refreshSessionFromCloud());
+  }
+
+  /// 并发刷新代次：Realtime 事件与兜底轮询可能同时触发。旧请求若比新请求晚
+  /// 返回，必须丢弃，否则会把刚拉到的新消息覆盖回入库前的旧列表。
+  int _refreshGeneration = 0;
+
+  /// 供订阅与轮询共用的会话刷新：拉取消息并对新消息即时标已读。
+  Future<void> _refreshSessionFromCloud() async {
+    final peerAtStart = _currentPeer;
+    if (!mounted || peerAtStart.isEmpty) return;
+    final generation = ++_refreshGeneration;
+    await ChatStore.poll();
+    if (generation != _refreshGeneration ||
+        !mounted ||
+        _currentPeer != peerAtStart) {
+      return;
+    }
+    final hasIncomingUnread = ChatStore.messages.value.any(
+      (m) => !m.mine && !m.isRead,
+    );
+    if (hasIncomingUnread) {
+      await ChatStore.markRead(peerAtStart);
+      if (generation != _refreshGeneration || !mounted) return;
+      FriendStore.clearUnread(peerAtStart);
+    }
+  }
+
+  /// 会话刚切换、首帧消息尚未落位：此时滚动须直接跳到底部而非播放动画。
+  bool _pendingInitialJump = false;
+
+  /// 收到新消息时是否应把历史消息上推。用于区分首次落位与增量刷新。
+  int _lastMessageCount = 0;
 
   @override
   void initState() {
     super.initState();
     ChatStore.messages.addListener(_onMessagesChanged);
     ChatModerationStore.revision.addListener(_onModerationChanged);
+    RealtimeClient.connected.addListener(_onRealtimeStateChanged);
+    RealtimeClient.joinedRevision.addListener(_onRealtimeStateChanged);
     _input.addListener(_onInputChanged);
+  }
+
+  /// 连接或频道 join 状态变化时重建轮询周期：频道已订阅成功才降频，
+  /// WebSocket 通了但频道未 join 时仍保持 3 秒兜底。
+  void _onRealtimeStateChanged() {
+    if (!mounted || _currentPeer.isEmpty) return;
+    _startSessionPolling();
   }
 
   /// 云端禁言状态被其它入口刷新时，同步本地禁用态。
@@ -1445,48 +1496,93 @@ class _ChatPaneState extends State<_ChatPane> {
     }
   }
 
-  /// 消息变化后滚到底部，并保证「自己发出且仍未读」时启动已读轮询。
+  /// 消息变化后滚到底部：会话首次落位直接跳到底部（无动画），
+  /// 之后新增消息用平滑动画把历史消息上推。
   void _onMessagesChanged() {
-    _syncReadPolling();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_controller.hasClients) return;
-      _controller.animateTo(
-        _controller.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOutCubic,
-      );
+      final count = ChatStore.messages.value.length;
+      final isInitial = _pendingInitialJump;
+      final countChanged = count != _lastMessageCount;
+      _pendingInitialJump = false;
+      _lastMessageCount = count;
+      // 已读态变化也会走到这里：立即按待回执情况重算轮询周期。
+      _startSessionPolling();
+      final bottom = _controller.position.maxScrollExtent;
+      if (isInitial) {
+        // 刚打开会话：直接停在最新消息，不播放从顶到底的滚动动画。
+        _controller.jumpTo(bottom);
+      } else if (countChanged) {
+        // 自动刷新收到新消息：把历史消息平滑上推，从当前位置滚到底部。
+        // 已读态变化（未读→已读）不改变消息数，不滚动以免打断阅读。
+        _controller.animateTo(
+          bottom,
+          duration: const Duration(milliseconds: 280),
+          curve: Curves.easeOutCubic,
+        );
+      }
     });
   }
 
-  /// 仅当当前会话存在「我发出且未读」的消息时才轮询，避免空转请求。
-  void _syncReadPolling() {
+  /// 会话存在期间持续轮询：感知新消息与已读变化，并把对方新消息即时标已读。
+  /// 因用户正在查看该会话，不应保留任何未读：云端 is_read 由 markRead 落库，
+  /// 左侧对应好友角标同步清零；其它好友不受影响。
+  void _startSessionPolling() {
+    // 频道未 join 或我发出消息仍未被对方读时保持 3 秒：前者防事件丢失，
+    // 后者防 read 广播偶发丢失后「未读」长时间不掉。只有频道已订阅成功
+    // 且没有待回执消息时才降到 30 秒兜底。
     final hasOutgoingUnread = ChatStore.messages.value.any(
       (m) => m.mine && !m.isRead,
     );
-    if (hasOutgoingUnread) {
-      _readPollTimer ??= Timer.periodic(_readPollInterval, (_) {
-        ChatStore.refreshReadState();
-      });
-    } else {
-      _readPollTimer?.cancel();
-      _readPollTimer = null;
-    }
+    // 即便频道已 join，broadcast 仍可能偶发丢失；30 秒兜底会让「计数点已出、
+    // 聊天区还没消息」的窗口过长。10 秒是体验与请求量的折中：18 个在线用户
+    // 同时开会话时约 1.8 次/秒，远低于免费额度，但最坏延迟缩短到 1/3。
+    final interval =
+        hasOutgoingUnread || !ChatStore.isPeerJoined(_currentPeer)
+            ? _sessionPollInterval
+            : const Duration(seconds: 10);
+    final current = _sessionPollTimer;
+    if (current != null && _pollInterval == interval) return;
+    current?.cancel();
+    _pollInterval = interval;
+    _sessionPollTimer = Timer.periodic(interval, (_) {
+      unawaited(_refreshSessionFromCloud());
+    });
   }
 
-  /// 进入会话：拉取消息 → 把对方发来的消息标已读 → 静默刷新本地已读态。
+  Duration? _pollInterval;
+
+  void _stopSessionPolling() {
+    _sessionPollTimer?.cancel();
+    _sessionPollTimer = null;
+    _pollInterval = null;
+  }
+
+  /// 进入会话：先订阅频道，再拉取消息 → 标已读 → 静默刷新本地已读态。
+  /// 订阅放在网络请求之前，避免加载期间到达的消息只能等轮询。
   Future<void> _enterSession(String peer) async {
+    // 作废旧会话的在途刷新，防止其晚返回时覆盖新会话列表或清错角标。
+    _refreshGeneration++;
+    // 先订阅并建立 3 秒兜底；频道 join 成功后 joinedRevision 会把轮询降到 30 秒。
+    unawaited(ChatStore.subscribePeer(peer, _onRealtimeChatEvent));
+    _startSessionPolling();
     await ChatModerationStore.load();
     await ChatStore.load(peer);
     await ChatStore.markRead(peer);
-    // 云端已把对方发来的消息标为已读，立刻刷新好友列表清掉该好友的未读角标。
+    // 进入会话即视为全部已读：本地立刻清角标，不等 FriendStore.load 往返。
+    FriendStore.clearUnread(peer);
+    // 再拉好友列表，让云端计数与本地一致（也刷新在线状态等）。
     FriendStore.load();
     if (!mounted || _currentPeer != peer) return;
-    await ChatStore.refreshReadState();
+    await ChatStore.poll();
   }
 
   @override
   void dispose() {
-    _readPollTimer?.cancel();
+    _stopSessionPolling();
+    if (_currentPeer.isNotEmpty) ChatStore.unsubscribePeer(_currentPeer);
+    RealtimeClient.connected.removeListener(_onRealtimeStateChanged);
+    RealtimeClient.joinedRevision.removeListener(_onRealtimeStateChanged);
     _muteClockTimer?.cancel();
     ChatStore.messages.removeListener(_onMessagesChanged);
     ChatModerationStore.revision.removeListener(_onModerationChanged);
@@ -1581,6 +1677,10 @@ class _ChatPaneState extends State<_ChatPane> {
     if (result.ok) {
       ChatModerationStore.noteSuccess();
       _input.clear();
+      // 恢复普通输入态：否则成功发送后输入区永久停留在「正在审核此内容...」。
+      _setPhase(_ChatInputPhase.normal);
+      // 新消息处于待回执状态：把轮询切回 3 秒，防止 read 广播丢失后久等。
+      _startSessionPolling();
       return; // 成功即结束，避免继续走到下方失败 Toast。
     } else if (result.error == 'muted') {
       // 本地状态过期时由服务端兜底拦截，并同步剩余禁言时间。
@@ -1639,9 +1739,11 @@ class _ChatPaneState extends State<_ChatPane> {
             // 未选中任何人：消息区与输入框都不显示，只留左侧引导文案。
             // 清掉上一次会话的请求标记与未读轮询，重新选中时可完整重进会话。
             _requestedPeer = null;
+            if (_currentPeer.isNotEmpty) {
+              ChatStore.unsubscribePeer(_currentPeer);
+            }
             _currentPeer = '';
-            _readPollTimer?.cancel();
-            _readPollTimer = null;
+            _stopSessionPolling();
             return Center(
               child: Text(
                 '从左边选择对话',
@@ -1656,6 +1758,13 @@ class _ChatPaneState extends State<_ChatPane> {
           // 放在 postFrame，避免在 build 期间通知其它 ValueListenableBuilder。
           if (_requestedPeer != targetId) {
             _requestedPeer = targetId;
+            // 新会话首帧消息落位时直接显示底部，不播放从顶到底的动画。
+            _pendingInitialJump = true;
+            _lastMessageCount = 0;
+            if (_currentPeer.isNotEmpty) {
+              ChatStore.unsubscribePeer(_currentPeer);
+            }
+            _stopSessionPolling();
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _enterSession(targetId);
             });

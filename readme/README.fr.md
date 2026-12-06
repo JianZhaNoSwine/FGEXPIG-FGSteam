@@ -1,132 +1,97 @@
-# FGEXPIG Officiel
+# FGSteam V4
 
-> [简体中文](../README.md) | [繁體中文](README.zh-Hant.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | Français | [Italiano](README.it.md) | [Deutsch](README.de.md) | [Español](README.es-ES.md) | [Português](README.pt-BR.md) | [Русский](README.ru.md) | [Polski](README.pl.md)
+> [简体中文](../README.md) ｜ [繁體中文](README.zh-Hant.md) ｜ [English](README.en.md) ｜ [日本語](README.ja.md) ｜ [한국어](README.ko.md) ｜ Français ｜ [Italiano](README.it.md) ｜ [Deutsch](README.de.md) ｜ [Español](README.es-ES.md) ｜ [Português](README.pt-BR.md) ｜ [Русский](README.ru.md) ｜ [Polski](README.pl.md)
 
-Tout sur chaque événement de chaque année, réuni au même endroit : infos sur les événements, succès, critiques, présence, ressources, calendriers, ainsi que les posts, commentaires et emojis.
+FGSteam V4 est désormais terminé. Toutes les fonctions courantes sont réunies, et nous continuerons à corriger les problèmes et à ajouter de nouvelles fonctions.
 
 | | |
 | --- | --- |
-| Téléchargement | <https://fgexpig.cc/> ｜ [GitHub Releases](https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website/releases) |
-| Cloud | [Quark](https://pan.quark.cn/s/d773597aa021?pwd=4J1F) (code `4J1F`) ｜ [Lanzou](https://www.ilanzou.com/s/YyOdlzI6) (code `jzdz`) |
-| Source | <https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website> |
-| Système | Windows 10 / 11 (x64) |
+| Site officiel | <https://fgexpig.cc/> |
+| Page du projet | <https://github.com/JianZhaNoSwine/FGEXPIG-FGSteam> |
+| Système | Windows 10 / 11 (64 bits) |
+| Langues | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
 
 ---
 
-## 1. Installation et lancement
+## 1. Premiers pas
 
-1. Téléchargez l'installateur et cliquez sur « Installer » jusqu'au bout — vous pouvez choisir l'emplacement d'installation.
-2. Ouvrez FGEXPIG : il télécharge et vérifie d'abord les ressources (progression en bas de l'écran), puis arrive sur le **menu principal** en diaporama de fonds d'écran.
-3. Le menu principal propose quatre boutons : **Main Story** (ouvrir le site), **Website** (site officiel), **GitHub Repository**, **Exit**.
-4. Cliquez sur **Main Story** : l'animation d'ouverture se lance, puis la page d'accueil s'affiche. Pour revenir au menu, choisissez « Quitter vers le menu » dans le menu en haut à droite.
+- Téléchargez l'installateur et suivez les instructions. Vous pouvez choisir librement le dossier d'installation.
+- À l'ouverture, une animation d'accueil apparaît, puis l'écran principal.
+- Les quatre boutons au centre de la barre du haut sont **Boutique**, **Bibliothèque**, **Communauté** et **Extensions**. À gauche : Retour, FGSteam, Element et Message. À droite : réduire, agrandir et fermer.
+- Il est conseillé de se connecter : votre bibliothèque, vos amis, vos messages, votre liste de souhaits et votre panier sont conservés avec votre compte.
+- Sans connexion, vous pouvez seulement parcourir la bibliothèque. Connectez-vous pour utiliser toutes les fonctions.
 
----
+## 2. La fenêtre et l'écran
 
-## 2. Disposition de l'écran
+- Faites glisser la bande tout en haut pour déplacer la fenêtre.
+- Faites glisser un des quatre coins pour agrandir ou réduire la fenêtre en gardant les proportions. Les bords ne servent pas à redimensionner.
+- Les boutons en haut à droite permettent d'agrandir ou de restaurer la fenêtre. Sa taille et son état sont conservés à la prochaine ouverture.
+- Si la connexion est perdue, un voile semi-transparent avec une animation en boucle apparaît. Vous ne pouvez plus utiliser l'application, mais vous pouvez toujours déplacer la fenêtre. Le voile disparaît dès que la connexion revient.
+- Les pages changent avec une transition douce, et les bords des listes défilantes s'estompent naturellement.
 
-| Position | Contenu |
-| --- | --- |
-| En haut à gauche | La musique en cours : pochette + titre |
-| En haut au centre | Trois onglets : **Boutique**, **Ressources**, **Tendances** |
-| En haut à droite | Bouton menu (Paramètres, Quitter vers le menu), Réduire, Fermer |
-| En bas | Une rangée d'icônes d'événements, comme un cadran : la sélection est légèrement agrandie |
+## 3. Boutique
 
----
+![Boutique](images/store.png)
 
-## 3. Les trois onglets
+- La boutique propose quatre onglets : **Accueil**, **Meilleures ventes**, **Soldes et événements** et **Calendrier personnel**.
+- L'accueil affiche un carrousel de recommandations et les cartes de toutes les activités. Touchez une carte pour voir les détails.
+- La fiche détail indique le nom, la date de sortie, les étiquettes, la présentation, chaque version et contenu supplémentaire, les prix et réductions, ainsi que les codes de partage des cartes.
+- Pour un jeu que vous possédez déjà, l'étiquette de prix affiche **OWNED** au lieu du prix et de la réduction.
+- Les trois boutons ronds à droite sont Recherche, Liste de souhaits et Panier. La recherche filtre par nom, développeur, éditeur, prix et réduction ; elle peut aussi n'afficher que les jeux possédés ou les masquer.
+- Les jeux gratuits sont ajoutés directement à la bibliothèque. Les jeux payants vont d'abord dans le panier, puis sont réglés ensemble. Les soldes sont affichés en pièces de cochon et en pierres de cochon.
 
-### Boutique (accueil de l'événement)
-- **Détails** : nom chinois, développeur, éditeur, date de sortie, mots-clés, nombre de versions ; chaque version et contenu additionnel avec son nom, son prix et tous les codes de carte.
-- **Succès** : colorés selon la rareté — Bronze, Argent, Or, Platine, Violet-or, Iridescent ; les événements avec des groupes de trophées affichent d'abord une vue d'ensemble.
-- **Critiques** : notes des médias (colorées selon la note, avec la répartition) ; cliquez pour lire la critique complète ; quand l'événement est divisé en original / remaster / DLC, utilisez les flèches gauche et droite pour changer de page.
+## 4. Bibliothèque
 
-### Ressources
-- **Parcourir / Visionneuse** : cliquez sur un élément à gauche, la grande image s'affiche à droite.
-- **Calendrier** : le calendrier signale les jours qui ont des entrées ; en dessous, chaque entrée est listée dans l'ordre, avec des temps relatifs comme « Aujourd'hui » et « il y a 3 jours ».
+![Bibliothèque](images/library.png)
 
-### Tendances
-- **Titres** : champ de recherche + puces de mots-clés, avec la liste des posts en dessous.
-- **Contenu / Commentaires** : consultez le texte du post.
+- La rangée d'icônes en bas représente les activités collectées. Touchez-en une pour changer ; le fond d'écran et la musique changent avec elle. Vous pouvez aussi utiliser la molette, glisser vers la gauche ou la droite, ou cliquer sur les flèches.
+- Quatre cartes se trouvent à gauche : Succès, Calendrier, Actualités et Démarrer le jeu. Touchez une carte pour la déplier et voir tout son contenu.
+  - **Succès** : les trophées obtenus, classés par rareté.
+  - **Calendrier** : les prochaines dates et les heures de mise à jour.
+  - **Actualités** : les dernières publications de la communauté.
+  - **Démarrer le jeu** : les noms des cartes et leurs codes de partage, prêts à copier.
+- Vous pouvez organiser vos propres collections avec seulement les activités que vous possédez. La collection par défaut affiche tout.
 
----
+## 5. Communauté et amis
 
-## 4. Changer d'événement
+![Communauté](images/community.png)
 
-Chaque case en bas correspond à un événement ; la sélectionner change le fond d'écran, la musique et le contenu des trois onglets.
+- La communauté compte trois onglets : **Accueil**, **Classements** et **Tâches et récompenses**.
+- Les classements comprennent les cartes populaires, les membres les plus bavards et les joueurs les plus riches. Ils sont actualisés régulièrement.
+- Tâches et récompenses présente les activités auxquelles participer et les récompenses à recevoir.
 
-| Entrée | Action |
-| --- | --- |
-| Souris | Molette haut/bas, glisser en maintenant le clic, ou cliquer sur les icônes sur les côtés |
-| Clavier | `A` précédent / `D` suivant |
-| Manette | `LT` / `RT` (Xbox), `L2` / `R2` (PlayStation) |
+![Amis](images/chat.png)
 
-Quand il y a beaucoup d'événements, appuyez sur `Espace` pour ouvrir le **Centre d'activités** et filtrer par année ou par développeur.
+- Le panneau d'amis à droite affiche l'avatar, le titre et l'état de connexion de chaque ami.
+- Touchez un ami pour ouvrir la conversation, écrivez votre message et appuyez sur Envoyer. Les nouveaux messages arrivent immédiatement et les non-lus sont signalés à côté de l'avatar.
+- Lorsque la conversation avec cet ami est déjà ouverte, les nouveaux messages s'affichent directement et le signalement de non-lu disparaît tout seul.
 
----
+## 6. Extensions
 
-## 5. Musique
+![Extensions](images/plugins.png)
 
-- Cliquez sur la pochette en haut à gauche : lecture / pause ; faites glisser l'anneau autour de la pochette : rembobiner / avancer.
-- Chaque événement a sa propre musique, changée automatiquement avec l'événement.
-- Cliquez sur le titre pour ouvrir directement l'onglet « Audio » des paramètres et régler le volume.
+- La page des extensions propose deux onglets : **Accueil des extensions** et **Mini-jeux**.
+- Les extensions installées sont listées avec leur nom et leur auteur. Vous pouvez les retirer quand vous ne les voulez plus.
+- Les mini-jeux s'ouvrent directement depuis leur onglet, sans installation supplémentaire.
 
----
+## 7. Journal des mises à jour et boîte mail
 
-## 6. Fenêtre
+![Mises à jour](images/updates.png)
 
-Le format et la taille de la fenêtre sont fixes : impossible de les modifier en tirant sur les bords :
+- **Element** dans la barre du haut ouvre le journal des mises à jour : chaque version est présentée comme un élément du tableau périodique, avec la version actuelle, la date et les informations système en bas.
+- **Message** ouvre votre boîte mail personnelle : vous y recevez les avis et les courriels accompagnés de récompenses.
+- L'application vérifie l'existence de nouvelles versions et propose de les télécharger et de les installer.
 
-| Réglage | Valeurs |
-| --- | --- |
-| Format de fenêtre | 16:9 / 16:10 |
-| Taille de la fenêtre | Très petite / Petite / Moyenne / Grande / Très grande |
+## 8. Compte et préférences
 
-Modifiez-les avec les flèches gauche et droite dans « Paramètres → Interface ». Les boutons Réduire et Fermer sont en haut à droite de la fenêtre.
+- Le menu FGSteam permet de se connecter ou de changer de compte, de choisir la langue d'affichage, de consulter la fortune du jour et de régler la musique.
+- Douze langues sont disponibles. Le changement prend effet immédiatement et votre choix est mémorisé.
+- Les réglages de musique permettent de la garder sur la page en cours ou de la faire jouer sur toutes les pages.
+- La fortune du jour affiche un conseil quotidien ; vous pouvez activer un rappel si vous le souhaitez.
 
----
+## 9. Bon à savoir
 
-## 7. Paramètres
-
-Appuyez sur `I`, ou ouvrez-les depuis le menu en haut à droite.
-
-| Catégorie | Contenu |
-| --- | --- |
-| Interface | Format de fenêtre, taille de la fenêtre, luminosité, flou, effet lumineux immersif (niveaux 0–3) |
-| Commandes | Raccourcis personnalisés : cliquez sur une case puis appuyez sur une nouvelle touche ; en cas de doublon, les touches sont échangées |
-| Audio | Volume principal, volume des mini-jeux |
-| Police | Quatre polices, cliquez pour prévisualiser et changer immédiatement |
-| Langue | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
-| Soutenir | Codes QR WeChat / Alipay / PayPal |
-
----
-
-## 8. Raccourcis
-
-| Touche | Action |
-| --- | --- |
-| `A` / `D` | Événement précédent / suivant |
-| `Q` / `E` | Onglet précédent / suivant |
-| `X` | Lecture ou pause de la musique |
-| `Z` / `C` | Rembobiner / avancer la musique |
-| `Espace` | Centre d'activités |
-| `V` | Journal des mises à jour |
-| `Tab` | Afficher / masquer l'interface |
-| `I` | Paramètres |
-| `Esc` | Retour / fermer la page en cours |
-
-Branchez une manette : les icônes s'adaptent automatiquement à Xbox ou PlayStation, et vous pouvez aussi les changer manuellement dans les paramètres.
-
----
-
-## 9. Astuces
-
-- Vous pouvez parcourir toutes les ressources des événements ; les commentaires et certaines données ne sont que partiellement affichés.
-- Les textes longs des cartes sont réduits à une ligne avec des points de suspension ; survolez-les pour les faire défiler.
-- Langue, luminosité, police, volume, raccourcis et taille de fenêtre sont mémorisés : à la prochaine ouverture, tout est comme vous l'avez laissé.
-- Le titre de la fenêtre est toujours « FGEXPIG » et l'icône de la barre des tâches est ce cochon vert. Eh oui : en tant que créateur de ce site et de cette application, j'aime porter la tenue du cochon vert dans Fall Guys — vous avez donc sûrement déjà croisé la superstar cochon vert en jeu.
-
----
-
-Toutes les images et tous les textes sont rassemblés par le joueur de Fall Guys « 煎炸的豬 », pour le seul plaisir des fans.
-Toute la musique et les ressources tierces proviennent de divers autres jeux et ne sont citées qu'à titre de référence.
-Copyright du site © 煎炸的豬 (travail de développement uniquement ; toutes les ressources tierces citées sont exclues, par exemple l'animation d'ouverture de Resident Evil Requiem, l'animation d'interface d'Assassin's Creed Shadows, et les musiques de fond de divers jeux).
+- Le bouton Retour suit l'ordre de votre navigation, page après page. Depuis une fiche produit, vous revenez à la page de la boutique d'où vous veniez, en conserving votre position dans la liste.
+- Tout votre contenu personnel suit votre compte et reste disponible après une nouvelle connexion.
+- Les longues listes peuvent être défilées ; le texte trop long est abrégé avec des points de suspension.
+- Les images et les textes de l'application sont rassemblés par « 煎炸的豬 » pour que les joueurs puissent les consulter et les partager. Les éléments d'autres jeux sont cités à titre de référence.

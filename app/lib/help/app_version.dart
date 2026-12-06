@@ -1,25 +1,27 @@
 import 'dart:io';
 
+import 'element_names.dart';
+
 /// 应用版本信息。
 ///
-/// 面向用户的版本号为 FGSteam V4.yy.ddd，例如 V4.261.205。
+/// 用户可见版本名为 FGSteam V4 <元素名>，例如 FGSteam V4 Astatine。
+/// 数字版号 FGSteam V4.261.205 仅用于安装包，不进入应用界面。
 /// 内部版号使用 14 位构建时间戳，保证单调递增并供自动更新比较。
-/// 元素序号只保留在更新日志与周期表视图，不再进入对外版本号。
 abstract final class AppVersion {
-  /// 界面显示的完整版本名。
-  static const String displayName = 'FGSteam V4.261.205';
-
   /// 当前内部版号（构建时间戳）。
-  static const String code = '20261205121541';
+  static const String code = '20261206192215';
 
   /// 当前版本对应的元素原子序数（砹 = 85）。
   static const int elementNumber = 85;
 
+  /// 当前版本对应的元素英文名（砹 = Astatine）。
+  static String get elementName => elementNameOf(elementNumber);
+
+  /// 用户可见的版本名：FGSteam V4 <元素名>。
+  static String get brandName => 'FGSteam V4 $elementName';
+
   /// 发布时间。当前版本尚未正式发布，先占位，正式发布时填入。
   static const String publishDate = '未发布（开发构建）';
-
-  /// 更新日志页左下角展示的版本摘要：当前版本与线上最新版本。
-  static const String displayNameLatest = 'FGSteam V4.261.205';
 
   /// 最近一次版本更新时间。
   static const String updateDate = '2026-12-05';

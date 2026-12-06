@@ -1,132 +1,97 @@
-# FGEXPIG Official
+# FGSteam V4
 
-> [简体中文](../README.md) | [繁體中文](README.zh-Hant.md) | English | [日本語](README.ja.md) | [한국어](README.ko.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Deutsch](README.de.md) | [Español](README.es-ES.md) | [Português](README.pt-BR.md) | [Русский](README.ru.md) | [Polski](README.pl.md)
+> [简体中文](../README.md) ｜ [繁體中文](README.zh-Hant.md) ｜ English ｜ [日本語](README.ja.md) ｜ [한국어](README.ko.md) ｜ [Français](README.fr.md) ｜ [Italiano](README.it.md) ｜ [Deutsch](README.de.md) ｜ [Español](README.es-ES.md) ｜ [Português](README.pt-BR.md) ｜ [Русский](README.ru.md) ｜ [Polski](README.pl.md)
 
-Every event of every year, collected in one place: event info, achievements, reviews, attendance, resources, schedules, plus news posts, comments and emojis.
+FGSteam V4 is now complete. Everything you need is here, and we will keep fixing problems and adding new features.
 
 | | |
 | --- | --- |
-| Download | <https://fgexpig.cc/> ｜ [GitHub Releases](https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website/releases) |
-| Cloud | [Quark](https://pan.quark.cn/s/d773597aa021?pwd=4J1F) (access code `4J1F`) ｜ [Lanzou](https://www.ilanzou.com/s/YyOdlzI6) (access code `jzdz`) |
-| Source | <https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website> |
-| System | Windows 10 / 11 (x64) |
+| Official site | <https://fgexpig.cc/> |
+| Project page | <https://github.com/JianZhaNoSwine/FGEXPIG-FGSteam> |
+| System | Windows 10 / 11 (64-bit) |
+| Languages | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
 
 ---
 
-## 1. Install and launch
+## 1. Getting started
 
-1. Download the installer and click "Install" all the way through — you can pick your own install location.
-2. Open FGEXPIG: it downloads and verifies resources first (progress at the bottom of the screen), then enters the wallpaper-slideshow **main menu**.
-3. The main menu has four buttons: **Main Story** (open the site), **Website** (official site), **GitHub Repository**, **Exit**.
-4. Click **Main Story**: the opening animation plays, then the home page appears. To go back to the menu, pick "Exit to Menu" from the top-right menu.
+- Download the installer and finish the setup. You can choose where to install it.
+- When you open the app, a welcome animation plays and then the main screen appears.
+- The four buttons in the middle of the top bar are **Store**, **Library**, **Community** and **Plugins**. On the left are Back, FGSteam, Element and Message; on the right are minimize, maximize and close.
+- Signing in is recommended: your library, friends, messages, wishlist and cart are all saved with your account.
+- Without signing in you can only browse the Library. Sign in to use everything.
 
----
+## 2. The window and the screen
 
-## 2. Screen layout
+- Drag the strip along the very top of the window to move it.
+- Drag any corner to make the window bigger or smaller while keeping the same shape. The four edges do not resize the window.
+- The buttons in the top-right corner maximize or restore the window. Your window size and state are remembered the next time you open the app.
+- If the connection is lost, a dark overlay with a looping animation appears. You cannot use the app during that time, but you can still move the window. The overlay disappears by itself when the connection returns.
+- Pages change with a soft transition, and the edges of scrolling lists fade out naturally.
 
-| Position | Contents |
-| --- | --- |
-| Top-left | The music that is playing: cover + track title |
-| Top-center | Three tabs: **Shop**, **Resources**, **News** |
-| Top-right | Menu button (Settings, Exit to Menu), Minimize, Close |
-| Bottom | A row of event icons, like a dial; the selected one is slightly larger |
+## 3. Store
 
----
+![Store](images/store.png)
 
-## 3. The three tabs
+- The Store has four tabs: **Store Home**, **Top Sellers**, **Deals & Events** and **Personal Calendar**.
+- The home tab shows a featured carousel and the cards for every activity. Tap a card to see its details.
+- The detail page shows the name, release date, tags, introduction, every version and add-on, prices and discounts, and the map codes.
+- For a game you already own, the price tag shows **Owned / OWNED** instead of a price or a discount.
+- The three round buttons on the right are Search, Wishlist and Cart. Search can filter by name, developer, publisher, price and discount, and can show only owned games or hide them.
+- Free games can be added to your library straight away. Paid games go into the cart first and are paid together. Balances are shown in Pig Coins and Pig Stones.
 
-### Shop (event home)
-- **Details**: Chinese name, developer, publisher, release date, tags, number of versions; every version and add-on with its name, price and all map codes.
-- **Achievements**: color-coded by rarity — Bronze, Silver, Gold, Platinum, Purple-Gold, Iridescent; events with trophy groups show an overview first.
-- **Reviews**: outlet scores (color-coded, with a score distribution); click one to read the full review; when an event is split into original / remaster / DLC, use the left and right arrows to page through.
+## 4. Library
 
-### Resources
-- **Browse / Viewer**: click an item on the left, the big picture shows on the right.
-- **Schedule**: the calendar marks the days that have entries; below, every entry is listed in order, with relative times such as "Today" and "3 days ago".
+![Library](images/library.png)
 
-### News
-- **Titles**: search box + keyword chips, with the post list below.
-- **Content / Comments**: read the post text.
+- The row of activity icons along the bottom stands for the activities collected so far. Tap one to switch; the wallpaper and music change with it. You can also use the mouse wheel, drag left or right, or click the arrows on either side.
+- There are four cards on the left: Achievements, Schedule, Updates and Start Game. Tap a card to expand it and see everything.
+  - **Achievements**: the trophies you have earned, grouped by rarity.
+  - **Schedule**: upcoming dates and update times.
+  - **Updates**: the latest community posts.
+  - **Start Game**: map names and sharing codes, ready to copy.
+- You can arrange your own collections with only the activities you own. The default collection shows everything.
 
----
+## 5. Community and friends
 
-## 4. Switching events
+![Community](images/community.png)
 
-Each slot at the bottom is one event; selecting it swaps the wallpaper, the music and the contents of all three tabs.
+- The Community has three tabs: **Community Home**, **Leaderboards** and **Tasks & Rewards**.
+- Leaderboards include Popular Maps, Top Talkers and Richest Players, and are refreshed regularly.
+- Tasks & Rewards lists what you can take part in and the rewards you can collect.
 
-| Input | Action |
-| --- | --- |
-| Mouse | Scroll up/down, drag left/right, or click the icons on either side |
-| Keyboard | `A` previous / `D` next |
-| Gamepad | `LT` / `RT` (Xbox), `L2` / `R2` (PlayStation) |
+![Friends](images/chat.png)
 
-When there are many events, press `Space` to open the **Activity Center** and filter by year or developer.
+- The friends panel on the right shows each friend's avatar, title and online status.
+- Tap a friend to open the chat window, type a message and press Send. New messages arrive straight away, and unread messages are marked next to the avatar.
+- When you are already chatting with that friend, new messages appear directly and the unread mark clears by itself.
 
----
+## 6. Plugins
 
-## 5. Music
+![Plugins](images/plugins.png)
 
-- Click the cover in the top-left corner: play / pause; drag the ring around the cover: rewind / fast-forward.
-- Every event has its own music, and it switches automatically with the event.
-- Click the track title to jump straight to the "Audio" tab in the settings and adjust the volume.
+- The Plugins page has two tabs: **Plugin Home** and **Minigames**.
+- Installed plugins are listed with their names and authors. You can remove any of them when you no longer need it.
+- Minigames open directly from the Minigames tab; no separate installation is needed.
 
----
+## 7. Update log and mailbox
 
-## 6. Window
+![Updates](images/updates.png)
 
-Both the window ratio and the window size are fixed — you cannot change them by dragging the window edges:
+- **Element** in the top bar opens the update log. It shows each update by version in a periodic-table layout, with the current version, update date and system information at the bottom.
+- **Message** in the top bar opens your personal mailbox for notices and mail that comes with rewards.
+- The app checks for newer versions and offers to download and install them when one is available.
 
-| Setting | Values |
-| --- | --- |
-| Window ratio | 16:9 / 16:10 |
-| Window size | Tiny / Small / Medium / Large / Extra large |
+## 8. Account and preferences
 
-Change them with the left and right arrows in "Settings → Interface". The top-right corner of the window has minimize and close buttons.
+- The FGSteam menu offers signing in or switching accounts, Display Language, Daily Fortune and Music settings.
+- Twelve display languages are available. A change takes effect right away and is remembered.
+- Music settings let you keep the music on the current page only, or let it play on every page.
+- Daily Fortune shows a hint for the day, and you can turn on a reminder if you want one.
 
----
+## 9. Useful to know
 
-## 7. Settings
-
-Press `I`, or open them from the top-right menu.
-
-| Tab | Contents |
-| --- | --- |
-| Interface | Window ratio, window size, brightness, blur, immersive light (levels 0–3) |
-| Controls | Custom keybinds: click a key box and press a new key; duplicates swap with the old key |
-| Audio | Main volume, minigame volume |
-| Font | Four fonts — click to preview and switch instantly |
-| Language | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
-| Sponsor | WeChat / Alipay / PayPal QR codes |
-
----
-
-## 8. Shortcuts
-
-| Key | Action |
-| --- | --- |
-| `A` / `D` | Previous / next event |
-| `Q` / `E` | Previous / next tab |
-| `X` | Play or pause music |
-| `Z` / `C` | Rewind / fast-forward music |
-| `Space` | Activity Center |
-| `V` | Update log |
-| `Tab` | Hide / show the HUD |
-| `I` | Settings |
-| `Esc` | Back / close the current page |
-
-Plug in a gamepad and the button icons adapt to Xbox or PlayStation automatically; you can also switch them manually in the settings.
-
----
-
-## 9. Tips
-
-- You can browse all of an event's materials; comments and some data are only partially shown.
-- Long text in cards collapses to a single line with an ellipsis — hover over it to scroll through.
-- Language, brightness, font, volume, keybinds and window size are all remembered; next time you open it, everything is as you left it.
-- The window title is always "FGEXPIG", and the taskbar icon is that green pig. Yes, really — as the founder of this website and app I like wearing the green pig outfit in Fall Guys, so you have probably met the green pig superstar in game.
-
----
-
-All images and text are compiled by the Fall Guys player "煎炸的豬", for fellow fans to browse and share.
-All music and third-party resources come from various other games and are referenced here only.
-Site copyright © 煎炸的豬 (development work only; all third-party referenced resources are excluded, for example the opening animation of Resident Evil Requiem, the UI animation of Assassin's Creed Shadows, and background music from various games).
+- The Back button takes you through the pages you visited, one step at a time. Returning from a product detail page brings you back to the Store page you came from, with your place in the list kept.
+- All personal content follows your account and is still there when you sign in again.
+- Long lists can be scrolled; text that does not fit is shortened with an ellipsis.
+- The pictures and text in the app are collected by "煎炸的豬" for players to browse and share. Material from other games is referenced only.

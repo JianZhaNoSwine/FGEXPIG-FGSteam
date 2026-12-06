@@ -1,8 +1,6 @@
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import '../net/api_client.dart';
 
 /// 热销榜一行：来自云端 121_shop_hot 的最新一期快照（只取前 9 名）。
 ///
@@ -65,14 +63,10 @@ abstract final class MapHotStore {
 
   static Future<void> _ensureConfig() async {
     if (_key != null && _key!.isNotEmpty) return;
-    final config = jsonDecode(
-      await rootBundle.loadString('assets/supabase.json'),
-    ) as Map<String, dynamic>;
-    _key = '${config['anon_key'] ?? ''}';
-    _bases = <String>[
-      '${config['url'] ?? ''}',
-      '${config['fallback_url'] ?? ''}',
-    ].map((base) => base.trim().replaceAll(RegExp(r'/+$'), '')).where((base) => base.isNotEmpty).toList();
+    final spec = await ApiClient.config();
+    if (spec == null) return;
+    _key = spec.$1;
+    _bases = spec.$2;
   }
 
   static Future<String?> _fetchLatestDay() async {
@@ -101,23 +95,8 @@ abstract final class MapHotStore {
 
   static Future<dynamic> _getJson(String path) async {
     for (final base in _bases) {
-      final uri = Uri.parse('$base/rest/v1/$path');
-      final client = HttpClient()
-        ..userAgent = 'FGSteam/1.0'
-        ..connectionTimeout = const Duration(seconds: 8);
-      try {
-        final request = await client.getUrl(uri);
-        request.headers.set('apikey', _key!);
-        request.headers.set('Authorization', 'Bearer ${_key!}');
-        final response = await request.close().timeout(const Duration(seconds: 20));
-        final text = await response.transform(utf8.decoder).join();
-        if (response.statusCode == HttpStatus.ok) return jsonDecode(text);
-      } catch (_) {
-        continue;
-      } finally {
-        client.close(force: true);
-      }
+      final decoded = await ApiClient.getDynamic('$base/rest/v1/$path', _key);
+      if (decoded != null) return decoded;
     }
     return null;
-  }
-}
+  }}

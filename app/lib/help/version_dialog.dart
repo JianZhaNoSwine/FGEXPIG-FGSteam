@@ -42,7 +42,7 @@ class VersionDialog extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              _row('当前版本', AppVersion.displayName),
+              _row('当前版本', AppVersion.brandName),
               _row('内部代号', AppVersion.code),
               _row('发布时间', AppVersion.publishDate),
               _row('操作系统', AppVersion.osVersion),

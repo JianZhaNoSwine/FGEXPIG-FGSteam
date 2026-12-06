@@ -1,6 +1,122 @@
 import 'fg_ui.dart';
 import 'scroll_behavior.dart';
 
+/// 全应用滚动边缘虚化的唯一渐变定义（用户设定：所有页面必须完全一致）。
+///
+/// 两端只在对应侧确实存在隐藏内容时才渐隐到完全透明；不虚化的一侧保持
+/// 白色（dstIn 下表示完全保留）。纵向用于全局滚动区，横向用于社区缩略图条。
+/// 任何新的滚动虚化都必须走这里，禁止再在页面里另写一套颜色/色标。
+LinearGradient fgEdgeFadeGradient({
+  required double leadingStop,
+  required double trailingStop,
+  required bool leadingFade,
+  required bool trailingFade,
+  Axis direction = Axis.vertical,
+}) {
+  return LinearGradient(
+    begin: direction == Axis.vertical
+        ? Alignment.topCenter
+        : Alignment.centerLeft,
+    end: direction == Axis.vertical
+        ? Alignment.bottomCenter
+        : Alignment.centerRight,
+    colors: [
+      leadingFade ? Colors.transparent : Colors.white,
+      Colors.white,
+      Colors.white,
+      trailingFade ? Colors.transparent : Colors.white,
+    ],
+    stops: [0.0, leadingStop, 1.0 - trailingStop, 1.0],
+  );
+}
+
+/// 统一的滚动边缘遮罩：把渐变两端各外扩 [_overscan] 像素再裁回原边界。
+///
+/// 外扩只为把透明端点移出可见区、避开 150% DPR 下的半像素缝；视觉优先，
+/// 不做大范围外扩：1px 时可见最外一行的 alpha 约 1%，与昨天完全虚化的
+/// 强度几乎一致。纵向/横向都走这里，保证所有滚动区的强度与边缘行为一致。
+class FgEdgeFadeMask extends StatelessWidget {
+  const FgEdgeFadeMask({
+    super.key,
+    required this.child,
+    required this.leadingStop,
+    required this.trailingStop,
+    required this.leadingFade,
+    required this.trailingFade,
+    this.direction = Axis.vertical,
+  });
+
+  static const double _overscan = 1;
+
+  final Widget child;
+  final double leadingStop;
+  final double trailingStop;
+  final bool leadingFade;
+  final bool trailingFade;
+  final Axis direction;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final vertical = direction == Axis.vertical;
+        final visible = vertical ? constraints.maxHeight : constraints.maxWidth;
+        final cross = vertical ? constraints.maxWidth : constraints.maxHeight;
+        if (!visible.isFinite || !cross.isFinite) {
+          return ShaderMask(
+            shaderCallback: (bounds) => fgEdgeFadeGradient(
+              direction: direction,
+              leadingStop: leadingStop,
+              trailingStop: trailingStop,
+              leadingFade: leadingFade,
+              trailingFade: trailingFade,
+            ).createShader(bounds),
+            blendMode: BlendMode.dstIn,
+            child: child,
+          );
+        }
+
+        // 遮罩比可见区两端各大 1px；色标按可见区/遮罩比例收缩，
+        // 保证虚化区在可见部分仍占 extent，不会被稀释。
+        final total = visible + 2 * _overscan;
+        final k = visible / total;
+        return ClipRect(
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            maxWidth: double.infinity,
+            maxHeight: double.infinity,
+            child: Transform.translate(
+              offset: vertical
+                  ? Offset(0, -_overscan)
+                  : Offset(-_overscan, 0),
+              child: ShaderMask(
+                shaderCallback: (bounds) => fgEdgeFadeGradient(
+                  direction: direction,
+                  leadingStop: leadingStop * k,
+                  trailingStop: trailingStop * k,
+                  leadingFade: leadingFade,
+                  trailingFade: trailingFade,
+                ).createShader(bounds),
+                blendMode: BlendMode.dstIn,
+                child: Padding(
+                  padding: vertical
+                      ? const EdgeInsets.symmetric(vertical: _overscan)
+                      : const EdgeInsets.symmetric(horizontal: _overscan),
+                  child: SizedBox(
+                    width: vertical ? cross : visible,
+                    height: vertical ? visible : cross,
+                    child: child,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// 全局滚动虚化组件（用户设定 2026-11-23：成就卡同款，动态卡/好友卡统一）。
 ///
 /// 规则：
@@ -224,20 +340,14 @@ class _FgFadeEdgesState extends State<FgFadeEdges>
         // 始终保留 ShaderMask 层：若在两侧都不虚化时直接返回 child，
         // child(Scrollable) 在 Element 树中的父节点会随 fade 状态切换而变化，
         // 导致 ScrollPosition 被重建、滚动位置归零。用 gradient 控制即可。
-        return ShaderMask(
-          shaderCallback: (bounds) => LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              _topAnim.value > 0 ? Colors.transparent : Colors.white,
-              Colors.white,
-              Colors.white,
-              _bottomAnim.value > 0 ? Colors.transparent : Colors.white,
-            ],
-            stops: [0.0, topStop, 1.0 - bottomStop, 1.0],
-          ).createShader(bounds),
-          blendMode: BlendMode.dstIn,
-          child: child,
+        // 透明端点放在遮罩外扩区里（仅 1px），可见边界 alpha 约 1%，
+        // 保持昨天完全虚化到透明的视觉，不牺牲强度去掩盖半像素缝。
+        return FgEdgeFadeMask(
+          leadingStop: topStop,
+          trailingStop: bottomStop,
+          leadingFade: _topAnim.value > 0,
+          trailingFade: _bottomAnim.value > 0,
+          child: child!,
         );
       },
       child: widget.child,
@@ -255,6 +365,7 @@ class FgScrollFade extends StatefulWidget {
     required this.builder,
     this.extent = 0.14,
     this.controller,
+    this.enabled = true,
   });
 
   /// 接收 ScrollController 构建滚动视图。
@@ -264,6 +375,10 @@ class FgScrollFade extends StatefulWidget {
   /// 可选外部控制器：需要外部主动 animateTo（如切页定位）时传入，
   /// 由调用方负责 dispose；不传则内部创建并在 dispose 时释放。
   final ScrollController? controller;
+
+  /// 是否启用上下渐隐。固定不滚、内容恰好占满视口的页面传 false，
+  /// 避免浮点误差让 extentAfter>1 误触发底部虚化（如个人日历页）。
+  final bool enabled;
 
   @override
   State<FgScrollFade> createState() => _FgScrollFadeState();
@@ -337,6 +452,7 @@ class _FgScrollFadeState extends State<FgScrollFade> {
 
   @override
   Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.builder(_controller);
     final f = _computeFade();
     // build 内同步缓存，仅为让 _update 的比较基准与当前显示一致，不触发重建。
     _fadeTop = f.top;

@@ -17,7 +17,7 @@ import 'store_product_grid.dart' show StorePriceTag;
 
 /// 商店「热销榜」子页：按服务端每日快照排出的前 9 名活动卡片。
 ///
-/// 列头与卡片行共用同一套列宽，保证「价格 / 变更 / 天数」与右侧数据列对齐。
+/// 列头与卡片行共用同一套列宽，保证「价格 / 变更 / 周数」与右侧数据列对齐。
 /// 卡片内部信息区左对齐、价签右对齐且同行；最右侧两列分别是名次变更与连续在榜。
 /// 不显示五维数据，卡片之间 1 间距、首张卡片上方无间距。
 class StoreHotPage extends StatefulWidget {
@@ -126,7 +126,7 @@ class _StoreHotPageState extends State<StoreHotPage> {
     );
   }
 
-  /// 列头：与整行卡片共用列宽与内边距，价格 / 变更 / 天数三列右对齐。
+  /// 列头：与整行卡片共用列宽与内边距，价格 / 变更 / 周数三列右对齐。
   Widget _buildHeader() => SizedBox(
     height: _headerHeight,
     child: Padding(
@@ -202,7 +202,7 @@ class _StoreHotPageState extends State<StoreHotPage> {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
               child: Text(
-                '天数',
+                '周数',
                 maxLines: 1,
                 marquee: false,
                 textAlign: TextAlign.right,
@@ -288,7 +288,7 @@ class _HotRowState extends State<_HotRow> {
   StoreDetailOrigin _origin() {
     final render = _artKey.currentContext?.findRenderObject();
     final rect = (render is RenderBox && render.hasSize)
-        ? render.localToGlobal(Offset.zero) & render.size
+        ? globalBoxRect(render)
         : Rect.zero;
     return StoreDetailOrigin(
       rect: rect,

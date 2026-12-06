@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 
@@ -9,6 +10,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:window_manager/legacy.dart';
 
 import '../account/auth_store.dart';
+import '../account/chat_store.dart';
 import '../account/cart_store.dart';
 import '../account/dock_collection_store.dart';
 import '../account/friend_store.dart';
@@ -35,6 +37,8 @@ import '../help/app_updater.dart';
 import '../help/cache_downloader.dart';
 import '../i18n/i18n.dart';
 import '../local_settings.dart';
+import '../net/realtime_client.dart';
+import '../net/server_heartbeat.dart';
 import '../theme/grid.dart';
 import '../theme/palette.dart';
 import '../theme/spacing.dart';
@@ -104,26 +108,9 @@ class _AppShellState extends State<AppShell>
     return index >= 0 ? index : 0;
   }
 
-  // 大窗口 / 小窗口：只用于右上角图标和切换，不再代表系统最大化。
-  bool _largeWindow = true;
-  // 缩放开始时原生给的是目标预设；先存着，等黑幕完全不透明再一次性应用，
-  // 避免淡出过程中商店页先按新尺寸重排被用户看到。
-  bool? _pendingLargeWindow;
-  // 尺寸切换的统一过渡：整窗淡出到纯黑 → 在黑色里完成缩放 → 整窗淡入。
-  // 遮罩只是一块带 alpha 的纯色，不给任何子树加透明度图层，所以 liquid glass
-  // 不会被拽进 saveLayer 发灰；同时它也是唯一能盖住“窗口几何正在变”的手段，
-  // 缩放过程不会露出任何一帧错位/拉伸/半透明的东西。
-  late final AnimationController _presetFade;
-  // 幕布透明度的缓动版本：两端速度为零，不会出现“突然黑一下”的硬边。
-  late final Animation<double> _presetFadeCurve;
-  // 连续切换时作废上一轮的完成回调。
-  int _presetFadeToken = 0;
-  // 完全变黑之后把界面整体 offstage：缩放期间只剩背景，省掉整壳逐帧重排。
-  bool _presetHidden = false;
-  // 整个尺寸切换过程是否仍在进行。用来压掉调试网格。
-  bool _presetPinned = false;
-  // 界面已隐藏、需要回执给原生的起始序列号（原生等这个回执才开始移动窗口）。
-  int? _presetReadySequence;
+  // 唯一的窗口状态：最大化。普通状态下原生把窗口锁定在 33×20 的比例，
+  // 内容按固定基准画布等比缩放；最大化时顶栏独立贴顶，其余内容居中放大。
+  bool _windowMaximized = false;
   // 账户页打开：保留壁纸与顶栏，其余元素全部让位给三张玻璃卡片。
   // 修改密码已是账户页内的一个卡片形态，不再由顶栏菜单单独打开。
   bool _loginOpen = false;
@@ -208,6 +195,7 @@ class _AppShellState extends State<AppShell>
     NavHistory.restore = _restoreNav;
     NavHistory.record = _recordNav;
     NavHistory.back = _goBack;
+    NavHistory.backFromStoreDetail = _backFromStoreDetail;
     _wallpaperCommand = ValueNotifier(
       WallpaperWipeCommand.initial(_page == AppPage.library),
     );
@@ -215,18 +203,6 @@ class _AppShellState extends State<AppShell>
     _applyDefaultActivity();
     _wallpaperId = ValueNotifier<String>(_currentActivityId);
     _background = _buildBackground();
-    // 0 = 完全透明（界面可见），1 = 背景色盖满。淡出比淡入略短，收得干脆、
-    // 放得柔和，两端都是曲线，不会出现速度突变。
-    _presetFade = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 110),
-      reverseDuration: const Duration(milliseconds: 140),
-    );
-    _presetFadeCurve = CurvedAnimation(
-      parent: _presetFade,
-      curve: Curves.easeInOut,
-      reverseCurve: Curves.easeInOut,
-    );
     ActivityStore.revision.addListener(_onActivitiesChanged);
     // 默认活动同时依赖活动目录与登录身份：两者都就绪后按最终身份重选一次，
     // 避免云端先到、令牌校验后到时错误地停在访客的「最新已发行」。
@@ -244,9 +220,9 @@ class _AppShellState extends State<AppShell>
     if (Platform.isWindows) {
       _windowChannel.setMethodCallHandler(_onWindowCall);
       windowManager.addListener(this);
-      queryLargeWindow().then((large) {
-        if (mounted && large != _largeWindow) {
-          setState(() => _largeWindow = large);
+      queryWindowMaximized().then((value) {
+        if (mounted && value != _windowMaximized) {
+          setState(() => _windowMaximized = value);
         }
       });
     }
@@ -337,7 +313,7 @@ class _AppShellState extends State<AppShell>
     });
   }
 
-  /// 原生窗口交互：固定大小切换、壁纸帧与帧完成回执。
+  /// 原生窗口交互：焦点/最小化状态与最大化状态变化。
   Future<void> _onWindowCall(MethodCall call) async {
     switch (call.method) {
       case 'windowFocusChanged':
@@ -356,121 +332,14 @@ class _AppShellState extends State<AppShell>
       case 'windowRestored':
         PresenceStore.setForeground();
         break;
-      case 'presetChanged':
-        final large = call.arguments;
-        // 缩放期间目标尺寸已在黑屏完成时应用到 _largeWindow；这里只兜底
-        // 处理不走 begin 回调的瞬时吸附路径。黑幕未完全盖住前绝不改布局。
-        if (large is bool &&
+      case 'windowMaximizedChanged':
+        // 原生确认几何变化后才切换布局，避免出现一帧“新布局 + 旧窗口”。
+        if (call.arguments is bool &&
             mounted &&
-            !_presetPinned &&
-            large != _largeWindow) {
-          setState(() => _largeWindow = large);
+            call.arguments != _windowMaximized) {
+          setState(() => _windowMaximized = call.arguments as bool);
         }
         break;
-      case 'presetResizeStart':
-        // 第 1 步：整窗淡出到纯黑（界面和背景一起淡）。窗口此时还没动，
-        // 所以淡出过程里画面是稳的；变黑之后再把界面 offstage、回执给原生，
-        // 缩放全程都躲在黑幕后面。
-        final startArgs = call.arguments;
-        int? sequence;
-        if (startArgs is Map) {
-          final largeArg = startArgs['large'];
-          // 原生传的是目标预设，不是当前预设。此时屏幕还在淡出，绝不能
-          // 先把商店卡宽度/页签等布局改成目标值，否则用户会看到变化过程。
-          if (largeArg is bool) _pendingLargeWindow = largeArg;
-          sequence = (startArgs['sequence'] as num?)?.toInt();
-        }
-        if (!mounted) break;
-        FgMotion.beginInstant();
-        setState(() => _presetPinned = true);
-        _presetReadySequence = sequence;
-        final startToken = ++_presetFadeToken;
-        if (_presetFade.value >= 0.999 || _presetHidden) {
-          // 上一轮还没收尾就再次切换：屏幕本来就是黑的，不要再淡一遍。
-          _presetReady();
-        } else {
-          _presetFade.forward().then((_) {
-            if (!mounted || startToken != _presetFadeToken) return;
-            _presetReady();
-          });
-        }
-        break;
-      case 'presetResizeEnd':
-        // 第 3 步：窗口已到最终尺寸。界面立刻回到树里（此时黑幕仍是不透明
-        // 的，所以露不出来），等它真正画完再整体淡入。
-        if (!mounted) break;
-        final generation = FgMotion.generation;
-        _presetReadySequence = null;
-        final endToken = ++_presetFadeToken;
-        setState(() {
-          _presetHidden = false;
-        });
-        // 揭幕那一帧要把整块玻璃界面从 offstage 重新布局、绘制、合成，实测
-        // 耗时 ~46ms。如果这时就把时钟接上，淡入的第一帧会从 1.0 直接掉到
-        // ~0.69，看上去就是“啪”地亮起来。所以先空跑两帧，让它画完，再从
-        // 干净的 1.0 开始按曲线淡入。
-        _afterNextFrames(2, () {
-          if (!mounted || endToken != _presetFadeToken) return;
-          _presetFade.reverse().then((_) {
-            if (!mounted || endToken != _presetFadeToken) return;
-            // 淡入结束后才恢复控件的过渡时长：淡入期间它们必须保持瞬时，
-            // 否则会补一段归位动画。
-            FgMotion.endInstant(generation);
-            setState(() => _presetPinned = false);
-          });
-        });
-        break;
-    }
-  }
-
-  /// 等 n 个真实帧过去再执行：每轮都显式请求下一帧，避免 post-frame 在
-  /// 引擎空闲时一直不回来。
-  void _afterNextFrames(int count, VoidCallback action) {
-    if (count <= 0) {
-      action();
-      return;
-    }
-    WidgetsBinding.instance.scheduleFrame();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _afterNextFrames(count - 1, action);
-    });
-  }
-
-  /// 黑幕已经完全不透明：把界面整体 offstage（缩放期间只剩背景，省掉整壳
-  /// 逐帧重排），然后回执给原生，允许它开始移动窗口。原生收到回执才开始计时，
-  /// 所以窗口动起来时屏幕上只有黑色。
-  void _presetReady() {
-    final sequence = _presetReadySequence;
-    _presetReadySequence = null;
-    final pending = _pendingLargeWindow;
-    _pendingLargeWindow = null;
-    if (!mounted || sequence == null) return;
-    final applyPending = pending != null && pending != _largeWindow;
-    if (_presetHidden) {
-      // 这一帧界面已经不在屏幕上了（连续切换），立刻回执，不再多等一帧。
-      if (applyPending) setState(() => _largeWindow = pending);
-      unawaited(_ackPresetFrame(sequence));
-      return;
-    }
-    setState(() {
-      // 黑幕此刻才完全不透明，目标尺寸在这里一次性落到布局上。
-      if (applyPending) _largeWindow = pending!;
-      _presetHidden = true;
-    });
-    // 显式请求一帧：尺寸未变时 offstage 不会自然触发重建，回执必须晚于
-    // “界面确实不在屏幕上”的那一帧。
-    WidgetsBinding.instance.scheduleFrame();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      unawaited(_ackPresetFrame(sequence));
-    });
-  }
-
-  Future<void> _ackPresetFrame(int sequence) async {
-    try {
-      await _windowChannel.invokeMethod<void>('presetFramePainted', sequence);
-    } catch (_) {
-      // 窗口正在关闭或原生层已销毁；原生 watchdog 会收尾。
     }
   }
 
@@ -480,6 +349,7 @@ class _AppShellState extends State<AppShell>
     NavHistory.restore = null;
     NavHistory.record = null;
     NavHistory.back = null;
+    NavHistory.backFromStoreDetail = null;
     if (Platform.isWindows) {
       _windowChannel.setMethodCallHandler(null);
     }
@@ -488,10 +358,10 @@ class _AppShellState extends State<AppShell>
     LocalSettings.musicGlobal.removeListener(_syncMusic);
     PresenceStore.stop();
     FriendStore.stopPolling();
+    RealtimeClient.stop();
     ActivityMusic.stop();
     _wallpaperCommand.dispose();
     _wallpaperId.dispose();
-    _presetFade.dispose();
     if (Platform.isWindows) {
       windowManager.removeListener(this);
     }
@@ -508,6 +378,9 @@ class _AppShellState extends State<AppShell>
     if (accountChanged) {
       _lastFriendAccount = account;
       FriendStore.clear();
+      // 旧账号的频道订阅必须断开后再按新账号重连，否则会收到上一账号的回执。
+      ChatStore.clear();
+      RealtimeClient.stop();
     }
     // 切换账号后称号列表属于旧账号，直接回到好友列表。
     FriendCard.closeTitles();
@@ -527,7 +400,15 @@ class _AppShellState extends State<AppShell>
     // 开发者选项仅 fgexpig007 可见：切到其它账户或登出时立刻收掉网格线，
     // 避免上一个账户留下的开发辅助层继续显示。
     if (!AuthStore.isDeveloper) showGridLines.value = false;
+    // Realtime：登录后建立会话频道连接，登出断开；3 秒轮询仅作断线兜底。
+    if (AuthStore.signedIn) {
+      unawaited(RealtimeClient.start());
+    } else {
+      RealtimeClient.stop();
+    }
     // 在线状态：登录后按当前窗口焦点启动心跳 + 好友状态轮询；登出则全部停止。
+    // 断网遮罩直接复用这条心跳的结果，登录态不再额外发探测请求。
+    ServerHeartbeat.setPresenceSource(AuthStore.signedIn);
     if (AuthStore.signedIn) {
       // 登录后补下访客阶段跳过的媒体（ads/emoji/profile、详情资源）。
       // 缓存只增不减：登出不清缓存，重新登录也不重复下载。
@@ -603,11 +484,11 @@ class _AppShellState extends State<AppShell>
     }
   }
 
-  Future<void> _toggleWindowSize() async {
-    // 图标与布局尺寸都交给原生确认（presetResizeStart / presetChanged）后再变，
-    // 否则会先出现一帧“新尺寸布局 + 旧窗口”，整屏控件跳一下。
+  Future<void> _toggleMaximize() async {
+    // 图标与布局都等原生确认 windowMaximizedChanged 后再变，避免出现一帧
+    // “新布局 + 旧窗口几何”。普通窗口的拖拽缩放由原生锁定宽高比。
     try {
-      await requestWindowLarge(!_largeWindow);
+      await setWindowMaximized(!_windowMaximized);
     } catch (_) {
       // 原生窗口不可用时保持当前状态。
     }
@@ -640,6 +521,7 @@ class _AppShellState extends State<AppShell>
     // 关闭：尽力立即上报 offline；进程随即退出，来不及则由服务端 90 秒超时兜底。
     PresenceStore.shutdown();
     FriendStore.stopPolling();
+    RealtimeClient.stop();
   }
 
   /// 同步导航页下标：若目标页属于导航页则更新，否则保留上次导航选中项。
@@ -787,6 +669,52 @@ class _AppShellState extends State<AppShell>
     _restoreNav(snapshot);
   }
 
+  /// 商品详情页左上角返回：恢复到进入详情前的商店页，并丢弃这次进详情后
+  /// 产生的全部历史（包括中途去过的其它主页面）。目标快照本身也出栈，
+  /// 因此下一次全局返回会回到该商店页的上一步。
+  bool _backFromStoreDetail() {
+    final current = _captureNav();
+    if (current.store.detailId == null) return false;
+
+    var targetIndex = -1;
+    for (var i = _pageHistory.length - 1; i >= 0; i--) {
+      final candidate = _pageHistory[i];
+      if (candidate.page != AppPage.store ||
+          candidate.store.detailId != null) {
+        continue;
+      }
+      // 优先匹配同一个商店子页/搜索态；找不到时退回最近一次「无详情」的
+      // 商店快照，避免详情期间切过主页面后无法定位来源。
+      if (candidate.store.section == current.store.section &&
+          candidate.store.searchOpen == current.store.searchOpen) {
+        targetIndex = i;
+        break;
+      }
+      if (targetIndex < 0) targetIndex = i;
+    }
+
+    if (targetIndex >= 0) {
+      final target = _pageHistory[targetIndex];
+      _pageHistory.removeRange(targetIndex, _pageHistory.length);
+      _restoreNav(target);
+      return true;
+    }
+
+    // 历史栈里没有来源快照（例如直接从外部状态恢复出详情）：至少回到
+    // 当前商店子页的列表态，不清空更早的历史。
+    _restoreNav(NavSnapshot(
+      page: AppPage.store,
+      store: StoreNav(
+        section: current.store.section,
+        searchOpen: current.store.searchOpen,
+      ),
+      community: current.community,
+      plugin: current.plugin,
+      library: current.library,
+    ));
+    return true;
+  }
+
   /// 历史栈非空即可返回（左上角按钮是否可点）。
   bool _canBackSubPage() => _pageHistory.isNotEmpty;
 
@@ -856,13 +784,32 @@ class _AppShellState extends State<AppShell>
     // 居中显示大字号主要色的页面标题。
     final showCapsule = AppPage.navPages.contains(_page);
 
+    // 顶栏在最大化时由 _WindowCanvas 单独贴在窗口最上方；普通窗口里仍属于
+    // 固定基准画布的一部分，随画布一起等比缩放。
+    final topBar = ValueListenableBuilder<bool>(
+      valueListenable: DockDetailState.expanded,
+      builder: (context, detailExpanded, _) => ValueListenableBuilder<bool>(
+        valueListenable: PluginCard.detailOpen,
+        builder: (context, pluginDetailOpen, _) => TopBar(
+          maximized: _windowMaximized,
+          onToggleMaximize: _toggleMaximize,
+          canBack: _pageHistory.isNotEmpty ||
+              detailExpanded ||
+              pluginDetailOpen ||
+              _canBackSubPage(),
+          onBack: _goBack,
+          onOpenChangelog: () => _openPage(AppPage.changelog),
+          onOpenMessage: () => _openPage(AppPage.message),
+          onOpenLogin: () => setState(() => _loginOpen = true),
+        ),
+      ),
+    );
+
     final shell = DefaultTextStyle(
       style: FgText.regular(color: Palette.text, fontSize: FgType.medium),
       child: GlassScaffold(
         // 真实背景已经提到壳外面（见下面的 content）：这里是**透明**的一层，
-        // 只用来让 CupertinoPageScaffold 不要自己铺不透明底色。背景必须留在
-        // 壳外面，因为尺寸切换时壳会按预设尺寸钉住，而背景要跟着客户区逐帧
-        // 缩放。
+        // 只用来让 CupertinoPageScaffold 不要自己铺不透明底色。
         background: const SizedBox.expand(
           child: ColoredBox(color: Color(0x00000000)),
         ),
@@ -871,33 +818,19 @@ class _AppShellState extends State<AppShell>
         enableBackgroundSampling: false,
         extendBody: false,
         appBarHeight: _kTopBarHeight,
-        // 库存详情页视为库存页的子页面：详情打开时返回按钮也要可用，
-        // 点击后由 _goBack 优先收起详情、回到库存页。
-        appBar: ValueListenableBuilder<bool>(
-          valueListenable: DockDetailState.expanded,
-          builder: (context, detailExpanded, _) => ValueListenableBuilder<bool>(
-            valueListenable: PluginCard.detailOpen,
-            builder: (context, pluginDetailOpen, _) => TopBar(
-              largeWindow: _largeWindow,
-              onToggleWindowSize: _toggleWindowSize,
-              canBack: _pageHistory.isNotEmpty ||
-                  detailExpanded ||
-                  pluginDetailOpen ||
-                  _canBackSubPage(),
-              onBack: _goBack,
-              onOpenChangelog: () => _openPage(AppPage.changelog),
-              onOpenMessage: () => _openPage(AppPage.message),
-              onOpenLogin: () => setState(() => _loginOpen = true),
-            ),
-          ),
-        ),
+        // 最大化时真实顶栏由 _WindowCanvas 画在画布之外，这里仍保留一段
+        // 不可见的 56px 占位：更新日志/邮箱页按内容区（标签栏下方）居中，
+        // 否则会以整块画布居中，视觉上比窗口化时偏上 28px。
+        appBar: _windowMaximized ? const SizedBox.shrink() : topBar,
+        // 占位 appBar 不应触发额外的顶部虚化。
+        topEdgeFade: _windowMaximized ? false : null,
         // 账户页：三张卡片（修改密码/快速登录/登录）共用一个容器，
         // 打开时重建一次即可，形态切换与动画由 LoginPage 内部管理。
         body: SafeArea(
           top: false,
           child: authPageOpen
               ? LoginPage(onClose: () => setState(() => _loginOpen = false))
-              : PageContent(key: ValueKey(_page), page: _page),
+              : PageContent(page: _page),
         ),
       ),
     );
@@ -905,35 +838,13 @@ class _AppShellState extends State<AppShell>
     final content = Stack(
       fit: StackFit.expand,
       children: [
-        // 页面自己的背景：整棵树里唯一的一层背景。库存页这里就是那张壁纸，
-        // 其他页是黑幕，登录页也一样。它永远按当前客户区铺满，所以尺寸切换
-        // 期间背景会跟着窗口一起缩放——不是另一张图，也不是另一层。
-        Positioned.fill(child: _background),
-        // 控件层：尺寸切换期间整体 offstage（保留 element/状态），屏幕上只剩
-        // 上面那层背景。
-        Offstage(
-          offstage: _presetHidden,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // 隐藏期间把整壳钉在“目标预设尺寸”的左上角：布局只做一次，
-              // 不会逐帧重排，揭幕时也已经是最终尺寸。
-              LayoutBuilder(
-                builder: (context, box) {
-                  final shellSize = _presetHidden
-                      ? (_largeWindow ? kWindowLargeSize : kWindowSmallSize)
-                      : Size(box.maxWidth, box.maxHeight);
-                  return Align(
-                    alignment: Alignment.topLeft,
-                    child: SizedBox(
-                      width: shellSize.width,
-                      height: shellSize.height,
-                      child: shell,
-                    ),
-                  );
-                },
-              ),
-              // 全 app 点击空白处收起展开卡片：置于 shell 之上、底栏/顶栏/
+        // 背景已提到画布外面（见 _WindowCanvas）：库存壁纸始终铺满整个
+        // 客户区，最大化时也不会被居中画布两侧的留白截断。
+        Stack(
+          fit: StackFit.expand,
+          children: [
+            shell,
+            // 全 app 点击空白处收起展开卡片：置于 shell 之上、底栏/顶栏/
               // 左列卡片/好友卡之下。这些交互控件在上层优先命中，除它们之外
               // 的任意空白区域（不限内容区）都落到本层，收起当前展开态。
               // 顶栏区域（窗口标题栏 + 胶囊导航带，至 bandTop+bandHeight）
@@ -1237,6 +1148,14 @@ class _AppShellState extends State<AppShell>
                                     child: Stack(
                                       clipBehavior: Clip.none,
                                       children: [
+                                        // 页面专属卡片层（库存四卡/商店/社区/插件及提示条）。
+                                        // 次要页与主要页之间不做切换动画；好友卡层在下方常驻。
+                                        // 内部 Stack 撑满外层，保证各 AnimatedPositioned
+                                        // 的绝对定位坐标系不变。
+                                        Stack(
+                                          fit: StackFit.expand,
+                                          clipBehavior: Clip.none,
+                                          children: [
                                         // 库存页左列：四块独立定位 + 四向挤压。
                                         // ① 成就卡（顶）② 日程卡 ③ 动态卡 ④ 开始游戏+地图（底）。
                                         // - 成就卡展开（顶部向下撑）：① 撑满内容区，其余推出底部；
@@ -1393,10 +1312,7 @@ class _AppShellState extends State<AppShell>
                                                       FriendCard.collapsed,
                                                   builder: (context, friendCollapsed, _) {
                                                     final storeWidth =
-                                                        FgGrid.cell *
-                                                        (_largeWindow
-                                                            ? 32
-                                                            : 23);
+                                                        FgGrid.cell * 23;
                                                     // 最大化时挤出左边：商店卡右边缘贴住好友卡
                                                     // 左边缘并保留 1 间距，其余部分被内容裁剪区挡住；
                                                     // 收起时在内容带内水平居中（内容带本身在 app 中居中）。
@@ -1469,10 +1385,7 @@ class _AppShellState extends State<AppShell>
                                                       FriendCard.collapsed,
                                                   builder: (context, friendCollapsed, _) {
                                                     final communityWidth =
-                                                        FgGrid.cell *
-                                                        (_largeWindow
-                                                            ? 32
-                                                            : 23);
+                                                        FgGrid.cell * 23;
                                                     // 与商店卡完全相同的三态锚定：好友卡最大化时
                                                     // 挤出左边，收起时在内容带内居中，常规时贴左。
                                                     final double communityLeft;
@@ -1541,10 +1454,7 @@ class _AppShellState extends State<AppShell>
                                                       FriendCard.collapsed,
                                                   builder: (context, friendCollapsed, _) {
                                                     final pluginWidth =
-                                                        FgGrid.cell *
-                                                        (_largeWindow
-                                                            ? 32
-                                                            : 23);
+                                                        FgGrid.cell * 23;
                                                     final double pluginLeft;
                                                     if (friendMaximized) {
                                                       const friendLeft =
@@ -1829,10 +1739,13 @@ class _AppShellState extends State<AppShell>
                                               );
                                             },
                                           ),
+                                          ],
+                                        ),
                                         // 好友卡宽度随收起状态平滑变化（展开 8.5 格 /
                                         // 收起 2 格）。key 稳定保证 element 身份不变，
                                         // width 变化触发 AnimatedPositioned 自身过渡。
                                         // 访客禁止浏览好友隐私，整层隐藏。
+                                        // 好友卡跨所有页面常驻，故置于页面 Switcher 之外。
                                         if (!AuthStore.isGuest)
                                           ValueListenableBuilder<bool>(
                                             key: const ValueKey(
@@ -2026,10 +1939,8 @@ class _AppShellState extends State<AppShell>
                 ),
             ],
           ),
-        ),
-        // 开发者选项：32px 网格辅助线（忽略命中，不影响交互）。整个尺寸切换
-        // 期间都不出现。
-        if (!_presetPinned) const Positioned.fill(child: GridOverlay()),
+        // 开发者选项：32px 网格辅助线（忽略命中，不影响交互）。
+        const Positioned.fill(child: GridOverlay()),
         // 社区排行榜悬停明细：窗口左下角信息条，与库存合集名/更新日志信息
         // 同一套样式（WindowInfoBar）。只在社区页显示，离开页面时由排行榜页
         // dispose 清空，避免残留。
@@ -2038,30 +1949,196 @@ class _AppShellState extends State<AppShell>
             valueListenable: CommunityLeaderboardStore.hoverDetail,
             builder: (context, detail, _) => WindowInfoBar(left: detail),
           ),
-        // 应用内通知条：优先级最高，浮在所有控件之上、尺寸切换幕布之下。
+        // 应用内通知条：优先级最高，浮在所有控件之上。
         const AppToastOverlay(),
-        // 尺寸切换幕布：整块纯色带 alpha，盖在整个应用之上（背景和控件一起
-        // 淡）。它不给任何子树加透明度图层，liquid glass 不会被拉进 saveLayer
-        // 发灰；同时它保证缩放期间不会露出任何一帧几何变化。
-        Positioned.fill(
-          child: IgnorePointer(
-            child: AnimatedBuilder(
-              animation: _presetFadeCurve,
-              builder: (context, _) {
-                final value = _presetFadeCurve.value;
-                if (value <= 0) return const SizedBox.shrink();
-                return ColoredBox(
-                  color: Palette.appBg.withValues(alpha: value.clamp(0.0, 1.0)),
-                );
-              },
-            ),
-          ),
-        ),
       ],
     );
 
     // 快捷键由原生 RegisterHotKey 处理（不依赖 Flutter 焦点）。
-    return content;
+    return _WindowCanvas(
+      maximized: _windowMaximized,
+      topBar: topBar,
+      background: _background,
+      child: content,
+    );
+  }
+}
+
+/// 窗口画布：固定按 33×20 格排布内容，再用 Transform 等比缩放到窗口。
+///
+/// - 普通窗口：原生已锁定宽高比，整块画布（含顶栏）从左上角等比放大，
+///   等同于安卓模拟器的分辨率缩放；拖动过程不触发卡片重新布局。
+/// - 最大化：顶栏脱离画布贴在窗口最顶端并保持原始字号/按钮尺寸；下方画布
+///   按剩余空间的最大等比缩放后居中，圆角胶囊、货币胶囊和页面卡片一起放大。
+class _WindowCanvas extends StatelessWidget {
+  const _WindowCanvas({
+    required this.maximized,
+    required this.topBar,
+    required this.background,
+    required this.child,
+  });
+
+  final bool maximized;
+  final Widget topBar;
+  final Widget background;
+  final Widget child;
+
+  /// 壁纸源图为 16:9。固定按源图比例布局，再整体 cover 到窗口，视觉与
+  /// 直接按窗口 cover 一致；逻辑尺寸不随窗口变化，拖动时不会重采样大图。
+  static const Size _wallpaperCanvas = Size(1920, 1080);
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+        final base = kWindowBaseSize;
+
+        Widget scaledCanvas(double scale) => RepaintBoundary(
+              // 关键：把整块内容画布缓存成一张固定基准尺寸的纹理。拖动窗口
+              // 时只改外层 Transform 的合成矩阵，不重绘整棵液态玻璃控件树
+              // （几十个 BackdropFilter + shader 逐帧重采样是卡顿主因），
+              // 与安卓模拟器按固定分辨率渲染再拉伸的行为一致。
+              child: Transform.scale(
+                scale: scale,
+                alignment: Alignment.topLeft,
+                // 父级约束是窗口/定位尺寸，必须解除后才能让画布保持基准尺寸，
+                // 否则 SizedBox 会被父级的紧约束改写，缩放就变成了二次拉伸。
+                child: UnconstrainedBox(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: base.width,
+                    height: base.height,
+                    child: child,
+                  ),
+                ),
+              ),
+            );
+
+        // 壁纸按固定 16:9 逻辑画布布局，只靠 Transform 放大到覆盖客户区：
+        // Image 的解码尺寸恒定，拖动时不会按每个新窗口尺寸重新采样 4K 图。
+        // 关键是用 Positioned.fill 给 ClipRect **紧约束**：此前 ClipRect 直接
+        // 作为 Stack 子项，在 loose 约束下只取到画布自身尺寸，窗口大于画布时
+        // 右侧/底部就露出黑边。
+        Widget fullScreenBackground() => Positioned.fill(
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final wallpaper = _wallpaperCanvas;
+                  // 多铺 1 逻辑像素并向左上各偏 1：不同显示器的 DPR 舍入
+                  // 方向不同，严格 cover 时可能在上边或下边露半像素缝。
+                  final cover = math.max(
+                    (box.maxWidth + 2) / wallpaper.width,
+                    (box.maxHeight + 2) / wallpaper.height,
+                  );
+                  return ClipRect(
+                    child: Transform.translate(
+                      offset: const Offset(-1, -1),
+                      child: Transform.scale(
+                        scale: cover,
+                        alignment: Alignment.topLeft,
+                        child: UnconstrainedBox(
+                          alignment: Alignment.topLeft,
+                          child: SizedBox(
+                            width: wallpaper.width,
+                            height: wallpaper.height,
+                            child: background,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+
+        // 顶部遮罩只覆盖标签栏那一行，且始终在所有控件下层。最大化时顶栏
+        // 已被压到 kTopBarCaptionHeight 高，遮罩跟着缩短，不再在胶囊上方留黑带。
+        Widget topShade() => Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: maximized ? kTopBarCaptionHeight : kTopBarHeight,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Palette.bg, Palette.bg.withValues(alpha: 0.0)],
+                  ),
+                ),
+              ),
+            );
+
+        if (!maximized) {
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              fullScreenBackground(),
+              topShade(),
+              scaledCanvas(
+                math.min(width / base.width, height / base.height),
+              ),
+            ],
+          );
+        }
+
+        // 顶栏只占最上方「FGSteam 那一行」的高度。画布内的胶囊带本身从
+        // CurrencyBar.bandTop(32) 开始，最大化时把画布上移 bandTop*scale，
+        // 让胶囊正好贴着标签栏下边界，不留一条空白。真正被放大并居中的是
+        // bandTop 以下的页面内容（圆角胶囊 / 货币胶囊 / 全部卡片）。
+        final dpr = MediaQuery.of(context).devicePixelRatio;
+        double snapDown(double value) => (value * dpr).floorToDouble() / dpr;
+        double snapUp(double value) => (value * dpr).ceilToDouble() / dpr;
+
+        final contentHeight = math.max(1.0, base.height - CurrencyBar.bandTop);
+        final availableHeight = math.max(0.0, height - kTopBarCaptionHeight);
+        // 等比缩放保持 MuMu 式行为；150% 显示器上的缝隙实际来自虚化端点
+        // 的半像素透明行，不是画布留白，因此撤销高度优先铺满（会裁两侧）。
+        final scale =
+            math.min(width / base.width, availableHeight / contentHeight);
+        final contentHeightScaled = contentHeight * scale;
+        final rawLeft = math.max(0.0, (width - base.width * scale) / 2);
+        final rawTop = kTopBarCaptionHeight +
+            math.max(0.0, (availableHeight - contentHeightScaled) / 2) -
+            CurrencyBar.bandTop * scale;
+        // 顶/底一律向下、向上取整到物理像素：不同 DPR 的显示器舍入方向
+        // 不同，之前 fractional 的 canvasTop/canvasHeight 会在一边露缝。
+        final left = snapDown(rawLeft);
+        final top = snapDown(rawTop);
+        final bottom = snapUp(rawTop + base.height * scale);
+        // 缩放补到刚好覆盖像素对齐后的高度（最多 1 物理像素），避免底部
+        // 因向下对齐的 top 少掉半像素；横向同理补到右边界。
+        final fittedScale = math.max(
+          scale,
+          (bottom - top) / base.height,
+        );
+        final right = snapUp(left + base.width * fittedScale);
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            fullScreenBackground(),
+            // 遮罩在控件下层：圆角胶囊、货币胶囊与页面卡片都不被压暗。
+            topShade(),
+            Positioned(
+              left: left,
+              top: top,
+              width: right - left,
+              height: bottom - top,
+              child: scaledCanvas(fittedScale),
+            ),
+            // 顶栏最后绘制，始终压在画布之上。
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: kTopBarCaptionHeight,
+              child: topBar,
+            ),
+          ],
+        );
+      },
+    );
   }
 }
 
@@ -2142,12 +2219,23 @@ class _TopNav extends StatelessWidget {
     //   宽 = (条宽 - 8) / 项数，高 = 条高 - 8。
     // 必须用「目标尺寸 - 基准尺寸」求差，直接拿条宽/条高去减会得到负数而反向缩小。
     const double libInset = 4;
-    final baseW = (widthFor(compact) - libInset * 2) / AppPage.navPages.length;
-    final baseH = _barHeight - libInset * 2;
+    // 画布 +1px（右/下各半像素），基准宽度同步用 +1 后的画布宽，
+    // 否则 indicatorExpansion 差值算错，选中胶囊会比预期略窄。
+    final canvasWidth = widthFor(compact) + 1;
+    final baseW = (canvasWidth - libInset * 2) / AppPage.navPages.length;
+    final baseH = (_barHeight + 1) - libInset * 2;
     return SizedBox(
       width: widthFor(compact),
       height: _barHeight,
-      child: GlassTabBar.bottom(
+      // 半像素微调：GlassTabBar 的玻璃 shape 用 ClipPath(antiAlias) 裁剪，
+      // 边界压在整数像素时最右列/最下行覆盖不足，看起来右端与底边各缺 1px。
+      // 让它在 +1px 的画布上绘制并居中溢出 0.5px，使 RRect 右/下边界落在
+      // 半像素，抗锯齿完整覆盖边缘；外层仍占 256x48，布局尺寸不变。
+      child: UnconstrainedBox(
+        child: SizedBox(
+          width: widthFor(compact) + 1,
+          height: _barHeight + 1,
+          child: GlassTabBar.bottom(
         selectedIndex: index,
         onTabSelected: onSelected,
         // quality 只作用于选中胶囊（背景条用 backgroundQuality）。minimal 档几乎
@@ -2156,13 +2244,13 @@ class _TopNav extends StatelessWidget {
         backgroundQuality: GlassQuality.minimal,
         settings: kCapsuleGlassSettings,
         indicatorSettings: kCapsuleIndicatorSettings,
-        barHeight: _barHeight,
+        barHeight: _barHeight + 1,
         horizontalPadding: _horizontalPadding,
         verticalPadding: 0,
         spacing: 0,
         barBorderRadius: GlassDefaults.capsuleRadius,
         indicatorBorderRadius: GlassDefaults.capsuleRadius,
-        tabWidth: 64,
+        tabWidth: 64.25,
         tabPadding: const EdgeInsets.symmetric(horizontal: 2),
         iconLabelSpacing: 2,
         iconSize: iconSize,
@@ -2205,6 +2293,8 @@ class _TopNav extends StatelessWidget {
               semanticLabel: I18n.tr(page.title),
             ),
         ],
+          ),
+        ),
       ),
     );
   }

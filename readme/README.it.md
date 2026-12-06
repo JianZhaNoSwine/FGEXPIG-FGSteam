@@ -1,132 +1,97 @@
-# FGEXPIG Official
+# FGSteam V4
 
-> [简体中文](../README.md) | [繁體中文](README.zh-Hant.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Français](README.fr.md) | Italiano | [Deutsch](README.de.md) | [Español](README.es-ES.md) | [Português](README.pt-BR.md) | [Русский](README.ru.md) | [Polski](README.pl.md)
+> [简体中文](../README.md) ｜ [繁體中文](README.zh-Hant.md) ｜ [English](README.en.md) ｜ [日本語](README.ja.md) ｜ [한국어](README.ko.md) ｜ [Français](README.fr.md) ｜ Italiano ｜ [Deutsch](README.de.md) ｜ [Español](README.es-ES.md) ｜ [Português](README.pt-BR.md) ｜ [Русский](README.ru.md) ｜ [Polski](README.pl.md)
 
-Tutto su ogni evento di ogni anno, raccolto in un unico posto: informazioni sugli eventi, obiettivi, recensioni, presenze, risorse, calendari, più post, commenti ed emoji.
+FGSteam V4 è ora completo. Tutte le funzioni di uso quotidiano sono presenti; continueremo a correggere i problemi e ad aggiungere nuove funzioni.
 
 | | |
 | --- | --- |
-| Download | <https://fgexpig.cc/> ｜ [GitHub Releases](https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website/releases) |
-| Cloud | [Quark](https://pan.quark.cn/s/d773597aa021?pwd=4J1F) (codice `4J1F`) ｜ [Lanzou](https://www.ilanzou.com/s/YyOdlzI6) (codice `jzdz`) |
-| Sorgente | <https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website> |
-| Sistema | Windows 10 / 11 (x64) |
+| Sito ufficiale | <https://fgexpig.cc/> |
+| Pagina del progetto | <https://github.com/JianZhaNoSwine/FGEXPIG-FGSteam> |
+| Sistema | Windows 10 / 11 (64 bit) |
+| Lingue | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
 
 ---
 
-## 1. Installazione e avvio
+## 1. Per iniziare
 
-1. Scarica il programma di installazione e premi «Installa» fino alla fine: puoi scegliere dove installarlo.
-2. Apri FGEXPIG: prima scarica e verifica le risorse (l'avanzamento è mostrato in basso), poi entra nel **menu principale** con lo slideshow di sfondi.
-3. Il menu principale ha quattro pulsanti: **Main Story** (apre il sito), **Website** (sito ufficiale), **GitHub Repository**, **Exit**.
-4. Premi **Main Story**: parte l'animazione di apertura e poi si apre la pagina iniziale. Per tornare al menu, scegli «Esci al menu» dal menu in alto a destra.
+- Scarica l'installatore e completa l'installazione seguendo le indicazioni. Puoi scegliere liberamente la cartella di installazione.
+- All'apertura appare un'animazione di benvenuto, poi la schermata principale.
+- I quattro pulsanti al centro della barra in alto sono **Negozio**, **Libreria**, **Comunità** e **Estensioni**. A sinistra ci sono Indietro, FGSteam, Element e Message; a destra riduci, ingrandisci e chiudi.
+- Ti consigliamo di accedere: libreria, amici, messaggi, lista dei desideri e carrello vengono salvati con il tuo account.
+- Senza accesso puoi solo sfogliare la Libreria. Accedi per usare tutte le funzioni.
 
----
+## 2. La finestra e la schermata
 
-## 2. Disposizione dello schermo
+- Trascina la striscia in cima alla finestra per spostarla.
+- Trascina uno dei quattro angoli per ingrandire o rimpicciolire la finestra mantenendo le proporzioni. I bordi non servono a cambiare dimensione.
+- I pulsanti in alto a destra ingrandiscono o ripristinano la finestra. Dimensioni e stato vengono ricordati alla prossima apertura.
+- Se la connessione si interrompe, appare un velo semi-trasparente con un'animazione in ciclo. Non puoi usare l'app in quel momento, ma puoi ancora spostare la finestra. Il velo scompare automaticamente quando la connessione torna.
+- Le pagine cambiano con una transizione graduale e i bordi delle liste scorrenti sfumano naturalmente.
 
-| Posizione | Contenuto |
-| --- | --- |
-| In alto a sinistra | La musica in riproduzione: copertina + titolo |
-| In alto al centro | Tre schede: **Negozio**, **Risorse**, **Tendenze** |
-| In alto a destra | Pulsante menu (Impostazioni, Esci al menu), Riduci a icona, Chiudi |
-| In basso | Una fila di icone degli eventi, come un quadrante: quella selezionata è leggermente più grande |
+## 3. Negozio
 
----
+![Negozio](images/store.png)
 
-## 3. Le tre schede
+- Il Negozio ha quattro schede: **Home**, **Più venduti**, **Sconti ed eventi** e **Calendario personale**.
+- La home mostra un carosello di consigli e le schede di tutte le attività. Tocca una scheda per vedere i dettagli.
+- La pagina di dettaglio mostra nome, data di uscita, etichette, descrizione, ogni versione e contenuto extra, prezzi e sconti, e i codici di condivisione delle mappe.
+- Per un gioco che possiedi già, l'etichetta del prezzo mostra **OWNED** invece del prezzo e dello sconto.
+- I tre pulsanti tondi a destra sono Ricerca, Lista dei desideri e Carrello. La ricerca filtra per nome, sviluppatore, editore, prezzo e sconto e può mostrare solo i giochi posseduti o nasconderli.
+- I giochi gratuiti vengono aggiunti subito alla libreria. quelli a pagamento vanno prima nel carrello e si pagano insieme. I saldi sono mostrati in monete maiale e pietre maiale.
 
-### Negozio (home dell'evento)
-- **Dettagli**: nome cinese, sviluppatore, editore, data di uscita, tag, numero di versioni; ogni versione e contenuto aggiuntivo con nome, prezzo e tutti i codici mappa.
-- **Obiettivi**: colorati in base alla rarità — Bronzo, Argento, Oro, Platino, Viola-oro, Iridescente; gli eventi con gruppi di trofei mostrano prima una panoramica.
-- **Recensioni**: i punteggi delle testate (colorati in base al punteggio, con la distribuzione); clicca per leggere la recensione completa; quando l'evento è diviso in originale / remaster / DLC, usa le frecce sinistra e destra per cambiare pagina.
+## 4. Libreria
 
-### Risorse
-- **Sfoglia / Visualizzatore**: clicca un elemento a sinistra, l'immagine grande appare a destra.
-- **Calendario**: il calendario segna i giorni con appuntamenti; sotto, ogni voce è elencata in ordine con tempi relativi come «Oggi» e «3 giorni fa».
+![Libreria](images/library.png)
 
-### Tendenze
-- **Titoli**: campo di ricerca + chip delle parole chiave, con l'elenco dei post sotto.
-- **Contenuto / Commenti**: leggi il testo del post.
+- La fila di icone in basso rappresenta le attività raccolte. Toccane una per cambiare; lo sfondo e la musica cambiano insieme. Puoi anche usare la rotella, trascinare a sinistra o a destra, oppure cliccare le frecce.
+- A sinistra ci sono quattro carte: Successi, Calendario, Novità e Avvia il gioco. Tocca una carta per aprirla e vedere tutto.
+  - **Successi**: i trofei ottenuti, divisi per rarità.
+  - **Calendario**: le prossime date e gli orari di aggiornamento.
+  - **Novità**: gli ultimi messaggi pubblicati dalla comunità.
+  - **Avvia il gioco**: nomi delle mappe e codici di condivisione, pronti da copiare.
+- Puoi creare raccolte personali con solo le attività che possiedi. La raccolta predefinita mostra tutto.
 
----
+## 5. Comunità e amici
 
-## 4. Cambiare evento
+![Comunità](images/community.png)
 
-Ogni casella in basso è un evento; selezionandola cambiano sfondo, musica e contenuti delle tre schede.
+- La Comunità ha tre schede: **Home**, **Classifiche** e **Compiti e ricompense**.
+- Le classifiche includono le mappe più popolari, i membri più chiacchieroni e i giocatori più ricchi, e si aggiornano regolarmente.
+- Compiti e ricompense mostra cosa puoi fare e quali ricompense puoi ritirare.
 
-| Input | Azione |
-| --- | --- |
-| Mouse | Rotella su/giù, trascina tenendo premuto, oppure clicca le icone ai lati |
-| Tastiera | `A` evento precedente / `D` successivo |
-| Controller | `LT` / `RT` (Xbox), `L2` / `R2` (PlayStation) |
+![Amici](images/chat.png)
 
-Quando ci sono molti eventi, premi `Spazio` per aprire il **Centro attività** e filtrare per anno o sviluppatore.
+- Il pannello amici a destra mostra avatar, titolo e stato online di ogni amico.
+- Tocca un amico per aprire la chat, scrivi il messaggio e premi Invia. I nuovi messaggi arrivano subito e quelli non letti sono segnalati accanto all'avatar.
+- Se la chat con quell'amico è già aperta, i nuovi messaggi compaiono direttamente e la segnalazione di non letto scompare da sola.
 
----
+## 6. Estensioni
 
-## 5. Musica
+![Estensioni](images/plugins.png)
 
-- Clicca la copertina in alto a sinistra: riproduci / pausa; trascina l'anello attorno alla copertina: riavvolgi / avanza.
-- Ogni evento ha la sua musica, che cambia automaticamente con l'evento.
-- Clicca il titolo del brano per aprire direttamente la scheda «Audio» delle impostazioni e regolare il volume.
+- La pagina delle estensioni ha due schede: **Estensioni** e **Mini-giochi**.
+- Le estensioni installate sono elencate con nome e autore. Puoi rimuoverle quando non ti servono più.
+- I mini-giochi si aprono direttamente dalla loro scheda, senza installazione separata.
 
----
+## 7. Registro aggiornamenti e posta
 
-## 6. Finestra
+![Aggiornamenti](images/updates.png)
 
-Le proporzioni e la dimensione della finestra sono fisse: non si possono cambiare trascinando i bordi:
+- **Element** nella barra in alto apre il registro aggiornamenti: ogni versione è mostrata come una casella della tavola periodica, con versione attuale, data e informazioni di sistema in basso.
+- **Message** apre la tua casella personale per gli avvisi e le mail con ricompense.
+- L'app controlla se esiste una versione più nuova e propone di scaricarla e installarla.
 
-| Impostazione | Valori |
-| --- | --- |
-| Proporzioni finestra | 16:9 / 16:10 |
-| Dimensione finestra | Minima / Piccola / Media / Grande / Molto grande |
+## 8. Account e preferenze
 
-Si cambiano con le frecce sinistra e destra in «Impostazioni → Interfaccia». In alto a destra nella finestra ci sono i pulsanti Riduci a icona e Chiudi.
+- Il menu FGSteam offre accesso o cambio account, lingua di visualizzazione, fortuna del giorno e impostazioni musicali.
+- Sono disponibili dodici lingue. Il cambio è immediato e la scelta viene ricordata.
+- Le impostazioni musicali permettono di tenere la musica solo nella pagina corrente o di farla suonare in tutte le pagine.
+- La fortuna del giorno mostra un suggerimento quotidiano e puoi attivare un promemoria se vuoi.
 
----
+## 9. Cose utili da sapere
 
-## 7. Impostazioni
-
-Premi `I`, oppure aprile dal menu in alto a destra.
-
-| Categoria | Contenuto |
-| --- | --- |
-| Interfaccia | Proporzioni finestra, dimensione finestra, luminosità, sfocatura, effetto luce immersivo (livelli 0–3) |
-| Comandi | Scorciatoie personalizzate: clicca un riquadro e premi un nuovo tasto; se è duplicato, viene scambiato con quello vecchio |
-| Audio | Volume principale, volume minigiochi |
-| Carattere | Quattro caratteri: clicca per l'anteprima e il cambio immediato |
-| Lingua | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
-| Sostieni | Codici QR WeChat / Alipay / PayPal |
-
----
-
-## 8. Scorciatoie
-
-| Tasto | Azione |
-| --- | --- |
-| `A` / `D` | Evento precedente / successivo |
-| `Q` / `E` | Scheda precedente / successiva |
-| `X` | Riproduci o metti in pausa la musica |
-| `Z` / `C` | Riavvolgi / avanza la musica |
-| `Spazio` | Centro attività |
-| `V` | Registro aggiornamenti |
-| `Tab` | Mostra / nascondi HUD |
-| `I` | Impostazioni |
-| `Esc` | Indietro / chiudi la pagina corrente |
-
-Collega un controller e le icone dei pulsanti si adattano automaticamente a Xbox o PlayStation; puoi anche cambiarle a mano nelle impostazioni.
-
----
-
-## 9. Consigli
-
-- Puoi sfogliare tutte le risorse degli eventi; i commenti e alcuni dati sono mostrati solo in parte.
-- I testi lunghi nelle schede vengono ridotti a una riga con i puntini di sospensione: passa il mouse per scorrerli.
-- Lingua, luminosità, carattere, volume, scorciatoie e dimensione della finestra vengono ricordati: alla prossima apertura è tutto come l'hai lasciato.
-- Il titolo della finestra è sempre «FGEXPIG» e l'icona nella barra delle applicazioni è quel maiale verde. Eh sì: come creatore di questo sito e di questa app mi piace indossare il costume del maiale verde in Fall Guys, quindi probabilmente hai già incrociato la superstar maiale verde nel gioco.
-
----
-
-Tutte le immagini e i testi sono raccolti dal giocatore di Fall Guys «煎炸的豬», solo per la consultazione e lo scambio tra appassionati.
-Tutta la musica e le risorse di terze parti provengono da vari altri giochi e qui sono solo citate.
-Copyright del sito © 煎炸的豬 (solo lavoro di sviluppo; tutte le risorse di terze parti citate sono escluse, ad esempio l'animazione di apertura di Resident Evil Requiem, l'animazione dell'interfaccia di Assassin's Creed Shadows e le musiche di sottofondo di vari giochi).
+- Il pulsante Indietro ripercorre le pagine visitate una alla volta. Dalla scheda di un prodotto torni alla pagina del negozio da cui eri partito, mantenendo la posizione nella lista.
+- Tutto il tuo contenuto personale segue il tuo account e rimane dopo un nuovo accesso.
+- Le liste lunghe possono essere scorse; il testo troppo lungo viene abbreviato con i puntini di sospensione.
+- Immagini e testi dell'app sono raccolti da « 煎炸的豬 » perché i giocatori possano consultarli e condividerli. Gli elementi di altri giochi sono citati solo come riferimento.

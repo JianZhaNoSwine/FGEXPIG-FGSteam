@@ -12,8 +12,9 @@ Output Dart:
 import json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Script lives in <Flutter app>/tools/i18n; strings.dart lives in <Flutter app>/lib/i18n.
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-OUT = os.path.join(ROOT, 'app', 'lib', 'i18n', 'strings.dart')
+OUT = os.path.join(ROOT, 'lib', 'i18n', 'strings.dart')
 
 LOCALES = ['ja', 'en', 'fr', 'it', 'de', 'es', 'ko', 'pt', 'ru', 'zh-hant', 'pl']
 

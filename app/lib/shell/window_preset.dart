@@ -1,26 +1,27 @@
 import 'package:flutter/services.dart';
 
-/// The two supported window sizes. One block is 32 logical pixels.
-const Size kWindowSmallSize = Size(33 * 32, 20 * 32);
-const Size kWindowLargeSize = Size(43 * 32, 25 * 32);
+/// The base window size: 33 x 20 blocks, one block = 32 logical pixels. It is
+/// the default and minimum size; the native host restores the last saved size
+/// (and maximized state) from %APPDATA%\FGSteam\window.txt on startup.
+/// Interactive resizing keeps this aspect ratio; only maximized breaks it.
+const Size kWindowBaseSize = Size(33 * 32, 20 * 32);
 
-/// Dart <-> native window channel. Native owns the fixed size animation and
-/// asks Dart to paint the wallpaper one frame before presenting the frame.
+/// Dart <-> native window channel. Native owns the aspect-locked sizing.
 const MethodChannel windowChannel = MethodChannel('fgsteam/window');
 
-/// Reads the native preset. Falls back to the large preset if the platform
-/// handler is not available (for example during a hot restart).
-Future<bool> queryLargeWindow() async {
+/// Current maximized state, read before the first frame when possible.
+Future<bool> queryWindowMaximized() async {
   try {
-    return await windowChannel.invokeMethod<bool>('windowLarge') ?? true;
+    return await windowChannel.invokeMethod<bool>('windowMaximized') ?? false;
   } catch (_) {
-    return true;
+    return false;
   }
 }
 
-/// Requests the fixed small or large window. Native animates the transition.
-Future<void> requestWindowLarge(bool large) async {
-  await windowChannel.invokeMethod<void>('setWindowLarge', large);
+/// Requests native maximize/restore. Native reports the resulting state back
+/// through `windowMaximizedChanged` before Dart changes its layout.
+Future<void> setWindowMaximized(bool maximized) async {
+  await windowChannel.invokeMethod<void>('setWindowMaximized', maximized);
 }
 
 /// Native-readable OS label, e.g. "Windows 11 Home China Build 26200".

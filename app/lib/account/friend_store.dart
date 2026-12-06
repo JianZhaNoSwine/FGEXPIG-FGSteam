@@ -1,9 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import '../help/app_time.dart';
 import 'auth_store.dart';
@@ -12,6 +10,7 @@ import 'pinyin_initial.dart';
 import 'presence_store.dart';
 import '../level/level_store.dart';
 import '../shell/app_toast.dart';
+import '../net/api_client.dart';
 
 /// 好友条目：来自云端只读 RPC `friend_list` 的公开资料（无假数据）。
 class Friend {
@@ -67,7 +66,46 @@ abstract final class FriendStore {
   /// 否则 20 秒轮询会把「好友列表获取失败」一直刷在右上角。
   static bool _loadFailureNotified = false;
 
+  /// 好友列表请求代次。进入会话本地清角标后，早于清理发起的在途响应
+  /// 必须丢弃，否则会把刚清零的未读数写回。
+  static int _loadGeneration = 0;
+
   static void setViewingPeer(String? peer) => viewingPeerUserId = peer;
+
+  /// 本地即时把指定好友的未读角标清零（进入会话/会话内收到新消息时调用）。
+  ///
+  /// 只改本地展示，不写云端：云端 is_read 由 chat_mark_read 负责，下一次
+  /// friend_list 轮询会带回一致的计数。非选中好友不受影响。
+  static void clearUnread(String peerId) {
+    if (peerId.isEmpty) return;
+    final current = list.value;
+    var changed = false;
+    final updated = <Friend>[];
+    for (final friend in current) {
+      if (friend.userId == peerId && friend.unreadCount > 0) {
+        updated.add(
+          Friend(
+            userId: friend.userId,
+            nickname: friend.nickname,
+            avatarUrl: friend.avatarUrl,
+            title: friend.title,
+            memberLevel: friend.memberLevel,
+            memberExpiresAt: friend.memberExpiresAt,
+            presence: friend.presence,
+            unreadCount: 0,
+          ),
+        );
+        changed = true;
+      } else {
+        updated.add(friend);
+      }
+    }
+    if (changed) {
+      // 让此前的 friend_list 在途响应失效，避免旧未读数覆盖本地清零结果。
+      _loadGeneration++;
+      list.value = List<Friend>.unmodifiable(updated);
+    }
+  }
 
   /// 好友排序规则（用户设定 2026-11-26）：
   /// 未读消息数降序 > 在线状态（online/away/offline/banned） >
@@ -154,6 +192,7 @@ abstract final class FriendStore {
 
   /// 账号切换时清空上一账户的好友数据，避免心跳/拉取在途期间好友卡仍显示旧账户状态。
   static void clear() {
+    _loadGeneration++;
     list.value = const <Friend>[];
     _lastUnreadCounts.clear();
     _unreadBaselineReady = false;
@@ -174,6 +213,7 @@ abstract final class FriendStore {
 
   /// 启动或登录态变化时调用。拉取失败保留空列表，界面不显示假数据。
   static Future<void> load() async {
+    final generation = ++_loadGeneration;
     final me = AuthStore.currentUserId;
     if (me == null || me.isEmpty) {
       list.value = const <Friend>[];
@@ -181,23 +221,14 @@ abstract final class FriendStore {
       return;
     }
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) {
         _reportLoadFailure();
         return;
       }
 
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
 
       for (final base in bases) {
         final raw = await _post(
@@ -244,6 +275,8 @@ abstract final class FriendStore {
             friends.insert(0, self);
           }
         }
+        // 本地已清角标或账号已切换时，丢弃本轮在途结果。
+        if (generation != _loadGeneration) return;
         _loadFailureNotified = false;
         _applyLoaded(List<Friend>.unmodifiable(friends));
         return;
@@ -296,38 +329,11 @@ abstract final class FriendStore {
     String key,
     Map<String, Object?> payload,
   ) async {
-    // 主站偶发 SSL 握手超时：同一地址重试一次再放弃，避免单次网络抖动
-    // 就弹「好友列表获取失败」。fallback 地址不可用时也不会立即误报。
+    // 主站偶发 SSL 握手超时：同一地址重试一次再放弃。
     final body = utf8.encode(jsonEncode(payload));
     for (var attempt = 0; attempt < 2; attempt++) {
-      final client = HttpClient()
-        ..userAgent = 'FGSteam/1.0'
-        ..connectionTimeout = const Duration(seconds: 8);
-      try {
-        final request = await client.postUrl(Uri.parse(url));
-        request.headers.set('apikey', key);
-        request.headers.set('Authorization', 'Bearer $key');
-        // user_id 可能是中文，显式 UTF-8 并用 bytes 写入，否则 HttpClient
-        // 按 Latin-1 编码会让整个 friend_list 请求在 postUrl 阶段直接失败。
-        request.headers.set('Content-Type', 'application/json; charset=utf-8');
-        request.add(body);
-        final response = await request.close().timeout(
-          const Duration(seconds: 20),
-        );
-        final text = await response.transform(utf8.decoder).join();
-        if (response.statusCode != HttpStatus.ok) continue;
-        final decoded = jsonDecode(text);
-        // RPC 返回 jsonb 数组，PostgREST 直接就是 JSON 数组；统一包一层 data。
-        if (decoded is List) {
-          return <String, dynamic>{'data': decoded};
-        }
-        return decoded is Map<String, dynamic> ? decoded : null;
-      } catch (_) {
-        // 重试一次。
-      } finally {
-        client.close(force: true);
-      }
+      final result = await ApiClient.postBody(url, key, body, wrapList: true);
+      if (result != null) return result;
     }
     return null;
-  }
-}
+  }}

@@ -4,11 +4,11 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import '../activities/activity_catalog.dart';
 import '../help/app_time.dart';
 import '../help/cache_downloader.dart';
+import '../net/api_client.dart';
 
 /// 插件目录条目。展示信息全部来自本地 plugin.json，downloadUrl 仅用于版本更新。
 class PluginItem {
@@ -569,9 +569,7 @@ abstract final class PluginStore {
   }
 
   static Future<Uint8List?> _downloadBytes(String url) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
+    final client = ApiClient.http;
     try {
       final request = await client.getUrl(Uri.parse(url));
       final response = await request.close().timeout(
@@ -582,7 +580,7 @@ abstract final class PluginStore {
     } catch (_) {
       return null;
     } finally {
-      client.close(force: true);
+      
     }
   }
 
@@ -609,19 +607,10 @@ abstract final class PluginStore {
     Map<String, Object?> payload,
   ) async {
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return null;
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
       for (final base in bases) {
         final result = await _post('$base/rest/v1/rpc/$function', key, payload);
         if (result != null) return result;
@@ -636,25 +625,5 @@ abstract final class PluginStore {
     String url,
     String key,
     Map<String, Object?> payload,
-  ) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final request = await client.postUrl(Uri.parse(url));
-      request.headers.set('apikey', key);
-      request.headers.set('Authorization', 'Bearer $key');
-      request.headers.set('Content-Type', 'application/json; charset=utf-8');
-      request.add(utf8.encode(jsonEncode(payload)));
-      final response = await request.close().timeout(
-        const Duration(seconds: 20),
-      );
-      if (response.statusCode != HttpStatus.ok) return null;
-      return jsonDecode(await utf8.decoder.bind(response).join());
-    } catch (_) {
-      return null;
-    } finally {
-      client.close(force: true);
-    }
-  }
+  ) async => ApiClient.postDynamic(url, payload, key: key);
 }

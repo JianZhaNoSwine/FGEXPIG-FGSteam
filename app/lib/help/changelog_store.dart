@@ -1,8 +1,7 @@
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import '../net/api_client.dart';
+import '../net/static_cache.dart';
 
 /// 版本更新日志条目。
 class VersionNotes {
@@ -38,20 +37,12 @@ abstract final class ChangelogStore {
 
   static Future<void> load() async {
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      StaticCache.listen('changelog', load);
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return;
 
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
 
       for (final base in bases) {
         final rows = await _fetch(base, key);
@@ -95,27 +86,5 @@ abstract final class ChangelogStore {
   static Future<List<Map<String, dynamic>>?> _fetch(
     String base,
     String key,
-  ) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final uri = Uri.parse('$base/rest/v1/017_core_versions?select=version,notes');
-      final request = await client.getUrl(uri);
-      request.headers.set('apikey', key);
-      request.headers.set('Authorization', 'Bearer $key');
-      final response = await request.close().timeout(
-        const Duration(seconds: 20),
-      );
-      if (response.statusCode != HttpStatus.ok) return null;
-      final text = await response.transform(utf8.decoder).join();
-      final decoded = jsonDecode(text);
-      if (decoded is! List) return null;
-      return decoded.whereType<Map<String, dynamic>>().toList();
-    } catch (_) {
-      return null;
-    } finally {
-      client.close(force: true);
-    }
-  }
+  ) async => StaticCache.rows('$base/rest/v1/017_core_versions?select=version,notes', key);
 }

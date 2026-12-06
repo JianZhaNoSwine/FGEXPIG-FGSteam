@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import '../account/auth_store.dart';
 import 'currency.dart';
+import '../net/api_client.dart';
 
 /// 货币余额：一行一个用户（云端 511_others_balance 宽表：user_id / coin / yuan / stone）；
 /// 顶栏展示 coin + stone。
@@ -78,20 +78,11 @@ abstract final class CurrencyStore {
 
   static Future<void> _fetchRemote(String token, String userId) async {
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return;
 
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
 
       for (final base in bases) {
         final result = await _post(
@@ -119,27 +110,5 @@ abstract final class CurrencyStore {
     String url,
     String key,
     Map<String, Object?> payload,
-  ) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final request = await client.postUrl(Uri.parse(url));
-      request.headers.set('apikey', key);
-      request.headers.set('Authorization', 'Bearer $key');
-      request.headers.set('Content-Type', 'application/json');
-      request.write(jsonEncode(payload));
-      final response = await request.close().timeout(
-        const Duration(seconds: 20),
-      );
-      final text = await response.transform(utf8.decoder).join();
-      if (response.statusCode != HttpStatus.ok) return null;
-      final decoded = jsonDecode(text);
-      return decoded is Map<String, dynamic> ? decoded : null;
-    } catch (_) {
-      return null;
-    } finally {
-      client.close(force: true);
-    }
-  }
+  ) async => ApiClient.postJson(url, payload, key: key);
 }

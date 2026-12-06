@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -10,6 +9,7 @@ import '../account/auth_store.dart';
 import '../help/app_time.dart';
 import '../local_settings.dart';
 import '../shell/app_toast.dart';
+import '../net/api_client.dart';
 
 /// 每日运势：开屏阶段为已登录账号读取/抽取今日签并计入云端，
 /// 多端同一账号同一天共用一签。图片、光效与音效只读 `%APPDATA%\FGSteam\ui`（ui 内不设子文件夹）。
@@ -191,14 +191,10 @@ abstract final class FortuneStore {
 
   static Future<void> _ensureConfig() async {
     if (_configKey.isNotEmpty) return;
-    final config = jsonDecode(
-      await rootBundle.loadString('assets/supabase.json'),
-    ) as Map<String, dynamic>;
-    _configKey = '${config['anon_key'] ?? ''}';
-    _bases = <String>[
-      '${config['url'] ?? ''}',
-      '${config['fallback_url'] ?? ''}',
-    ].map((base) => base.trim().replaceAll(RegExp(r'/+$'), '')).where((base) => base.isNotEmpty).toList();
+    final spec = await ApiClient.config();
+    if (spec == null) return;
+    _configKey = spec.$1;
+    _bases = spec.$2;
   }
 
   static Future<Map<String, dynamic>?> _rpc(
@@ -206,28 +202,12 @@ abstract final class FortuneStore {
     Map<String, Object?> payload,
   ) async {
     for (final base in _bases) {
-      try {
-        final client = HttpClient()
-          ..userAgent = 'FGSteam/1.0'
-          ..connectionTimeout = const Duration(seconds: 8);
-        final request = await client.postUrl(
-          Uri.parse('$base/rest/v1/rpc/$function'),
-        );
-        request.headers.set('apikey', _configKey);
-        request.headers.set('Authorization', 'Bearer $_configKey');
-        request.headers.set(
-          'Content-Type',
-          'application/json; charset=utf-8',
-        );
-        request.add(utf8.encode(jsonEncode(payload)));
-        final response = await request.close().timeout(const Duration(seconds: 15));
-        final text = await response.transform(utf8.decoder).join();
-        client.close(force: true);
-        if (response.statusCode != HttpStatus.ok) continue;
-        final decoded = jsonDecode(text);
-        if (decoded is Map<String, dynamic>) return decoded;
-      } catch (_) {}
+      final result = await ApiClient.postJson(
+        '$base/rest/v1/rpc/$function',
+        payload,
+        key: _configKey,
+      );
+      if (result != null) return result;
     }
     return null;
-  }
-}
+  }}

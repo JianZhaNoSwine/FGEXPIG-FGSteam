@@ -24,13 +24,9 @@ class FlutterWindow : public Win32Window {
   // Win32Window:
   bool OnCreate() override;
   void OnDestroy() override;
+  void OnMaximizedChanged(bool maximized) override;
   LRESULT MessageHandler(HWND window, UINT const message, WPARAM const wparam,
                          LPARAM const lparam) noexcept override;
-
-  // Win32Window:
-  void OnPresetResizeBegin(int sequence) override;
-  void OnPresetResizeEnd() override;
-  void OnPresetChanged(bool large) override;
 
  private:
   // The project to run.
@@ -48,8 +44,8 @@ class FlutterWindow : public Win32Window {
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       audio_channel_;
 
-  // Dart <-> native window channel: preset query/toggle, animation frames and
-  // frame-painted acknowledgements.
+  // Dart <-> native window channel: maximized state query/toggle and state
+  // transition notifications.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>
       window_channel_;
 

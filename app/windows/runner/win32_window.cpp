@@ -7,7 +7,6 @@
 
 #include <dwmapi.h>
 #include <flutter_windows.h>
-#include <mmsystem.h>
 
 #include "resource.h"
 
@@ -40,98 +39,109 @@ constexpr const wchar_t kGetPreferredBrightnessRegKey[] =
   L"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";
 constexpr const wchar_t kGetPreferredBrightnessRegValue[] = L"AppsUseLightTheme";
 
-// The only two supported window sizes: 33 x 20 and 43 x 25 blocks, where one
-// block is 32 logical pixels. There is no free-form resizing.
-constexpr int kPresetSmallWidth = 33 * 32;
-constexpr int kPresetSmallHeight = 20 * 32;
-constexpr int kPresetLargeWidth = 43 * 32;
-constexpr int kPresetLargeHeight = 25 * 32;
-constexpr UINT_PTR kPresetResizeTimerId = 0x5E78;
-// Travel time is wall-clock based so the animation lasts the same on any
-// refresh rate. Dart covers the whole window in black before this starts, so
-// the travel itself is never visible: keep it short, the perceived transition
-// is the fade out/in around it.
-constexpr int kPresetResizeMs = 150;
-constexpr int kPresetResizeTickMs = 16;
-// Watchdog for the Dart ready ack: if it never arrives the animation still
-// starts, so the controls can never stay hidden forever.
-constexpr ULONGLONG kPresetAckTimeoutMs = 250;
-// Fallback pacing. The travel is normally stepped by the multimedia timer at
-// kPresetResizeTickMs; if that timer could not be created no step is posted and
-// this watchdog on the WM_TIMER tick keeps the window from stalling mid-way.
-constexpr ULONGLONG kPresetStepWatchdogMs = 24;
-// Absolute cap on the whole animation. Past this the engine is considered dead
-// (minimized, paused, device lost) and the window lands on the target rect.
-constexpr ULONGLONG kPresetHardStopMs = 1200;
+// One base window size (33 x 20 blocks, 32 logical pixels per block). Every
+// interactive resize keeps this ratio; maximized is the only state that is
+// allowed to break it, and Flutter then centers the scaled canvas in the work
+// area instead of stretching content.
+constexpr double kWindowAspect =
+    static_cast<double>(Win32Window::kBaseWidth) / Win32Window::kBaseHeight;
 
-// Window size persistence, stored in %APPDATA%\FGSteam\window.txt as
-// "<logical width> <logical height>". Only used to remember which of the two
-// presets was active; arbitrary sizes from older builds are rounded by main.
-std::wstring WindowSettingsPath() {
-  wchar_t buf[MAX_PATH] = {0};
-  const DWORD n = GetEnvironmentVariableW(L"APPDATA", buf, MAX_PATH);
-  if (n == 0 || n >= MAX_PATH) {
-    return std::wstring();
+// Force a RECT to the base aspect ratio, anchored so the edge the user is not
+// dragging stays put. Width drives left/right/corner drags; height drives
+// top/bottom drags. This is the same behavior as an Android emulator's frame.
+void ConstrainAspectRect(RECT* rect, UINT edge, int min_w, int min_h) {
+  LONG width = rect->right - rect->left;
+  LONG height = rect->bottom - rect->top;
+  const bool width_driven = edge != WMSZ_TOP && edge != WMSZ_BOTTOM;
+  if (width_driven) {
+    width = std::max(width, static_cast<LONG>(min_w));
+    height = static_cast<LONG>(std::lround(width / kWindowAspect));
+    if (height < min_h) {
+      height = min_h;
+      width = static_cast<LONG>(std::lround(height * kWindowAspect));
+    }
+  } else {
+    height = std::max(height, static_cast<LONG>(min_h));
+    width = static_cast<LONG>(std::lround(height * kWindowAspect));
+    if (width < min_w) {
+      width = min_w;
+      height = static_cast<LONG>(std::lround(width / kWindowAspect));
+    }
   }
-  const std::wstring dir = std::wstring(buf) + L"\\FGSteam";
-  CreateDirectoryW(dir.c_str(), nullptr);
-  return dir + L"\\window.txt";
+  // WMSZ_* values are enumerated constants, not bit flags; match them exactly.
+  switch (edge) {
+    case WMSZ_LEFT:
+    case WMSZ_TOPLEFT:
+    case WMSZ_BOTTOMLEFT:
+      rect->left = rect->right - width;
+      break;
+    case WMSZ_RIGHT:
+    case WMSZ_TOPRIGHT:
+    case WMSZ_BOTTOMRIGHT:
+      rect->right = rect->left + width;
+      break;
+  }
+  switch (edge) {
+    case WMSZ_TOP:
+    case WMSZ_TOPLEFT:
+    case WMSZ_TOPRIGHT:
+      rect->top = rect->bottom - height;
+      break;
+    case WMSZ_BOTTOM:
+    case WMSZ_BOTTOMLEFT:
+    case WMSZ_BOTTOMRIGHT:
+      rect->bottom = rect->top + height;
+      break;
+  }
 }
 
-void SaveWindowSize(HWND hwnd) {
+// Persisted window state lives in the same file the old small/large preset
+// mechanism used. Format: "<logical width> <logical height> <0|1>". Two-number
+// files written by older builds are still accepted as windowed state.
+std::wstring WindowStatePath() {
+  wchar_t app_data[MAX_PATH] = {0};
+  const DWORD length = ::GetEnvironmentVariableW(L"APPDATA", app_data, MAX_PATH);
+  if (length == 0 || length >= MAX_PATH) {
+    return L"";
+  }
+  const std::wstring directory = std::wstring(app_data) + L"\\FGSteam";
+  ::CreateDirectoryW(directory.c_str(), nullptr);
+  return directory + L"\\window.txt";
+}
+
+void SaveWindowState(HWND hwnd) {
   if (hwnd == nullptr) {
     return;
   }
-  RECT rect{};
-  GetWindowRect(hwnd, &rect);
-  const double dpr = GetDpiForWindow(hwnd) / 96.0;
+  const std::wstring path = WindowStatePath();
+  if (path.empty()) {
+    return;
+  }
+  WINDOWPLACEMENT placement{};
+  placement.length = sizeof(placement);
+  if (!::GetWindowPlacement(hwnd, &placement)) {
+    return;
+  }
+  // rcNormalPosition keeps the restored size even while the window is zoomed.
+  const RECT& normal = placement.rcNormalPosition;
+  const double dpr = ::GetDpiForWindow(hwnd) / 96.0;
   if (dpr <= 0.0) {
     return;
   }
-  const int w = static_cast<int>((rect.right - rect.left) / dpr + 0.5);
-  const int h = static_cast<int>((rect.bottom - rect.top) / dpr + 0.5);
-  const std::wstring path = WindowSettingsPath();
-  if (path.empty()) {
+  const int width = std::max(
+      static_cast<int>(std::lround((normal.right - normal.left) / dpr)),
+      Win32Window::kBaseWidth);
+  const int height = std::max(
+      static_cast<int>(std::lround((normal.bottom - normal.top) / dpr)),
+      Win32Window::kBaseHeight);
+
+  FILE* file = nullptr;
+  if (_wfopen_s(&file, path.c_str(), L"w") != 0 || file == nullptr) {
     return;
   }
-  FILE* file = nullptr;
-  if (_wfopen_s(&file, path.c_str(), L"wb") == 0 && file != nullptr) {
-    char line[64];
-    const int len = sprintf_s(line, sizeof(line), "%d %d", w, h);
-    if (len > 0) {
-      fwrite(line, 1, static_cast<size_t>(len), file);
-    }
-    fclose(file);
-  }
-}
-
-bool ReadSavedWindowSize(int* width, int* height) {
-  const std::wstring path = WindowSettingsPath();
-  if (path.empty()) {
-    return false;
-  }
-  FILE* file = nullptr;
-  if (_wfopen_s(&file, path.c_str(), L"rb") != 0 || file == nullptr) {
-    return false;
-  }
-  char line[64] = {0};
-  const size_t n = fread(line, 1, sizeof(line) - 1, file);
-  fclose(file);
-  if (n == 0) {
-    return false;
-  }
-  int w = 0;
-  int h = 0;
-  if (sscanf_s(line, "%d %d", &w, &h) != 2) {
-    return false;
-  }
-  if (w < kPresetSmallWidth || h < kPresetSmallHeight || w > 16384 ||
-      h > 16384) {
-    return false;
-  }
-  *width = w;
-  *height = h;
-  return true;
+  std::fwprintf(file, L"%d %d %d\n", width, height,
+                ::IsZoomed(hwnd) ? 1 : 0);
+  std::fclose(file);
 }
 
 // The number of Win32Window objects that currently exist.
@@ -158,6 +168,84 @@ void EnableFullDpiSupportIfAvailable(HWND hwnd) {
     enable_non_client_dpi_scaling(hwnd);
   }
   FreeLibrary(user32_module);
+}
+
+// WM_NCCALCSIZE returns 0, so the Flutter child covers every pixel of the
+// window and the native sizing border is never hit. The child must pass corner
+// hits through to the parent; the parent reports HTTOPLEFT/HTTOPRIGHT/
+// HTBOTTOMLEFT/HTBOTTOMRIGHT so Windows starts its resize loop (WM_SIZING then
+// enforces the aspect ratio). Side and top/bottom edges deliberately stay
+// HTCLIENT: resizing is only possible from the four corners.
+WNDPROC g_original_child_proc = nullptr;
+
+// True between WM_ENTERSIZEMOVE and WM_EXITSIZEMOVE. During an interactive
+// resize Windows sends WM_SIZE on every mouse move; forwarding each one to the
+// Flutter engine forces a full tree relayout + re-rasterization of every glass
+// BackdropFilter, which is what makes dragging feel laggy. Instead we resize
+// only the native child HWND so DWM stretches the last composited frame (the
+// MuMu-emulator behaviour), and deliver one real resize when the drag ends.
+bool g_interactive_resize = false;
+// Whether at least one WM_SIZE was suppressed during the drag. Plain window
+// moves also fire ENTER/EXITSIZEMOVE; they must not force a relayout on exit.
+bool g_resize_during_drag = false;
+
+LRESULT HitTestResizeEdge(HWND window, LPARAM lparam) {
+  if (window == nullptr || IsZoomed(window)) {
+    return HTCLIENT;
+  }
+  const POINT screen = {
+      static_cast<LONG>(static_cast<short>(LOWORD(lparam))),
+      static_cast<LONG>(static_cast<short>(HIWORD(lparam))),
+  };
+  POINT local = screen;
+  ScreenToClient(window, &local);
+  RECT client{};
+  GetClientRect(window, &client);
+
+  const UINT dpi = GetDpiForWindow(window);
+  const double dpr = dpi > 0 ? dpi / 96.0 : 1.0;
+  const int system_margin = GetSystemMetrics(SM_CXSIZEFRAME) +
+                            GetSystemMetrics(SM_CXPADDEDBORDER);
+  int margin = std::max(2, static_cast<int>(std::lround(system_margin * dpr)));
+  const int half_extent =
+      std::min(static_cast<int>(client.right), static_cast<int>(client.bottom));
+  margin = std::min(margin, std::max(1, half_extent / 4));
+
+  // Corners get a slightly larger grab zone than the old single-edge margin,
+  // so they remain easy to grab after the four edges stop resizing.
+  const int corner = std::min(std::max(margin * 2, 6), half_extent / 3);
+  const bool left = local.x < corner;
+  const bool right = local.x > client.right - corner;
+  const bool top = local.y < corner;
+  const bool bottom = local.y > client.bottom - corner;
+
+  if (top && left) return HTTOPLEFT;
+  if (top && right) return HTTOPRIGHT;
+  if (bottom && left) return HTBOTTOMLEFT;
+  if (bottom && right) return HTBOTTOMRIGHT;
+  return HTCLIENT;
+}
+
+LRESULT CALLBACK ChildResizeProc(HWND window, UINT message, WPARAM wparam,
+                                 LPARAM lparam) noexcept {
+  if (message == WM_NCHITTEST) {
+    HWND parent = GetParent(window);
+    if (parent != nullptr && HitTestResizeEdge(parent, lparam) != HTCLIENT) {
+      return HTTRANSPARENT;
+    }
+  }
+  // Drag-resize: keep the Flutter engine at its last layout size. The child
+  // HWND still follows the window, so DWM stretches the cached frame at GPU
+  // cost only. One final WM_SIZE on WM_EXITSIZEMOVE re-lays out the real UI.
+  if (message == WM_SIZE && g_interactive_resize &&
+      wparam != SIZE_MINIMIZED) {
+    g_resize_during_drag = true;
+    return 0;
+  }
+  if (g_original_child_proc == nullptr) {
+    return DefWindowProc(window, message, wparam, lparam);
+  }
+  return CallWindowProc(g_original_child_proc, window, message, wparam, lparam);
 }
 
 }  // namespace
@@ -240,17 +328,12 @@ bool Win32Window::Create(const std::wstring& title,
   UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
   double scale_factor = dpi / 96.0;
 
-  // Keep the standard frame for DWM shadow/rounding, but remove the resize
-  // border and the native maximize box. The latter also disables Windows 11
-  // Snap Layouts on the native caption area; the custom top bar owns the only
-  // size toggle.
+  // Keep the standard resizable frame so the native corner/edge hit tests work
+  // (WM_SIZING locks them to the base ratio). WM_NCCALCSIZE still lets Flutter
+  // own the entire client area, including the custom caption buttons.
   // WS_CLIPCHILDREN: the Flutter child covers the whole client area, so the
-  // parent must never paint under it. Without this, every SetWindowPos during
-  // the preset animation let the parent erase its (black) background brush
-  // across the freshly resized client area, which the compositor could pick up
-  // as a one-frame black flash in the middle of the wallpaper zoom.
-  const DWORD style = WS_OVERLAPPEDWINDOW & ~WS_THICKFRAME & ~WS_MAXIMIZEBOX |
-                      WS_CLIPCHILDREN;
+  // parent must never paint under it.
+  const DWORD style = WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN;
 
   HWND window = CreateWindow(
       window_class, title.c_str(), style,
@@ -262,8 +345,6 @@ bool Win32Window::Create(const std::wstring& title,
     return false;
   }
 
-  preset_large_ = size.width > (kPresetSmallWidth + kPresetLargeWidth) / 2;
-
   // Windows 11 rounded corners; ignored on older Windows versions.
   const DWORD corner_preference = DWMWCP_ROUND;
   DwmSetWindowAttribute(window, DWMWA_WINDOW_CORNER_PREFERENCE,
@@ -274,8 +355,33 @@ bool Win32Window::Create(const std::wstring& title,
   return OnCreate();
 }
 
+Win32Window::PersistedState Win32Window::LoadPersistedState() {
+  PersistedState state;
+  const std::wstring path = WindowStatePath();
+  if (path.empty()) {
+    return state;
+  }
+  FILE* file = nullptr;
+  if (_wfopen_s(&file, path.c_str(), L"r") != 0 || file == nullptr) {
+    return state;
+  }
+  int width = 0;
+  int height = 0;
+  int maximized = 0;
+  if (::fscanf_s(file, "%d %d %d", &width, &height, &maximized) >= 2) {
+    if (width >= kBaseWidth && height >= kBaseHeight) {
+      state.size = Size(static_cast<unsigned int>(width),
+                        static_cast<unsigned int>(height));
+    }
+    state.maximized = maximized == 1;
+  }
+  std::fclose(file);
+  return state;
+}
+
 bool Win32Window::Show() {
-  return ShowWindow(window_handle_, SW_SHOWNORMAL);
+  return ShowWindow(window_handle_, start_maximized_ ? SW_MAXIMIZE
+                                                     : SW_SHOWNORMAL) != 0;
 }
 
 // static
@@ -305,44 +411,82 @@ Win32Window::MessageHandler(HWND hwnd,
                             LPARAM const lparam) noexcept {
   switch (message) {
     case WM_NCCALCSIZE:
-      // Keep the standard window style (DWM rounding, shadow, taskbar
-      // behavior) but let the Flutter surface own the entire client area.
+      // Let Flutter own the whole client area. When maximized, keep the window
+      // inside the monitor work area so the taskbar stays visible; the top bar
+      // then sits on the very top edge of that client area.
       if (wparam == TRUE) {
+        if (IsZoomed(hwnd)) {
+          auto* params = reinterpret_cast<NCCALCSIZE_PARAMS*>(lparam);
+          HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+          MONITORINFO info{};
+          info.cbSize = sizeof(info);
+          if (GetMonitorInfo(monitor, &info)) {
+            params->rgrc[0] = info.rcWork;
+            return 0;
+          }
+        }
         return 0;
       }
       break;
 
+    case WM_NCHITTEST:
+      // The Flutter child forwards edge hits here (HTTRANSPARENT). Report the
+      // native sizing hit value so Windows owns the drag; WM_SIZING then keeps
+      // the aspect ratio.
+      return HitTestResizeEdge(hwnd, lparam);
+
     case WM_GETMINMAXINFO: {
-      // The window is non-resizable, but clamp tracking sizes to the two
-      // presets as a second line of defense against native snap/resize paths.
+      // Minimum size is the base window; there is no upper limit, so dragging
+      // to any size (and Snap) stays available.
       auto* info = reinterpret_cast<MINMAXINFO*>(lparam);
       const double dpr = GetDpiForWindow(hwnd) / 96.0;
       if (dpr > 0.0) {
-        info->ptMinTrackSize.x = Scale(kPresetSmallWidth, dpr);
-        info->ptMinTrackSize.y = Scale(kPresetSmallHeight, dpr);
-        info->ptMaxTrackSize.x = Scale(kPresetLargeWidth, dpr);
-        info->ptMaxTrackSize.y = Scale(kPresetLargeHeight, dpr);
+        info->ptMinTrackSize.x = Scale(kBaseWidth, dpr);
+        info->ptMinTrackSize.y = Scale(kBaseHeight, dpr);
         return 0;
       }
       break;
     }
 
-    case WM_SYSCOMMAND: {
-      // No native maximize, no native sizing. The custom caption button calls
-      // AnimateToPreset directly. Win+Up is mapped to the large preset instead
-      // of filling the work area.
-      const UINT command = static_cast<UINT>(wparam) & 0xFFF0;
-      if (command == SC_MAXIMIZE) {
-        AnimateToPreset(true);
-        return 0;
+    case WM_SIZING: {
+      // Lock interactive resizing to the base ratio. A maximized window is
+      // exempt: Flutter centers a scaled base canvas inside it instead.
+      if (!IsZoomed(hwnd)) {
+        const double dpr = GetDpiForWindow(hwnd) / 96.0;
+        if (dpr > 0.0) {
+          ConstrainAspectRect(reinterpret_cast<RECT*>(lparam),
+                              static_cast<UINT>(wparam),
+                              Scale(kBaseWidth, dpr), Scale(kBaseHeight, dpr));
+          return TRUE;
+        }
       }
-      if (command == SC_SIZE) {
-        return 0;
+      break;
+    }
+
+    case WM_ENTERSIZEMOVE:
+      g_interactive_resize = true;
+      g_resize_during_drag = false;
+      break;
+
+    case WM_EXITSIZEMOVE: {
+      g_interactive_resize = false;
+      // Deliver the final size to the engine exactly once. WM_SIZE messages
+      // sent during the drag were swallowed by ChildResizeProc, so the engine
+      // is still laid out at the pre-drag size until this call.
+      if (g_resize_during_drag && child_content_ != nullptr) {
+        g_resize_during_drag = false;
+        RECT rect = GetClientArea();
+        SendMessage(child_content_, WM_SIZE,
+                    IsZoomed(hwnd) ? SIZE_MAXIMIZED : SIZE_RESTORED,
+                    MAKELPARAM(rect.right - rect.left,
+                               rect.bottom - rect.top));
       }
+      SaveWindowState(hwnd);
       break;
     }
 
     case WM_DESTROY:
+      SaveWindowState(hwnd);
       window_handle_ = nullptr;
       Destroy();
       if (quit_on_close_) {
@@ -351,48 +495,20 @@ Win32Window::MessageHandler(HWND hwnd,
       return 0;
 
     case WM_DPICHANGED: {
-      if (preset_resizing_) {
-        FinishPresetResize();
-      }
+      // Windows suggests a rect at the new DPI. Keep its center but reapply the
+      // base ratio so a DPI move never leaves a non-standard aspect ratio.
       auto* suggested = reinterpret_cast<RECT*>(lparam);
-      const double dpr = LOWORD(wparam) / 96.0;
-      const int target_w =
-          Scale(preset_large_ ? kPresetLargeWidth : kPresetSmallWidth, dpr);
-      const int target_h =
-          Scale(preset_large_ ? kPresetLargeHeight : kPresetSmallHeight, dpr);
-      const LONG cx = (suggested->left + suggested->right) / 2;
-      const LONG cy = (suggested->top + suggested->bottom) / 2;
-      SetWindowPos(hwnd, nullptr, cx - target_w / 2, cy - target_h / 2,
-                   target_w, target_h, SWP_NOZORDER | SWP_NOACTIVATE);
+      RECT corrected = *suggested;
+      ConstrainAspectRect(&corrected, WMSZ_BOTTOMRIGHT,
+                          Scale(kBaseWidth, LOWORD(wparam) / 96.0),
+                          Scale(kBaseHeight, LOWORD(wparam) / 96.0));
+      SetWindowPos(hwnd, nullptr, corrected.left, corrected.top,
+                   corrected.right - corrected.left,
+                   corrected.bottom - corrected.top,
+                   SWP_NOZORDER | SWP_NOACTIVATE);
+      SaveWindowState(hwnd);
       return 0;
     }
-
-    case WM_ENTERSIZEMOVE:
-      // A manual move wins over an in-flight preset animation. Finish also
-      // restores the controls and realigns the frozen child.
-      FinishPresetResize();
-      break;
-
-    case WM_TIMER:
-      if (wparam == kPresetResizeTimerId) {
-        TickPresetResize();
-        return 0;
-      }
-      break;
-
-    case kPresetStepMessage:
-      StepPresetResize();
-      return 0;
-
-    case WM_ERASEBKGND:
-      // Never erase the client area while the preset animation is running: the
-      // child is already stretched over the monitor work area and owns every
-      // visible pixel, so erasing can only inject a black frame between the
-      // resize and the next composited Flutter frame.
-      if (preset_resizing_) {
-        return 1;
-      }
-      break;
 
     case WM_SIZE: {
       // Ignore the zero-sized client reported while minimizing: resizing the
@@ -401,13 +517,21 @@ Win32Window::MessageHandler(HWND hwnd,
       if (wparam == SIZE_MINIMIZED) {
         return 0;
       }
-      // Also runs during a preset animation: the child always tracks the client
-      // area, so Flutter renders the real background at the new size on every
-      // step instead of us stretching an oversized canvas.
+      const bool now_maximized = IsZoomed(hwnd) != FALSE;
+      if (now_maximized != maximized_) {
+        maximized_ = now_maximized;
+        OnMaximizedChanged(maximized_);
+      }
       RECT rect = GetClientArea();
       if (child_content_ != nullptr) {
         MoveWindow(child_content_, rect.left, rect.top, rect.right - rect.left,
                    rect.bottom - rect.top, FALSE);
+      }
+      // During a corner drag WM_SIZE fires every mouse move. Writing the file
+      // there would hit disk hundreds of times; WM_EXITSIZEMOVE stores the
+      // final size instead.
+      if (!g_interactive_resize) {
+        SaveWindowState(hwnd);
       }
       return 0;
     }
@@ -426,240 +550,10 @@ Win32Window::MessageHandler(HWND hwnd,
   return DefWindowProc(window_handle_, message, wparam, lparam);
 }
 
-void Win32Window::AnimateToPreset(bool large) {
-  if (window_handle_ == nullptr) {
-    return;
-  }
-  if (IsZoomed(window_handle_)) {
-    if (preset_resizing_) {
-      FinishPresetResize();
-    }
-    return;
-  }
-
-  // A repeated hotkey can arrive while the previous animation is still
-  // running. Kill its timer and invalidate its pending ack, but keep the
-  // controls hidden until the new animation either starts or finishes.
-  const bool was_resizing = preset_resizing_;
-  if (preset_resizing_) {
-    KillTimer(window_handle_, kPresetResizeTimerId);
-    ++preset_sequence_;
-  }
-
-  const double dpr = GetDpiForWindow(window_handle_) / 96.0;
-  if (dpr <= 0.0) {
-    if (was_resizing) {
-      FinishPresetResize();
-    }
-    return;
-  }
-
-  RECT from{};
-  GetWindowRect(window_handle_, &from);
-  const int target_w =
-      Scale(large ? kPresetLargeWidth : kPresetSmallWidth, dpr);
-  const int target_h =
-      Scale(large ? kPresetLargeHeight : kPresetSmallHeight, dpr);
-  const int cur_w = static_cast<int>(from.right - from.left);
-  const int cur_h = static_cast<int>(from.bottom - from.top);
-
-  // Keep the current window center as the anchor so it never jumps.
-  const LONG cx = (from.left + from.right) / 2;
-  const LONG cy = (from.top + from.bottom) / 2;
-  const RECT target = {cx - target_w / 2, cy - target_h / 2,
-                       cx - target_w / 2 + target_w,
-                       cy - target_h / 2 + target_h};
-
-  if (cur_w == target_w && cur_h == target_h) {
-    preset_large_ = large;
-    OnPresetChanged(large);
-    if (was_resizing) {
-      // The window has not left the new target yet, so there is nothing to
-      // animate. Finish where it stands: FinishPresetResize lands on
-      // preset_to_, which still holds the *previous* target and would drag the
-      // window back to a size the user just cancelled.
-      preset_to_ = from;
-      FinishPresetResize();
-    }
-    return;
-  }
-
-  // A tiny mismatch from DPI rounding is not worth hiding the whole UI for;
-  // snap to the exact preset in one step instead.
-  if (!was_resizing && std::abs(cur_w - target_w) <= 2 &&
-      std::abs(cur_h - target_h) <= 2) {
-    preset_large_ = large;
-    OnPresetChanged(large);
-    SetWindowPos(window_handle_, nullptr, target.left, target.top, target_w,
-                 target_h, SWP_NOZORDER | SWP_NOACTIVATE);
-    SaveWindowSize(window_handle_);
-    return;
-  }
-
-  preset_large_ = large;
-  preset_from_ = from;
-  preset_to_ = target;
-  preset_resizing_ = true;
-  preset_prepared_ = false;
-  preset_start_ms_ = GetTickCount64();
-  ++preset_sequence_;
-
-  // Ask Dart to hide the controls. The animation clock only starts on its ack,
-  // so the window can never start moving while the real UI is still visible.
-  OnPresetResizeBegin(preset_sequence_);
-  SetTimer(window_handle_, kPresetResizeTimerId, kPresetResizeTickMs, nullptr);
-}
-
-void CALLBACK Win32Window::PresetStepTimerProc(UINT id, UINT message,
-                                               DWORD_PTR user, DWORD_PTR,
-                                               DWORD_PTR) {
-  // Runs on a winmm thread: only post. The platform thread performs the move.
-  PostMessage(reinterpret_cast<HWND>(user), kPresetStepMessage, 0, 0);
-}
-
-void Win32Window::StartPresetStepTimer() {
-  if (preset_step_timer_ != 0 || window_handle_ == nullptr) {
-    return;
-  }
-  preset_step_timer_ = timeSetEvent(
-      kPresetResizeTickMs, 1, &Win32Window::PresetStepTimerProc,
-      reinterpret_cast<DWORD_PTR>(window_handle_), TIME_PERIODIC);
-}
-
-void Win32Window::StopPresetStepTimer() {
-  if (preset_step_timer_ == 0) {
-    return;
-  }
-  // Blocks until a callback that is already running has returned, so no step
-  // can be posted after this point.
-  timeKillEvent(preset_step_timer_);
-  preset_step_timer_ = 0;
-}
-
-void Win32Window::TickPresetResize() {
-  if (!preset_resizing_ || window_handle_ == nullptr) {
-    return;
-  }
-  const ULONGLONG now = GetTickCount64();
-
-  if (!preset_prepared_) {
-    if (now - preset_start_ms_ < kPresetAckTimeoutMs) {
-      return;
-    }
-    // Dart never acknowledged (minimized, paused, hot restart). Start anyway:
-    // the controls must not stay hidden forever.
-    preset_prepared_ = true;
-    preset_start_ms_ = now;
-    preset_last_step_ms_ = now;
-    StartPresetStepTimer();
-    StepPresetResize();
-    return;
-  }
-
-  if (now - preset_start_ms_ > kPresetHardStopMs) {
-    // Hard stop: the engine stopped producing frames entirely (minimized,
-    // paused, device lost). Land on the target rect so the window cannot be
-    // left mid-way and the controls cannot stay hidden.
-    FinishPresetResize();
-    return;
-  }
-
-  // Fallback: the multimedia timer could not be created, so pace on WM_TIMER.
-  if (preset_step_timer_ == 0 && now - preset_last_step_ms_ >= kPresetStepWatchdogMs) {
-    StepPresetResize();
-  }
-}
-
-void Win32Window::StepPresetResize() {
-  if (!preset_resizing_ || !preset_prepared_ || window_handle_ == nullptr) {
-    return;
-  }
-  const ULONGLONG now = GetTickCount64();
-  // A frame callback and the watchdog can both fire for the same frame.
-  if (now - preset_last_step_ms_ < 4) {
-    return;
-  }
-  preset_last_step_ms_ = now;
-
-  const ULONGLONG elapsed = now - preset_start_ms_;
-  float t = static_cast<float>(elapsed) / static_cast<float>(kPresetResizeMs);
-  if (t < 0.0f) t = 0.0f;
-  if (t >= 1.0f) {
-    FinishPresetResize();
-    return;
-  }
-  // easeInOutCubic: zero velocity at both ends, so the first and last frames
-  // never read as a jolt.
-  const float half = t < 0.5f ? t : 1.0f - t;
-  const float eased =
-      t < 0.5f ? 4.0f * half * half * half : 1.0f - 4.0f * half * half * half;
-  auto lerp = [eased](LONG a, LONG b) {
-    return static_cast<LONG>(a + (b - a) * eased + 0.5f);
-  };
-  const RECT next = {
-      lerp(preset_from_.left, preset_to_.left),
-      lerp(preset_from_.top, preset_to_.top),
-      lerp(preset_from_.right, preset_to_.right),
-      lerp(preset_from_.bottom, preset_to_.bottom),
-  };
-  // A plain window resize. WM_SIZE already keeps the Flutter child exactly on
-  // the client area, so the engine renders the real page background at this
-  // size; until that frame arrives the compositor stretches the previous one by
-  // the step delta, which is a fraction of a percent and invisible. No canvas
-  // is ever enlarged beyond the window, so there is nothing to squeeze back at
-  // the end of the animation.
-  SetWindowPos(window_handle_, nullptr, next.left, next.top,
-               next.right - next.left, next.bottom - next.top,
-               SWP_NOZORDER | SWP_NOACTIVATE);
-}
-
-void Win32Window::AcknowledgePresetFrame(int sequence) {
-  if (!preset_resizing_ || sequence != preset_sequence_) {
-    return;
-  }
-  if (preset_prepared_) {
-    return;
-  }
-  preset_prepared_ = true;
-  preset_start_ms_ = GetTickCount64();
-  preset_last_step_ms_ = preset_start_ms_;
-  StartPresetStepTimer();
-}
-
-void Win32Window::StopPresetResize() {
-  StopPresetStepTimer();
-  if (window_handle_ != nullptr) {
-    KillTimer(window_handle_, kPresetResizeTimerId);
-  }
-  preset_prepared_ = false;
-  preset_resizing_ = false;
-}
-
-void Win32Window::FinishPresetResize() {
-  if (!preset_resizing_) {
-    return;
-  }
-  // Invalidate any late ready ack before the controls come back.
-  ++preset_sequence_;
-  StopPresetResize();
-  // Land exactly on the preset rect: the eased lerp can be a pixel off, and the
-  // final step may have been skipped by the hard stop. WM_SIZE keeps the child
-  // on the client area, so there is nothing else to realign.
-  SetWindowPos(window_handle_, nullptr, preset_to_.left, preset_to_.top,
-               preset_to_.right - preset_to_.left,
-               preset_to_.bottom - preset_to_.top,
-               SWP_NOZORDER | SWP_NOACTIVATE);
-  OnPresetResizeEnd();
-  OnPresetChanged(preset_large_);
-  SaveWindowSize(window_handle_);
-}
-
 void Win32Window::Destroy() {
   OnDestroy();
 
   if (window_handle_) {
-    // The step pacer posts to this window; it must be gone before the handle.
-    StopPresetStepTimer();
     DestroyWindow(window_handle_);
     window_handle_ = nullptr;
   }
@@ -684,15 +578,18 @@ void Win32Window::SetChildContent(HWND content) {
   SetFocus(child_content_);
 }
 
+void Win32Window::InstallChildResizeHook(HWND child) {
+  if (child == nullptr || g_original_child_proc != nullptr) {
+    return;
+  }
+  g_original_child_proc = reinterpret_cast<WNDPROC>(SetWindowLongPtr(
+      child, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&ChildResizeProc)));
+}
+
 RECT Win32Window::GetClientArea() {
   RECT frame;
   GetClientRect(window_handle_, &frame);
   return frame;
-}
-
-// static
-bool Win32Window::LoadSavedWindowSize(int* width, int* height) {
-  return ReadSavedWindowSize(width, height);
 }
 
 HWND Win32Window::GetHandle() {

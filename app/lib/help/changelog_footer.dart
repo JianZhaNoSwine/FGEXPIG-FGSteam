@@ -31,7 +31,7 @@ class _ChangelogFooterState extends State<ChangelogFooter> {
         builder: (context, _, __) {
           // 固定英文，不随显示语言切换；保留 locale 监听确保父级重建时同步刷新。
           final info = [
-            'Latest: ${AppVersion.displayNameLatest}',
+            'Latest: ${AppVersion.brandName}',
             'Update: ${AppVersion.updateDate}',
             'OS: $_os',
           ].join(', ');

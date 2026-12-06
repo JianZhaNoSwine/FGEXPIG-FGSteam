@@ -24,12 +24,18 @@ class StoreCalendarPage extends StatelessWidget {
     super.key,
     required this.onOpenDetail,
     required this.viewportHeight,
+    this.restoreOffset,
+    this.onOffsetChanged,
   });
 
   final StoreDetailOpened onOpenDetail;
 
   /// 分割线以下可见区高度，用于让左卡铺满、右列独立滚动。
   final double viewportHeight;
+
+  /// 右列未发行列表进商品详情时会被卸载，位置由外层持有并在重建时读回。
+  final double? Function()? restoreOffset;
+  final void Function(double)? onOffsetChanged;
 
   /// 日历页数：共 3 页、1 页 1 个月（当月 + 后 2 个月）。
   static const int monthCount = 3;
@@ -112,6 +118,8 @@ class StoreCalendarPage extends StatelessWidget {
                         products: upcoming,
                         onOpenDetail: onOpenDetail,
                         height: height,
+                        restoreOffset: restoreOffset,
+                        onOffsetChanged: onOffsetChanged,
                       ),
                     ),
                   ],
@@ -404,10 +412,14 @@ class _UpcomingList extends StatefulWidget {
     required this.products,
     required this.onOpenDetail,
     required this.height,
+    this.restoreOffset,
+    this.onOffsetChanged,
   });
 
   final List<StoreProduct> products;
   final StoreDetailOpened onOpenDetail;
+  final double? Function()? restoreOffset;
+  final void Function(double)? onOffsetChanged;
 
   /// 右列可视高度：空态提示必须相对整个可视区完全居中，不能用固定格数。
   final double height;
@@ -417,10 +429,28 @@ class _UpcomingList extends StatefulWidget {
 }
 
 class _UpcomingListState extends State<_UpcomingList> {
-  late final FgScrollController _scroll = FgScrollController();
+  late final FgScrollController _scroll = FgScrollController(
+    restoreOffsetProvider: widget.restoreOffset,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(_rememberOffset);
+  }
+
+  void _rememberOffset() {
+    if (_scroll.hasClients) {
+      widget.onOffsetChanged?.call(_scroll.position.pixels);
+    }
+  }
 
   @override
   void dispose() {
+    _scroll.removeListener(_rememberOffset);
+    widget.onOffsetChanged?.call(
+      _scroll.hasClients ? _scroll.position.pixels : 0,
+    );
     _scroll.dispose();
     super.dispose();
   }
@@ -459,6 +489,7 @@ class _UpcomingListState extends State<_UpcomingList> {
                 child: StoreProductCard(
                   product: products[i],
                   onOpenDetail: widget.onOpenDetail,
+                  showOwned: true,
                 ),
               ),
             ],

@@ -269,7 +269,9 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
   RegisterPlugins(flutter_controller_->engine());
-  SetChildContent(flutter_controller_->view()->GetNativeWindow());
+  HWND flutter_view = flutter_controller_->view()->GetNativeWindow();
+  SetChildContent(flutter_view);
+  InstallChildResizeHook(flutter_view);
 
   // Re-evaluate WM_NCCALCSIZE once the Flutter content is attached so the
   // frameless client area is applied for both splash and main windows.
@@ -299,20 +301,16 @@ bool FlutterWindow::OnCreate() {
              std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
                  result) {
         const std::string& method = call.method_name();
-        if (method == "windowLarge") {
-          result->Success(flutter::EncodableValue(IsLargePreset()));
-        } else if (method == "setWindowLarge") {
-          const auto* large = std::get_if<bool>(call.arguments());
-          if (large == nullptr) {
+        if (method == "windowMaximized") {
+          result->Success(flutter::EncodableValue(IsMaximized()));
+        } else if (method == "setWindowMaximized") {
+          const auto* maximize = std::get_if<bool>(call.arguments());
+          if (maximize == nullptr) {
             result->Error("invalid_args", "expected bool");
             return;
           }
-          AnimateToPreset(*large);
-          result->Success();
-        } else if (method == "presetFramePainted") {
-          const auto* sequence = std::get_if<int32_t>(call.arguments());
-          if (sequence != nullptr) {
-            AcknowledgePresetFrame(*sequence);
+          if (GetHandle() != nullptr) {
+            ::ShowWindow(GetHandle(), *maximize ? SW_MAXIMIZE : SW_RESTORE);
           }
           result->Success();
         } else if (method == "osVersion") {
@@ -439,13 +437,15 @@ bool FlutterWindow::OnCreate() {
           const double y = MapDouble(*args, "y", 0.0);
           const double width = MapDouble(*args, "width", 0.0);
           const double height = MapDouble(*args, "height", 0.0);
+          const double ui_scale = MapDouble(*args, "uiScale", 1.0);
           const double scale =
               static_cast<double>(GetDpiForWindow(GetHandle())) / 96.0;
           plugin_webview_.Show(Utf8ToWide(path),
                                static_cast<int>(std::lround(x)),
                                static_cast<int>(std::lround(y)),
                                static_cast<int>(std::lround(width)),
-                               static_cast<int>(std::lround(height)), scale);
+                               static_cast<int>(std::lround(height)), scale,
+                               ui_scale);
           result->Success();
           return;
         }
@@ -461,6 +461,16 @@ bool FlutterWindow::OnCreate() {
         }
         if (method == "hide") {
           plugin_webview_.Hide();
+          result->Success();
+          return;
+        }
+        if (method == "setOffline") {
+          const auto* offline = std::get_if<bool>(call.arguments());
+          if (offline == nullptr) {
+            result->Error("invalid_args", "expected bool");
+            return;
+          }
+          plugin_webview_.SetOffline(*offline);
           result->Success();
           return;
         }
@@ -597,30 +607,11 @@ bool FlutterWindow::OnCreate() {
   return true;
 }
 
-void FlutterWindow::OnPresetResizeBegin(int sequence) {
-  if (!window_channel_) {
-    return;
-  }
-  flutter::EncodableMap payload;
-  payload[flutter::EncodableValue("sequence")] =
-      flutter::EncodableValue(sequence);
-  payload[flutter::EncodableValue("large")] =
-      flutter::EncodableValue(IsLargePreset());
-  window_channel_->InvokeMethod("presetResizeStart",
-                                std::make_unique<flutter::EncodableValue>(payload));
-}
-
-void FlutterWindow::OnPresetResizeEnd() {
-  if (window_channel_) {
-    window_channel_->InvokeMethod("presetResizeEnd", nullptr);
-  }
-}
-
-void FlutterWindow::OnPresetChanged(bool large) {
+void FlutterWindow::OnMaximizedChanged(bool maximized) {
   if (window_channel_) {
     window_channel_->InvokeMethod(
-        "presetChanged",
-        std::make_unique<flutter::EncodableValue>(large));
+        "windowMaximizedChanged",
+        std::make_unique<flutter::EncodableValue>(maximized));
   }
 }
 
@@ -699,6 +690,12 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  // Resize hit tests must reach the native handler before the Flutter engine
+  // hook, otherwise the engine reports HTCLIENT for the whole child surface.
+  if (message == WM_NCHITTEST) {
+    return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
+  }
+
   // Opening video control must run before the Flutter message hook so the
   // video surface is always hidden when playback ends or the fade completes.
   if (message == WM_TIMER && wparam == 1) {

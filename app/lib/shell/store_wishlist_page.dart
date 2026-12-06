@@ -34,11 +34,17 @@ class StoreWishlistPage extends StatefulWidget {
     super.key,
     required this.viewportHeight,
     required this.onOpenDetail,
+    this.restoreOffset,
+    this.onOffsetChanged,
   });
 
   /// 可用高度由商店卡传入，保证左列空态提示与网格都有明确边界。
   final double viewportHeight;
   final StoreDetailOpened onOpenDetail;
+
+  /// 进商品详情会卸载本页并销毁 controller；由外层持有位置，重建时读回。
+  final double? Function()? restoreOffset;
+  final void Function(double)? onOffsetChanged;
 
   @override
   State<StoreWishlistPage> createState() => _StoreWishlistPageState();
@@ -52,13 +58,31 @@ class _WishlistItem {
 }
 
 class _StoreWishlistPageState extends State<StoreWishlistPage> {
-  final FgScrollController _resultScroll = FgScrollController();
+  late final FgScrollController _resultScroll = FgScrollController(
+    restoreOffsetProvider: widget.restoreOffset,
+  );
 
   /// 默认「添加时间由近及远」。
   int _sortIndex = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _resultScroll.addListener(_rememberOffset);
+  }
+
+  void _rememberOffset() {
+    if (_resultScroll.hasClients) {
+      widget.onOffsetChanged?.call(_resultScroll.position.pixels);
+    }
+  }
+
+  @override
   void dispose() {
+    _resultScroll.removeListener(_rememberOffset);
+    widget.onOffsetChanged?.call(
+      _resultScroll.hasClients ? _resultScroll.position.pixels : 0,
+    );
     _resultScroll.dispose();
     super.dispose();
   }
@@ -296,6 +320,7 @@ class _ResultList extends StatelessWidget {
                             child: StoreProductCard(
                               product: items[i].product,
                               onOpenDetail: onOpenDetail,
+                              showOwned: true,
                             ),
                           ),
                         ),

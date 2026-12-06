@@ -149,6 +149,7 @@ const Map<String, Map<String, String>> kStrings = <String, Map<String, String>>{
   '周五': <String, String>{'ja': '金曜日', 'en': 'Friday', 'fr': 'Vendredi', 'it': 'Venerdì', 'de': 'Freitag', 'es': 'Viernes', 'ko': '금요일', 'pt': 'Sexta-feira', 'ru': 'Пятница', 'zh-hant': '週五', 'pl': 'Piątek'},
   '周六': <String, String>{'ja': '土曜日', 'en': 'Saturday', 'fr': 'Samedi', 'it': 'Sabato', 'de': 'Samstag', 'es': 'Sábado', 'ko': '토요일', 'pt': 'Sábado', 'ru': 'Суббота', 'zh-hant': '週六', 'pl': 'Sobota'},
   '周四': <String, String>{'ja': '木曜日', 'en': 'Thursday', 'fr': 'Jeudi', 'it': 'Giovedì', 'de': 'Donnerstag', 'es': 'Jueves', 'ko': '목요일', 'pt': 'Quinta-feira', 'ru': 'Четверг', 'zh-hant': '週四', 'pl': 'Czwartek'},
+  '周数': <String, String>{'ja': '週数', 'en': 'Weeks', 'fr': 'Semaines', 'it': 'Settimane', 'de': 'Wochen', 'es': 'Semanas', 'ko': '주수', 'pt': 'Semanas', 'ru': 'Недели', 'zh-hant': '週數', 'pl': 'Tygodnie'},
   '周日': <String, String>{'ja': '日曜日', 'en': 'Sunday', 'fr': 'Dimanche', 'it': 'Domenica', 'de': 'Sonntag', 'es': 'Domingo', 'ko': '일요일', 'pt': 'Domingo', 'ru': 'Воскресенье', 'zh-hant': '週日', 'pl': 'Niedziela'},
   '商店': <String, String>{'ja': 'ショップ', 'en': 'Shop', 'fr': 'Boutique', 'it': 'Negozio', 'de': 'Shop', 'es': 'Tienda', 'ko': '상점', 'pt': 'Loja', 'ru': 'Магазин', 'zh-hant': '商店', 'pl': 'Sklep'},
   '商店首页': <String, String>{'ja': 'ストア', 'en': 'Store', 'fr': 'Boutique', 'it': 'Negozio', 'de': 'Shop', 'es': 'Tienda', 'ko': '상점', 'pt': 'Loja', 'ru': 'Магазин', 'zh-hant': '商店', 'pl': 'Sklep'},

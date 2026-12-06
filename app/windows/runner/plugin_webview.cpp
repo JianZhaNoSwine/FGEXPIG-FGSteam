@@ -306,7 +306,8 @@ void PluginWebView::ApplyBounds() {
   // a GDI region is the reliable way to keep the rounded shape. Only apply it
   // once real bounds are known - a region on 0x0 hides the WebView permanently.
   if (width_ > 1 && height_ > 1) {
-    const int diameter = static_cast<int>(std::lround(24.0 * scale_));
+    const int diameter =
+        static_cast<int>(std::lround(24.0 * scale_ * ui_scale_));
     HRGN region =
         CreateRoundRectRgn(0, 0, width_ + 1, height_ + 1, diameter, diameter);
     if (region != nullptr) {
@@ -334,11 +335,12 @@ void PluginWebView::NavigatePending() {
 }
 
 void PluginWebView::Show(const std::wstring& path, int x, int y, int width,
-                         int height, double scale) {
+                         int height, double scale, double ui_scale) {
   if (container_ == nullptr) {
     return;
   }
   scale_ = scale;
+  ui_scale_ = ui_scale > 0.0 ? ui_scale : 1.0;
   x_ = static_cast<int>(std::lround(x * scale));
   y_ = static_cast<int>(std::lround(y * scale));
   width_ = static_cast<int>(std::lround(width * scale));
@@ -377,14 +379,37 @@ void PluginWebView::SetAlpha(double alpha) {
   if (alpha > 1.0) {
     alpha = 1.0;
   }
+  last_alpha_ = alpha;
+  ApplyAlpha();
+}
+
+void PluginWebView::ApplyAlpha() {
   EnsureLayeredChild();
   if (webview_window_ == nullptr) {
     return;
   }
   // Never hide the container here: a hidden WebView2 stops painting and comes
   // back blank. Full transparency is enough to reveal the Flutter overlay.
+  const double alpha = offline_ ? 0.0 : last_alpha_;
   const BYTE value = static_cast<BYTE>(std::lround(alpha * 255.0));
   SetLayeredWindowAttributes(webview_window_, 0, value, LWA_ALPHA);
+  // A fully transparent layered window still receives mouse hits; make it
+  // transparent to input while offline so clicks reach the Flutter overlay.
+  const LONG_PTR style = GetWindowLongPtrW(webview_window_, GWL_EXSTYLE);
+  const LONG_PTR wanted =
+      offline_ ? (style | WS_EX_TRANSPARENT)
+               : (style & ~static_cast<LONG_PTR>(WS_EX_TRANSPARENT));
+  if (wanted != style) {
+    SetWindowLongPtrW(webview_window_, GWL_EXSTYLE, wanted);
+  }
+}
+
+void PluginWebView::SetOffline(bool offline) {
+  if (offline_ == offline) {
+    return;
+  }
+  offline_ = offline;
+  ApplyAlpha();
 }
 
 void PluginWebView::Hide() {

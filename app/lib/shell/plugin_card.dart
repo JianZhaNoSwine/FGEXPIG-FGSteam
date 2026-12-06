@@ -9,6 +9,7 @@ import '../account/plugin_store.dart';
 import '../i18n/i18n.dart';
 import '../theme/design_svg_icon.dart';
 import '../theme/fade_edge.dart';
+import '../theme/fade_switch.dart';
 import '../theme/fg_ui.dart';
 import '../theme/grid.dart';
 import '../theme/motion.dart';
@@ -210,18 +211,32 @@ class _PluginCardState extends State<PluginCard>
   Rect? _cardRect() {
     final render = context.findRenderObject();
     if (render is! RenderBox || !render.hasSize) return null;
-    return render.localToGlobal(Offset.zero) & render.size;
+    return globalBoxRect(render);
   }
 
   /// WebView2 覆盖区：卡内四周 1 间距，顶栏下方再留 1 间距。
+  ///
+  /// [_cardRect] 是 Transform.scale 之后的全局矩形，而间距/标签栏高度是基准
+  /// 画布里的尺寸。非默认窗口大小时必须把它们乘同一个画布缩放比，否则原生
+  /// HWND 会向上、向两侧多占一块，看起来不像默认尺寸下的设计。
+  double _canvasScale() {
+    final card = _cardRect();
+    if (card == null || card.isEmpty) return 1;
+    final scale = card.width / (FgGrid.cell * 23);
+    return scale > 0 ? scale : 1;
+  }
+
   Rect? _nativeRect() {
     final card = _cardRect();
-    if (card == null) return null;
+    if (card == null || card.isEmpty) return null;
+    final canvasScale = _canvasScale();
+    final gap = FgSpacing.gap * canvasScale;
+    final header = _headerHeight * canvasScale;
     return Rect.fromLTWH(
-      card.left + FgSpacing.gap,
-      card.top + FgSpacing.gap + _headerHeight + FgSpacing.gap,
-      card.width - FgSpacing.gap * 2,
-      card.height - FgSpacing.gap - _headerHeight - FgSpacing.gap * 2,
+      card.left + gap,
+      card.top + gap + header + gap,
+      card.width - gap * 2,
+      card.height - gap * 2 - header - gap,
     );
   }
 
@@ -277,6 +292,7 @@ class _PluginCardState extends State<PluginCard>
         'y': rect.top,
         'width': rect.width,
         'height': rect.height,
+        'uiScale': _canvasScale(),
       });
       await _setAlpha(0);
     } catch (_) {
@@ -299,6 +315,7 @@ class _PluginCardState extends State<PluginCard>
         'y': rect.top,
         'width': rect.width,
         'height': rect.height,
+        'uiScale': _canvasScale(),
       });
     } catch (_) {
       // 同上。
@@ -308,7 +325,7 @@ class _PluginCardState extends State<PluginCard>
   _PluginOrigin? _originOf(PluginItem item) {
     final render = _keyFor(item.code).currentContext?.findRenderObject();
     final rect = (render is RenderBox && render.hasSize)
-        ? render.localToGlobal(Offset.zero) & render.size
+        ? globalBoxRect(render)
         : Rect.zero;
     if (rect.isEmpty) return null;
     return _PluginOrigin(
@@ -562,7 +579,7 @@ class _PluginCardState extends State<PluginCard>
       if (!mounted) return;
       final render = _keyFor(item.code).currentContext?.findRenderObject();
       final current = (render is RenderBox && render.hasSize)
-          ? render.localToGlobal(Offset.zero) & render.size
+          ? globalBoxRect(render)
           : origin.rect;
       _removeTransition();
       if (current.isEmpty) {
@@ -678,18 +695,24 @@ class _PluginCardState extends State<PluginCard>
                         ],
                       ),
                     ),
+                    // 标签栏（上一行）固定不动；插件首页↔小游戏切换时，只有
+                    // 标签栏以下的内容区做淡入淡出。网页打开态（原生 WebView
+                    // 覆盖）不参与子页动画，保持占位，避免与一镜到底过渡冲突。
                     Expanded(
-                      child: _openedCode == null
-                          ? _PluginGrid(
-                              tab: _tab,
-                              controller: _scroll,
-                              artKey: _keyFor,
-                              installing: _installing,
-                              onOpen: _openPlugin,
-                              onInstall: _install,
-                              onUninstall: _uninstall,
-                            )
-                          : const SizedBox.expand(),
+                      child: _openedCode != null
+                          ? const SizedBox.expand()
+                          : FgFadeSwitch(
+                              switchKey: _tab,
+                              child: _PluginGrid(
+                                tab: _tab,
+                                controller: _scroll,
+                                artKey: _keyFor,
+                                installing: _installing,
+                                onOpen: _openPlugin,
+                                onInstall: _install,
+                                onUninstall: _uninstall,
+                              ),
+                            ),
                     ),
                   ],
                 ),

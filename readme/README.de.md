@@ -1,132 +1,97 @@
-# FGEXPIG Official
+# FGSteam V4
 
-> [简体中文](../README.md) | [繁體中文](README.zh-Hant.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Français](README.fr.md) | [Italiano](README.it.md) | Deutsch | [Español](README.es-ES.md) | [Português](README.pt-BR.md) | [Русский](README.ru.md) | [Polski](README.pl.md)
+> [简体中文](../README.md) ｜ [繁體中文](README.zh-Hant.md) ｜ [English](README.en.md) ｜ [日本語](README.ja.md) ｜ [한국어](README.ko.md) ｜ [Français](README.fr.md) ｜ [Italiano](README.it.md) ｜ Deutsch ｜ [Español](README.es-ES.md) ｜ [Português](README.pt-BR.md) ｜ [Русский](README.ru.md) ｜ [Polski](README.pl.md)
 
-Alle Events aller Jahre an einem Ort gesammelt: Event-Infos, Erfolge, Reviews, Teilnahme, Ressourcen, Zeitpläne, dazu Hot-Posts, Kommentare und Emojis.
+FGSteam V4 ist jetzt fertig. Alle wichtigen Funktionen sind vorhanden; wir werden weiterhin Fehler beheben und neue Funktionen hinzufügen.
 
 | | |
 | --- | --- |
-| Download | <https://fgexpig.cc/> ｜ [GitHub Releases](https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website/releases) |
-| Cloud | [Quark](https://pan.quark.cn/s/d773597aa021?pwd=4J1F) (Code `4J1F`) ｜ [Lanzou](https://www.ilanzou.com/s/YyOdlzI6) (Code `jzdz`) |
-| Quelle | <https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website> |
-| System | Windows 10 / 11 (x64) |
+| Offizielle Website | <https://fgexpig.cc/> |
+| Projektseite | <https://github.com/JianZhaNoSwine/FGEXPIG-FGSteam> |
+| System | Windows 10 / 11 (64 Bit) |
+| Sprachen | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
 
 ---
 
-## 1. Installation und Start
+## 1. Erste Schritte
 
-1. Installationsprogramm herunterladen und einfach „Installieren“ durchklicken – den Installationsort kannst du selbst wählen.
-2. FGEXPIG öffnen: Zuerst werden Ressourcen heruntergeladen und geprüft (Fortschritt unten am Bildschirmrand), danach geht es ins **Hauptmenü** mit der Wallpaper-Diashow.
-3. Das Hauptmenü hat vier Schaltflächen: **Main Story** (Website öffnen), **Website** (offizielle Seite), **GitHub Repository**, **Exit**.
-4. **Main Story** drücken: Das Intro wird abgespielt, danach öffnet sich die Startseite. Zurück ins Menü geht es über „Zum Menü zurückkehren“ im Menü oben rechts.
+- Lade das Installationsprogramm herunter und folge den Anweisungen. Der Installationsort kann frei gewählt werden.
+- Beim Start erscheint eine Begrüßungsanimation, danach die Hauptansicht.
+- Die vier Schaltflächen in der Mitte der oberen Leiste sind **Shop**, **Sammlung**, **Community** und **Erweiterungen**. Links stehen Zurück, FGSteam, Element und Message, rechts Minimieren, Maximieren und Schließen.
+- Es empfiehlt sich, anzumelden: Sammlung, Freunde, Nachrichten, Wunschliste und Warenkorb werden mit dem Konto gespeichert.
+- Ohne Anmeldung kann nur die Sammlung angesehen werden. Melde dich an, um alle Funktionen zu nutzen.
 
----
+## 2. Fenster und Bildschirm
 
-## 2. Bildschirmaufteilung
+- Ziehe den schmalen Streifen ganz oben, um das Fenster zu bewegen.
+- Ziehe eine der vier Ecken, um das Fenster proportional größer oder kleiner zu machen. Die Seiten dienen nicht zur Größenänderung.
+- Die Schaltflächen oben rechts maximieren oder stellen das Fenster wieder her. Größe und Zustand bleiben beim nächsten Start erhalten.
+- Wird die Verbindung unterbrochen, erscheint ein halbtransparenter Schleier mit einer sich wiederholenden Animation. Die App lässt sich dann nicht bedienen, das Fenster kann aber weiter bewegt werden. Sobald die Verbindung zurückkehrt, verschwindet der Schleier automatisch.
+- Seitenwechsel erfolgen mit einem sanften Übergang, und die Ränder scrollender Inhalte verblassen auf natürliche Weise.
 
-| Position | Inhalt |
-| --- | --- |
-| Oben links | Die laufende Musik: Cover + Titel |
-| Oben Mitte | Drei Tabs: **Shop**, **Ressourcen**, **Hot** |
-| Oben rechts | Menü-Schaltfläche (Einstellungen, Zum Menü zurückkehren), Minimieren, Schließen |
-| Ganz unten | Eine Reihe Event-Symbole wie ein Drehregler – das ausgewählte ist etwas größer |
+## 3. Shop
 
----
+![Shop](images/store.png)
 
-## 3. Die drei Tabs
+- Der Shop hat vier Registerkarten: **Shop-Start**, **Bestseller**, **Angebote & Events** und **Persönlicher Kalender**.
+- Auf der Startseite erscheint ein Empfehlungskarussell und die Karten aller Aktivitäten. Tippe auf eine Karte für die Details.
+- Die Detailseite zeigt Name, Veröffentlichungsdatum, Schlagwörter, Beschreibung, jede Version und Zusatzinhalte, Preise und Rabatte sowie die Karten-Freigabecodes.
+- Bei einem Spiel, das du bereits besitzt, zeigt das Preisschild **OWNED** statt Preis und Rabatt.
+- Die drei runden Schaltflächen rechts sind Suche, Wunschliste und Warenkorb. Die Suche filtert nach Name, Entwickler, Herausgeber, Preis und Rabatt und kann nur besessene Spiele zeigen oder sie ausblenden.
+- Gratisspiele werden direkt der Sammlung hinzugefügt. Bezahlte Spiele kommen zuerst in den Warenkorb und werden gemeinsam bezahlt. Guthaben werden in Schwein-Münzen und Schwein-Steinen angezeigt.
 
-### Shop (Event-Startseite)
-- **Details**: chinesischer Name, Entwickler, Publisher, Veröffentlichung, Tags, Anzahl der Versionen; jede Version und jeder Zusatzinhalt mit Name, Preis und allen Kartencodes.
-- **Erfolge**: nach Seltenheit eingefärbt — Bronze, Silber, Gold, Platin, Violettgold, Schillernd; Events mit Trophäengruppen zeigen zuerst eine Übersicht.
-- **Reviews**: Wertungen der Magazine (nach Punktzahl eingefärbt, mit Verteilung); anklicken, um das vollständige Review zu lesen; bei Original / Remaster / DLC mit den Pfeilen links und rechts umblättern.
+## 4. Sammlung
 
-### Ressourcen
-- **Durchsuchen / Ansehen**: links ein Element anklicken, rechts erscheint das große Bild.
-- **Zeitplan**: Der Kalender markiert Tage mit Einträgen; darunter stehen alle Einträge der Reihe nach, mit relativen Zeiten wie „Heute“ und „vor 3 Tagen“.
+![Sammlung](images/library.png)
 
-### Hot
-- **Titel**: Suchfeld + Keyword-Chips, darunter die Beitragsliste.
-- **Inhalt / Kommentare**: den Beitragstext lesen.
+- Die Icon-Reihe unten steht für die gesammelten Aktivitäten. Ein Tippen wechselt die Aktivität; Hintergrundbild und Musik wechseln mit. Du kannst auch das Mausrad benutzen, nach links oder rechts ziehen oder auf die Pfeile klicken.
+- Links gibt es vier Karten: Erfolge, Zeitplan, Neuigkeiten und Spiel starten. Tippe auf eine Karte, um sie auszuklappen und alles zu sehen.
+  - **Erfolge**: erhaltene Trophäen, nach Seltenheit geordnet.
+  - **Zeitplan**: kommende Termine und Update-Zeiten.
+  - **Neuigkeiten**: die neuesten Beiträge der Community.
+  - **Spiel starten**: Kartennamen und Freigabecodes, bereit zum Kopieren.
+- Du kannst eigene Sammlungen mit nur den Aktivitäten anlegen, die du besitzt. Die Standardsammlung zeigt alle.
 
----
+## 5. Community und Freunde
 
-## 4. Events wechseln
+![Community](images/community.png)
 
-Jedes Kästchen unten ist ein Event; beim Auswählen wechseln Hintergrundbild, Musik und die Inhalte aller drei Tabs.
+- Die Community hat drei Registerkarten: **Community-Start**, **Ranglisten** und **Aufgaben & Belohnungen**.
+- Ranglisten enthalten Beliebte Karten, Vielredner und Reichste Spieler und werden regelmäßig aktualisiert.
+- Aufgaben & Belohnungen zeigt, woran du teilnehmen kannst und welche Belohnungen du erhalten kannst.
 
-| Eingabe | Aktion |
-| --- | --- |
-| Maus | Mausrad hoch/runter, gedrückt nach links/rechts ziehen, oder die Symbole an den Seiten anklicken |
-| Tastatur | `A` vorheriges / `D` nächstes Event |
-| Gamepad | `LT` / `RT` (Xbox), `L2` / `R2` (PlayStation) |
+![Freunde](images/chat.png)
 
-Bei vielen Events öffnet `Leertaste` das **Aktivitätszentrum**, in dem du nach Jahr oder Entwickler filtern kannst.
+- Die Freundesliste rechts zeigt Avatar, Titel und Online-Status jedes Freundes.
+- Tippe auf einen Freund, um das Gespräch zu öffnen, schreibe eine Nachricht und drücke Senden. Neue Nachrichten kommen sofort an, ungelesene werden neben dem Avatar markiert.
+- Wenn das Gespräch mit diesem Freund bereits geöffnet ist, erscheinen neue Nachrichten direkt und die Ungelesen-Markierung verschwindet automatisch.
 
----
+## 6. Erweiterungen
 
-## 5. Musik
+![Erweiterungen](images/plugins.png)
 
-- Cover oben links anklicken: Wiedergabe / Pause; den Ring um das Cover ziehen: zurückspulen / vorspulen.
-- Jedes Event hat eigene Musik, die beim Wechsel automatisch mitwechselt.
-- Titel anklicken, um direkt zum Tab „Audio“ in den Einstellungen zu springen und die Lautstärke zu regeln.
+- Die Seite für Erweiterungen hat zwei Registerkarten: **Erweiterungen** und **Minispiel**.
+- Installierte Erweiterungen werden mit Name und Autor aufgelistet. Du kannst sie entfernen, wenn du sie nicht mehr brauchst.
+- Minispiele öffnen direkt aus ihrer Registerkarte; eine zusätzliche Installation ist nicht nötig.
 
----
+## 7. Update-Protokoll und Postfach
 
-## 6. Fenster
+![Updates](images/updates.png)
 
-Fensterverhältnis und Fenstergröße sind fest – am Fensterrand ziehen ändert nichts:
+- **Element** in der oberen Leiste öffnet das Update-Protokoll: Jede Version erscheint wie ein Element im Periodensystem, unten stehen aktuelle Version, Datum und Systeminformationen.
+- **Message** öffnet dein persönliches Postfach für Hinweise und Nachrichten mit Belohnungen.
+- Die App prüft, ob es eine neuere Version gibt, und bietet dann Download und Installation an.
 
-| Einstellung | Werte |
-| --- | --- |
-| Fensterverhältnis | 16:9 / 16:10 |
-| Fenstergröße | Sehr klein / Klein / Mittel / Groß / Sehr groß |
+## 8. Konto und Einstellungen
 
-Umstellen mit den Pfeilen links und rechts unter „Einstellungen → Oberfläche“. Oben rechts im Fenster sitzen die Schaltflächen Minimieren und Schließen.
+- Das FGSteam-Menü bietet Anmelden oder Konto wechseln, Anzeigesprache, Tageshoroskop und Musik-Einstellungen.
+- Zwölf Sprachen sind verfügbar. Ein Wechsel wirkt sofort und wird gemerkt.
+- Mit den Musik-Einstellungen kannst du die Musik nur auf der aktuellen Seite oder auf allen Seiten abspielen lassen.
+- Das Tageshoroskop zeigt einen Hinweis für den Tag; auf Wunsch kannst du eine Erinnerung einschalten.
 
----
+## 9. Gut zu wissen
 
-## 7. Einstellungen
-
-`I` drücken oder oben rechts im Menü öffnen.
-
-| Kategorie | Inhalt |
-| --- | --- |
-| Oberfläche | Fensterverhältnis, Fenstergröße, Helligkeit, Unschärfe, Immersivlicht (Stufe 0–3) |
-| Steuerung | Eigene Tastenkürzel: Tastenfeld anklicken und neue Taste drücken; doppelte Tasten werden getauscht |
-| Audio | Hauptlautstärke, Minispiel-Lautstärke |
-| Schriftart | Vier Schriftarten – anklicken zum Vorschauen und sofortigen Wechseln |
-| Sprache | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
-| Unterstützen | WeChat-, Alipay- und PayPal-QR-Codes |
-
----
-
-## 8. Tastenkürzel
-
-| Taste | Aktion |
-| --- | --- |
-| `A` / `D` | Vorheriges / nächstes Event |
-| `Q` / `E` | Vorheriger / nächster Tab |
-| `X` | Musik abspielen oder pausieren |
-| `Z` / `C` | Musik zurückspulen / vorspulen |
-| `Leertaste` | Aktivitätszentrum |
-| `V` | Update-Protokoll |
-| `Tab` | HUD aus-/einblenden |
-| `I` | Einstellungen |
-| `Esc` | Zurück / aktuelle Seite schließen |
-
-Ein Gamepad wird angeschlossen und die Tasten-Symbole passen sich automatisch an Xbox oder PlayStation an; in den Einstellungen lässt sich das auch manuell umstellen.
-
----
-
-## 9. Tipps
-
-- Alle Event-Materialien sind einsehbar; Kommentare und einige Daten werden nur teilweise angezeigt.
-- Lange Texte in Karten werden auf eine Zeile mit Auslassungspunkten gekürzt – mit der Maus darüberfahren, um sie zu durchlaufen.
-- Sprache, Helligkeit, Schriftart, Lautstärke, Tastenkürzel und Fenstergröße werden gemerkt: beim nächsten Öffnen ist alles wie eingestellt.
-- Der Fenstertitel ist immer „FGEXPIG“, das Taskleisten-Symbol ist dieses grüne Schwein. Ja, wirklich: Als Gründer dieser Website und App trage ich in Fall Guys gern das grüne Schweinchen-Outfit, du hast den grünen Schweine-Superstar im Spiel also sicher schon getroffen.
-
----
-
-Alle Bilder und Texte wurden vom Fall-Guys-Spieler „煎炸的豬“ zusammengestellt, nur zum Ansehen und Austausch unter Fans.
-Alle Musik und Ressourcen Dritter stammen aus verschiedenen anderen Spielen und werden hier nur referenziert.
-Website-Copyright © 煎炸的豬 (nur Entwicklungsarbeit; alle referenzierten Ressourcen Dritter ausgenommen, z. B. das Intro von Resident Evil Requiem, die UI-Animation von Assassin's Creed Shadows und Hintergrundmusik aus verschiedenen Spielen).
+- Die Zurück-Schaltfläche geht Schritt für Schritt durch die zuvor besuchten Seiten. Von einer Produktdetailseite kehrst du zu der Shop-Seite zurück, von der du gekommen bist, und deine Position in der Liste bleibt erhalten.
+- Alle persönlichen Inhalte sind mit deinem Konto gespeichert und nach einer erneuten Anmeldung noch vorhanden.
+- Lange Listen können gescrollt werden; zu langer Text wird mit Auslassungspunkten abgekürzt.
+- Die Bilder und Texte in der App wurden von « 煎炸的豬 » zusammengestellt, damit Spieler sie ansehen und teilen können. Material anderer Spiele wird nur als Verweis verwendet.

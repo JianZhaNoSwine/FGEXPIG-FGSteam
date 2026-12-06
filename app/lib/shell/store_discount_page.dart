@@ -160,7 +160,7 @@ class _DiscountCardState extends State<_DiscountCard> {
   StoreDetailOrigin _origin() {
     final render = _artKey.currentContext?.findRenderObject();
     final rect = (render is RenderBox && render.hasSize)
-        ? render.localToGlobal(Offset.zero) & render.size
+        ? globalBoxRect(render)
         : Rect.zero;
     return StoreDetailOrigin(
       rect: rect,

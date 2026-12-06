@@ -11,19 +11,24 @@ import '../theme/typography.dart';
 
 const double kTopBarHeight = 56;
 
+/// 顶栏里真正属于「标签栏」的高度：返回 / FGSteam / Element / Message
+/// 与窗口按钮所在的那一行。最大化时只有这一行贴顶，下面不再保留空白。
+const double kTopBarCaptionHeight = 32;
+
 /// FGSteam / Element / Message 三个顶栏标签格共用的固定宽度。
 /// 三者都固定英文、不参与翻译；更新日志入口独立为 Element 标签。
 const double kTopLabelWidth = 76;
 
-/// 顶部标题栏：遮罩 + 可拖动区域 + 扁平标题栏按钮（返回 / FGSteam /
-/// Element / Message）+ 原生窗口按钮。账户、显示语言、每日运势、音乐媒体
-/// 与开发者选项收进 FGSteam 下拉；更新日志改由顶栏 Element 标签进入。
+/// 顶部标题栏：可拖动区域 + 扁平标题栏按钮（返回 / FGSteam /
+/// Element / Message）+ 原生窗口按钮。顶部黑色渐变遮罩由外层画布铺在所有
+/// 控件下方，不在本组件内。账户、显示语言、每日运势、音乐媒体与开发者
+/// 选项收进 FGSteam 下拉；更新日志改由顶栏 Element 标签进入。
 /// 导航空胶囊与搜索按钮是浮动层，不在此处。
 class TopBar extends StatelessWidget {
   const TopBar({
     super.key,
-    required this.largeWindow,
-    required this.onToggleWindowSize,
+    required this.maximized,
+    required this.onToggleMaximize,
     required this.canBack,
     required this.onBack,
     required this.onOpenChangelog,
@@ -31,38 +36,35 @@ class TopBar extends StatelessWidget {
     required this.onOpenLogin,
   });
 
-  final bool largeWindow;
-  final VoidCallback onToggleWindowSize;
+  final bool maximized;
+  final VoidCallback onToggleMaximize;
   final bool canBack;
   final VoidCallback onBack;
   final VoidCallback onOpenChangelog;
   final VoidCallback onOpenMessage;
   final VoidCallback onOpenLogin;
 
-  static const double _captionHeight = 32;
+  static const double _captionHeight = kTopBarCaptionHeight;
 
   @override
   Widget build(BuildContext context) {
     final isWindows = Platform.isWindows;
     return SizedBox(
-      height: kTopBarHeight,
+      // 最大化时顶栏只保留标签栏这一行；普通窗口维持 56px（标签行 + 下方
+      // 空白），让画布内的胶囊带仍按原基准坐标排布。
+      height: maximized ? kTopBarCaptionHeight : kTopBarHeight,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // 遮罩层：黑到透明渐变，位于所有控件下一层。
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Palette.bg, Palette.bg.withValues(alpha: 0.0)],
-                ),
-              ),
-            ),
+          // 只有最上方标签栏行（返回/FGSteam/Element/Message 与窗口按钮
+          // 所在的 32px）可拖动窗口；下方空白与圆角胶囊区域不参与拖动。
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: _captionHeight,
+            child: _DragArea(onDoubleTap: onToggleMaximize),
           ),
-          // 顶栏内未被液态玻璃组件遮住的任意区域都可拖动窗口。
-          Positioned.fill(child: _DragArea(onDoubleTap: onToggleWindowSize)),
           // 左上：返回 / FGSteam / Element / Message，与窗口按钮同款扁平样式。
           Positioned(
             left: 0,
@@ -102,17 +104,17 @@ class TopBar extends StatelessWidget {
                     brightness: Brightness.dark,
                     onPressed: () => windowManager.minimize(),
                   ),
-                  // 大窗口显示“窗口化”图标并回到小窗口；小窗口显示方形
-                  // 图标并进入大窗口。不是系统最大化。
-                  if (largeWindow)
+                  // 原生系统最大化：最大化时恢复按钮出现，其余时间显示
+                  // 最大化按钮。窗口拖动改大小始终锁定基准宽高比。
+                  if (maximized)
                     WindowCaptionButton.unmaximize(
                       brightness: Brightness.dark,
-                      onPressed: onToggleWindowSize,
+                      onPressed: onToggleMaximize,
                     )
                   else
                     WindowCaptionButton.maximize(
                       brightness: Brightness.dark,
-                      onPressed: onToggleWindowSize,
+                      onPressed: onToggleMaximize,
                     ),
                   WindowCaptionButton.close(
                     brightness: Brightness.dark,

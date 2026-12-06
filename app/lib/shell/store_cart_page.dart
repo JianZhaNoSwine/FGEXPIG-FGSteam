@@ -70,17 +70,25 @@ class StoreCartPage extends StatefulWidget {
     super.key,
     required this.viewportHeight,
     required this.onOpenDetail,
+    this.restoreOffset,
+    this.onOffsetChanged,
   });
 
   final double viewportHeight;
   final StoreDetailOpened onOpenDetail;
+
+  /// 进商品详情会卸载本页并销毁 controller；由外层持有位置，重建时读回。
+  final double? Function()? restoreOffset;
+  final void Function(double)? onOffsetChanged;
 
   @override
   State<StoreCartPage> createState() => _StoreCartPageState();
 }
 
 class _StoreCartPageState extends State<StoreCartPage> {
-  final FgScrollController _resultScroll = FgScrollController();
+  late final FgScrollController _resultScroll = FgScrollController(
+    restoreOffsetProvider: widget.restoreOffset,
+  );
   final TextEditingController _couponInput = TextEditingController();
   final FocusNode _couponFocus = FocusNode();
 
@@ -94,15 +102,26 @@ class _StoreCartPageState extends State<StoreCartPage> {
   /// 支付按钮被按下时优惠码是否还在输入态：是则本次只退出输入态、不支付。
   bool _cancelPayForInput = false;
 
+  void _rememberOffset() {
+    if (_resultScroll.hasClients) {
+      widget.onOffsetChanged?.call(_resultScroll.position.pixels);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _couponFocus.addListener(_onCouponFocusChanged);
+    _resultScroll.addListener(_rememberOffset);
   }
 
   @override
   void dispose() {
     _couponFocus.removeListener(_onCouponFocusChanged);
+    _resultScroll.removeListener(_rememberOffset);
+    widget.onOffsetChanged?.call(
+      _resultScroll.hasClients ? _resultScroll.position.pixels : 0,
+    );
     _couponIdleTimer?.cancel();
     _resultScroll.dispose();
     _couponInput.dispose();
@@ -408,7 +427,7 @@ class _CartCardState extends State<_CartCard> {
   StoreDetailOrigin _origin() {
     final render = _artKey.currentContext?.findRenderObject();
     final rect = (render is RenderBox && render.hasSize)
-        ? render.localToGlobal(Offset.zero) & render.size
+        ? globalBoxRect(render)
         : Rect.zero;
     return StoreDetailOrigin(
       rect: rect,

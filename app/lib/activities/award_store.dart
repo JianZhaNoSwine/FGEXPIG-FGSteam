@@ -1,8 +1,7 @@
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import '../net/api_client.dart';
+import '../net/static_cache.dart';
 
 /// 活动宣传图：数据库 `115_shop_awards`（id / activity_id / file / sort_order）。
 /// 图片只读本地缓存 `%APPDATA%\FGSteam\resources\<活动代号>\awards\<名字>`。
@@ -38,19 +37,10 @@ abstract final class AwardStore {
     _loadedId = activityId;
     items.value = const <ActivityAward>[];
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return;
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
       final path =
           'rest/v1/115_shop_awards'
           '?select=id,activity_id,file,sort_order'
@@ -76,22 +66,6 @@ abstract final class AwardStore {
     }
   }
 
-  static Future<List<dynamic>?> _get(String uri, String key) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final request = await client.getUrl(Uri.parse(uri));
-      request.headers.set('apikey', key);
-      request.headers.set('Authorization', 'Bearer $key');
-      final response = await request.close();
-      if (response.statusCode != 200) return null;
-      return jsonDecode(await utf8.decoder.bind(response).join())
-          as List<dynamic>;
-    } catch (_) {
-      return null;
-    } finally {
-      client.close();
-    }
-  }
+  static Future<List<dynamic>?> _get(String uri, String key) async =>
+      StaticCache.rows(uri, key);
 }

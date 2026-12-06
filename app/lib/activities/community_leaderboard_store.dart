@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:characters/characters.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import 'news_bundle_store.dart';
+import '../net/api_client.dart';
 
 /// 社区排行榜的一行：名次 + 名称 + 数值 + 头像（可选）+ tooltip。
 class LeaderboardRow {
@@ -50,74 +48,35 @@ abstract final class CommunityLeaderboardStore {
     await Future.wait<void>(<Future<void>>[_loadComments(), _loadWealth()]);
   }
 
-  static Map<String, String> get _headers => <String, String>{
-        'apikey': _key,
-        'Authorization': 'Bearer $_key',
-        'Content-Type': 'application/json; charset=utf-8',
-        'User-Agent': 'FGSteam/1.0',
-      };
-
   static Future<void> _ensureConfig() async {
     if (_key.isNotEmpty) return;
-    final config = jsonDecode(
-      await rootBundle.loadString('assets/supabase.json'),
-    ) as Map<String, dynamic>;
-    _key = '${config['anon_key'] ?? ''}';
-    _bases = <String>[
-      '${config['url'] ?? ''}',
-      '${config['fallback_url'] ?? ''}',
-    ].map((base) => base.trim().replaceAll(RegExp(r'/+$'), ''))
-        .where((base) => base.isNotEmpty)
-        .toList();
+    final spec = await ApiClient.config();
+    if (spec == null) return;
+    _key = spec.$1;
+    _bases = spec.$2;
   }
 
   static Future<dynamic> _get(String path) async {
     for (final base in _bases) {
-      try {
-        final request = await HttpClient().getUrl(Uri.parse('$base$path'));
-        _headers.forEach(request.headers.set);
-        final response = await request.close().timeout(const Duration(seconds: 15));
-        if (response.statusCode != 200) {
-          await response.drain<void>();
-          continue;
-        }
-        return jsonDecode(await utf8.decoder.bind(response).join());
-      } catch (_) {}
+      final decoded = await ApiClient.getDynamic('$base$path', _key);
+      if (decoded != null) return decoded;
     }
     return null;
   }
-
   /// PostgREST 默认 max-rows=1000，`limit=5000` 也会被截断。
   /// 按页拉取直到返回不足一页，确保拿到全量评论（当前 5000+ 条）。
-  static Future<List<dynamic>> _getAll(String path) async {
-    const pageSize = 1000;
-    final all = <dynamic>[];
-    for (var offset = 0;; offset += pageSize) {
-      final page = await _get('$path&limit=$pageSize&offset=$offset');
-      if (page is! List) break;
-      all.addAll(page);
-      if (page.length < pageSize) break;
-    }
-    return all;
-  }
 
   static Future<dynamic> _rpc(String name) async {
     for (final base in _bases) {
-      try {
-        final request = await HttpClient().postUrl(Uri.parse('$base/rest/v1/rpc/$name'));
-        _headers.forEach(request.headers.set);
-        request.write('{}');
-        final response = await request.close().timeout(const Duration(seconds: 15));
-        if (response.statusCode != 200) {
-          await response.drain<void>();
-          continue;
-        }
-        return jsonDecode(await utf8.decoder.bind(response).join());
-      } catch (_) {}
+      final decoded = await ApiClient.postDynamic(
+        '$base/rest/v1/rpc/$name',
+        const <String, Object?>{},
+        key: _key,
+      );
+      if (decoded != null) return decoded;
     }
     return null;
   }
-
   /// 水军发言榜：评论全部来自本地 news.txt，聚合与计分放进后台 isolate，
   /// 避免几千条评论的字素遍历阻塞 UI（社区页不影响商店页加载）。
   static Future<void> _loadComments() async {

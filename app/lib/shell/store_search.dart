@@ -278,6 +278,7 @@ class _ResultList extends StatelessWidget {
                   child: StoreProductCard(
                     product: products[index],
                     onOpenDetail: onOpenDetail,
+                    showOwned: true,
                   ),
                 ),
               ),

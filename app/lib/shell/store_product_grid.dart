@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../activities/activity_cache.dart';
 import '../activities/activity_catalog.dart';
+import '../activities/map_store.dart';
 import '../activities/store_carousel_store.dart';
 import '../i18n/i18n.dart';
 import '../theme/fg_ui.dart';
@@ -55,6 +56,7 @@ class StoreProductGrid extends StatelessWidget {
                     child: StoreProductCard(
                       product: products[j],
                       onOpenDetail: onOpenDetail,
+                      showOwned: true,
                     ),
                   ),
                 ),
@@ -90,10 +92,24 @@ class StoreProductCard extends StatefulWidget {
     super.key,
     required this.product,
     required this.onOpenDetail,
+    this.showOwned = false,
   });
 
   final StoreProduct product;
   final StoreDetailOpened onOpenDetail;
+
+  /// 商店首页/个人日历/搜索/愿望单这四类商品卡片：账号已拥有任意版本
+  /// 时价签显示 OWNED；折扣页等其它位置保持原价签。
+  final bool showOwned;
+
+  /// 与搜索页「仅显示库中」完全相同的拥有口径：游戏按活动 id（任意
+  /// 版本），DLC 按账号实际拥有的版本或内容覆盖判定。
+  bool _isOwned(StoreProduct product) {
+    if (!MapStore.ownershipAvailable) return false;
+    return product.isDlc
+        ? MapStore.ownsDlc(product.id, product.name, product.dlcContents)
+        : MapStore.ownedActivityIds.contains(product.id);
+  }
 
   @override
   State<StoreProductCard> createState() => StoreProductCardState();
@@ -109,7 +125,7 @@ class StoreProductCardState extends State<StoreProductCard> {
   StoreDetailOrigin _origin() {
     final render = _artKey.currentContext?.findRenderObject();
     final rect = (render is RenderBox && render.hasSize)
-        ? render.localToGlobal(Offset.zero) & render.size
+        ? globalBoxRect(render)
         : Rect.zero;
     return StoreDetailOrigin(
       rect: rect,
@@ -258,9 +274,16 @@ class StoreProductCardState extends State<StoreProductCard> {
                     Expanded(
                       child: Align(
                         alignment: Alignment.bottomRight,
-                        child: StorePriceTag(
-                          price: p.price,
-                          discountPercent: p.discountPercent,
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: MapStore.revision,
+                          builder: (context, _, _) {
+                            final owned = widget.showOwned && widget._isOwned(p);
+                            return StorePriceTag(
+                              price: p.price,
+                              discountPercent: p.discountPercent,
+                              owned: owned,
+                            );
+                          },
                         ),
                       ),
                     ),
@@ -284,6 +307,7 @@ class StorePriceTag extends StatelessWidget {
     this.discountPercent,
     this.tall = false,
     this.cardOverlay = false,
+    this.owned = false,
   });
 
   static const double compactHeight = FgGrid.cell * 0.8;
@@ -291,6 +315,9 @@ class StorePriceTag extends StatelessWidget {
 
   final String price;
   final int? discountPercent;
+
+  /// 已拥有：只显示「已拥有 / 已擁有 / OWNED」，不显示价格与折扣。
+  final bool owned;
 
   /// 高价签用于中央轮播：原价换到现价上方，高度 1.2 格。
   final bool tall;
@@ -303,6 +330,61 @@ class StorePriceTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final discount = discountPercent;
     final tagHeight = tall ? tallHeight : compactHeight;
+    if (owned) {
+      final label = switch (I18n.locale.value) {
+        'zh-hans' => '已拥有',
+        'zh-hant' => '已擁有',
+        _ => 'OWNED',
+      };
+      return Container(
+        height: tagHeight,
+        decoration: BoxDecoration(
+          color: Palette.chatWhiteGlass,
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: FgSpacing.gap * 0.5,
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // 用原价文本撑出与 ￥X.XX 完全相同的价签宽度；透明但仍占位。
+              Opacity(
+                opacity: 0,
+                child: Text(
+                  price,
+                  maxLines: 1,
+                  marquee: false,
+                  style: FgText.regular(
+                    fontSize: FgType.small,
+                    color: Palette.text,
+                  ),
+                ),
+              ),
+              // Positioned 不参与 Stack 尺寸计算，OWNED 在原宽度内居中；
+              // 极端长文本用 scaleDown 收紧，不会把价签撑宽。
+              Positioned.fill(
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      marquee: false,
+                      style: FgText.regular(
+                        fontSize: FgType.small,
+                        color: Palette.muted,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     if (discount != null && discount > 0 && discount < 100) {
       final amount =
           double.tryParse(price.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0;

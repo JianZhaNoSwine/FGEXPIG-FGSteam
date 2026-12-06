@@ -386,6 +386,7 @@ def main():
         sys.exit(2)
 
     api = Supabase(url, key)
+    # 固化表的 018_core_revisions 由数据库触发器自动更新，导入脚本无需写版本号。
     nickname_map = {
         row["nickname"].casefold(): row["user_id"] for row in payload["accounts"]
     }

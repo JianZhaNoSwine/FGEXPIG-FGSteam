@@ -1,12 +1,11 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import '../account/auth_store.dart';
 import '../shell/app_toast.dart';
+import '../net/api_client.dart';
+import '../net/static_cache.dart';
 
 /// 单张地图：地图名（展示）+ Fall Guys 创意工坊分享码（复制）。
 ///
@@ -184,22 +183,14 @@ abstract final class MapStore {
   /// 加载云端地图与拥有数据。登录态变化后由 AppShell 再调用一次。
   static Future<void> load() async {
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      StaticCache.listen('map', load);
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) {
         AppToasts.showDataFailure('地图');
         return;
       }
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
 
       var codesLoaded = false;
       for (final base in bases) {
@@ -377,54 +368,27 @@ abstract final class MapStore {
     String uri,
     String key,
   ) async {
+    // 主地址偶发限流：同一地址重试一次再切下一个 base。
     const attempts = 2;
     for (var attempt = 0; attempt < attempts; attempt++) {
       if (attempt > 0) {
         await Future<void>.delayed(const Duration(milliseconds: 250));
       }
-      final client = HttpClient()
-        ..userAgent = 'FGSteam/1.0'
-        ..connectionTimeout = const Duration(seconds: 8);
-      try {
-        final request = await client.getUrl(Uri.parse(uri));
-        request.headers.set('apikey', key);
-        request.headers.set('Authorization', 'Bearer $key');
-        final response = await request.close().timeout(
-          const Duration(seconds: 20),
-        );
-        if (response.statusCode != HttpStatus.ok) continue;
-        final text = await response.transform(utf8.decoder).join();
-        final decoded = jsonDecode(text);
-        if (decoded is! List) continue;
-        return decoded.whereType<Map<String, dynamic>>().toList();
-      } catch (_) {
-        // 本次失败，交给下一轮重试。
-      } finally {
-        client.close(force: true);
-      }
+      final rows = await StaticCache.rows(uri, key);
+      if (rows != null) return rows;
     }
     return null;
   }
-
   /// 带登录令牌调用服务端 RPC（library_add / library_remove）。
   static Future<Map<String, dynamic>?> _rpc(
     String function,
     Map<String, Object?> payload,
   ) async {
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return null;
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
       for (final base in bases) {
         final result = await _post(
           '$base/rest/v1/rpc/$function',
@@ -443,28 +407,5 @@ abstract final class MapStore {
     String url,
     String key,
     Map<String, Object?> payload,
-  ) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final request = await client.postUrl(Uri.parse(url));
-      request.headers.set('apikey', key);
-      request.headers.set('Authorization', 'Bearer $key');
-      // 版本名含中文：必须在 Content-Type 里带 charset，并显式写 UTF-8 字节。
-      // 单独设 charset 头无效，Dart HttpClient 仍按 Latin-1 处理 request.write()。
-      request.headers.set('Content-Type', 'application/json; charset=utf-8');
-      request.add(utf8.encode(jsonEncode(payload)));
-      final response = await request.close().timeout(
-        const Duration(seconds: 20),
-      );
-      if (response.statusCode != HttpStatus.ok) return null;
-      final decoded = jsonDecode(await utf8.decoder.bind(response).join());
-      return decoded is Map<String, dynamic> ? decoded : null;
-    } catch (_) {
-      return null;
-    } finally {
-      client.close(force: true);
-    }
-  }
+  ) async => ApiClient.postJson(url, payload, key: key);
 }

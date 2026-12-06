@@ -13,12 +13,8 @@
 
 namespace {
 
-// Window grid: one block is 32 logical pixels. Only two sizes exist:
-// small 33 x 20 and large 43 x 25.
-constexpr int kSmallWindowWidth = 33 * 32;
-constexpr int kSmallWindowHeight = 20 * 32;
-constexpr int kLargeWindowWidth = 43 * 32;
-constexpr int kLargeWindowHeight = 25 * 32;
+// Window grid: one block is 32 logical pixels. The 33 x 20 base size is both
+// the default and the minimum; every interactive resize keeps this ratio.
 
 }  // namespace
 
@@ -34,10 +30,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // plugins.
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
-  // Ask for a 1 ms system timer. Without it every timer the engine and the
-  // window animation rely on (vsync wake-ups, SetTimer ticks) lands on the
-  // default 15.6 ms granularity, so the preset window animation steps unevenly
-  // no matter how the interpolation is written.
+  // Ask for a 1 ms system timer. Without it the engine's frame wake-ups and
+  // the in-app animation timers land on the default 15.6 ms granularity, which
+  // makes continuous resize and video fades visibly uneven.
   timeBeginPeriod(1);
 
   // Single instance: a shortcut click focuses the running window instead of
@@ -68,20 +63,14 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   FlutterWindow window(project);
 
-  // Start at one of the two fixed presets, centered on the primary work area.
+  // Restore the last windowed size and maximized state. The file is written
+  // by the native window on resize, maximize/restore and shutdown.
+  const Win32Window::PersistedState saved = Win32Window::LoadPersistedState();
+  window.SetStartMaximized(saved.maximized);
+
   Win32Window::Point origin(10, 10);
-  bool large = true;
-  int saved_w = 0;
-  int saved_h = 0;
-  if (Win32Window::LoadSavedWindowSize(&saved_w, &saved_h)) {
-    // Older builds could store arbitrary sizes. Round the saved size to the
-    // nearest of the two supported presets instead of restoring it verbatim.
-    large = saved_w > (kSmallWindowWidth + kLargeWindowWidth) / 2;
-  }
-  const int window_w = large ? kLargeWindowWidth : kSmallWindowWidth;
-  const int window_h = large ? kLargeWindowHeight : kSmallWindowHeight;
-  Win32Window::Size size(static_cast<unsigned int>(window_w),
-                         static_cast<unsigned int>(window_h));
+  int window_w = static_cast<int>(saved.size.width);
+  int window_h = static_cast<int>(saved.size.height);
   POINT point{0, 0};
   HMONITOR monitor = ::MonitorFromPoint(point, MONITOR_DEFAULTTOPRIMARY);
   MONITORINFO info{};
@@ -91,12 +80,20 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     const double scale = dpi / 96.0;
     const double work_width = (info.rcWork.right - info.rcWork.left) / scale;
     const double work_height = (info.rcWork.bottom - info.rcWork.top) / scale;
+    window_w = std::min(
+        window_w,
+        std::max(Win32Window::kBaseWidth, static_cast<int>(work_width)));
+    window_h = std::min(
+        window_h,
+        std::max(Win32Window::kBaseHeight, static_cast<int>(work_height)));
     origin = Win32Window::Point(
         static_cast<unsigned int>(
             info.rcWork.left / scale + (work_width - window_w) / 2),
         static_cast<unsigned int>(
             info.rcWork.top / scale + (work_height - window_h) / 2));
   }
+  const Win32Window::Size size(static_cast<unsigned int>(window_w),
+                               static_cast<unsigned int>(window_h));
 
   if (!window.Create(L"FGSteam", origin, size)) {
     if (instance_mutex != nullptr) {

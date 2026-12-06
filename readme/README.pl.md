@@ -1,132 +1,97 @@
-# FGEXPIG Official
+# FGSteam V4
 
-> [简体中文](../README.md) | [繁體中文](README.zh-Hant.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Deutsch](README.de.md) | [Español](README.es-ES.md) | [Português](README.pt-BR.md) | [Русский](README.ru.md) | Polski
+> [简体中文](../README.md) ｜ [繁體中文](README.zh-Hant.md) ｜ [English](README.en.md) ｜ [日本語](README.ja.md) ｜ [한국어](README.ko.md) ｜ [Français](README.fr.md) ｜ [Italiano](README.it.md) ｜ [Deutsch](README.de.md) ｜ [Español](README.es-ES.md) ｜ [Português](README.pt-BR.md) ｜ [Русский](README.ru.md) ｜ Polski
 
-Wszystko o każdym wydarzeniu z każdego roku w jednym miejscu: informacje o wydarzeniach, osiągnięcia, recenzje, obecność, zasoby, harmonogramy, a także posty, komentarze i emoji.
+FGSteam V4 jest już gotowy. Wszystkie codzienne funkcje są dostępne, a my będziemy dalej usuwać problemy i dodawać nowe możliwości.
 
 | | |
 | --- | --- |
-| Pobierz | <https://fgexpig.cc/> ｜ [GitHub Releases](https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website/releases) |
-| Chmura | [Quark](https://pan.quark.cn/s/d773597aa021?pwd=4J1F) (kod `4J1F`) ｜ [Lanzou](https://www.ilanzou.com/s/YyOdlzI6) (kod `jzdz`) |
-| Źródło | <https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website> |
-| System | Windows 10 / 11 (x64) |
+| Oficjalna strona | <https://fgexpig.cc/> |
+| Strona projektu | <https://github.com/JianZhaNoSwine/FGEXPIG-FGSteam> |
+| System | Windows 10 / 11 (64 bity) |
+| Języki | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
 
 ---
 
-## 1. Instalacja i uruchomienie
+## 1. Pierwsze kroki
 
-1. Pobierz instalator i klikaj „Zainstaluj” do samego końca — miejsce instalacji możesz wybrać sam.
-2. Otwórz FGEXPIG: najpierw pobiera i weryfikuje zasoby (postęp na dole ekranu), a potem wchodzi do **menu głównego** z pokazem tapet.
-3. Menu główne ma cztery przyciski: **Main Story** (otwórz stronę), **Website** (oficjalna strona), **GitHub Repository**, **Exit**.
-4. Kliknij **Main Story**: odtwarza się animacja otwarcia, a potem pojawia się strona główna. Aby wrócić do menu, wybierz „Wyjdź do menu” w menu w prawym górnym rogu.
+- Pobierz instalator i postępuj zgodnie z instrukcjami. Miejsce instalacji możesz wybrać samodzielnie.
+- Po uruchomieniu pojawia się animacja powitalna, a potem ekran główny.
+- Cztery przyciski w środku górnego paska to **Sklep**, **Kolekcja**, **Społeczność** i **Dodatki**. Po lewej są Wstecz, FGSteam, Element i Message, po prawej — minimalizuj, maksymalizuj i zamknij.
+- Warto się zalogować: kolekcja, znajomi, wiadomości, lista życzeń i koszyk są zapisywane wraz z kontem.
+- Bez logowania można przeglądać tylko Kolekcję. Zaloguj się, aby korzystać ze wszystkich funkcji.
 
----
+## 2. Okno i ekran
 
-## 2. Układ ekranu
+- Przeciągaj wąski pasek na samej górze, aby przesuwać okno.
+- Przeciągaj dowolny z czterech rogów, aby zmieniać rozmiar okna z zachowaniem proporcji. Krawędzie nie służą do zmiany rozmiaru.
+- Przyciski w prawym górnym rogu maksymalizują lub przywracają okno. Rozmiar i stan są zapamiętywane przy następnym otwarciu.
+- Jeśli połączenie zostanie przerwane, pojawi się półprzezroczysta zasłona z powtarzalną animacją. Wtedy nie można korzystać z aplikacji, ale okno nadal można przesuwać. Gdy połączenie wróci, zasłona zniknie sama.
+- Strony zmieniają się łagodnie, a krawędzie przewijanych list naturalnie się rozmywają.
 
-| Pozycja | Zawartość |
-| --- | --- |
-| Lewy górny róg | Odtwarzana muzyka: okładka + tytuł |
-| Górny środek | Trzy zakładki: **Sklep**, **Zasoby**, **Na czasie** |
-| Prawy górny róg | Przycisk menu (Ustawienia, Wyjdź do menu), Minimalizuj, Zamknij |
-| Na dole | Rząd ikon wydarzeń, jak tarcza: wybrana jest trochę większa |
+## 3. Sklep
 
----
+![Sklep](images/store.png)
 
-## 3. Trzy zakładki
+- Sklep ma cztery zakładki: **Strona główna**, **Najlepiej sprzedające się**, **Oferty i wydarzenia** oraz **Osobisty kalendarz**.
+- Na głównej znajduje się karuzela rekomendacji i karty wszystkich wydarzeń. Dotknij karty, aby zobaczyć szczegóły.
+- Strona szczegółów pokazuje nazwę, datę wydania, tagi, opis, każdą wersję i dodatkową zawartość, ceny i rabaty oraz kody udostępniania map.
+- W przypadku gry, którą już posiadasz, zamiast ceny i rabatu widnieje **OWNED**.
+- Trzy okrągłe przyciski po prawej to Szukaj, Lista życzeń i Koszyk. Szukanie filtruje według nazwy, twórcy, wydawcy, ceny i rabatu; można też pokazać tylko posiadane gry lub je ukryć.
+- Darmowe gry trafiają od razu do kolekcji. Płatne najpierw idą do koszyka i są opłacane razem. Saldo wyświetlane jest w monetach świni i kamieniach świni.
 
-### Sklep (strona wydarzenia)
-- **Szczegóły**: chińska nazwa, deweloper, wydawca, data wydania, tagi, liczba wersji; każda wersja i dodatkowa zawartość z nazwą, ceną i wszystkimi kodami map.
-- **Osiągnięcia**: kolorowane według rzadkości — Brązowy, Srebrny, Złoty, Platynowy, Fioletowo-złoty, Opalizujący; wydarzenia z grupami trofeów najpierw pokazują przegląd.
-- **Recenzje**: oceny mediów (kolorowane według punktów, z rozkładem); kliknij, aby przeczytać pełną recenzję; gdy wydarzenie dzieli się na oryginał / remaster / DLC, przewijaj strony strzałkami w lewo i w prawo.
+## 4. Kolekcja
 
-### Zasoby
-- **Przeglądaj / Podgląd**: kliknij element po lewej, duży obraz pojawi się po prawej.
-- **Harmonogram**: kalendarz oznacza dni z wpisami; poniżej wszystkie wpisy są wypisane po kolei, z czasem względnym typu „Dzisiaj” i „3 dni temu”.
+![Kolekcja](images/library.png)
 
-### Na czasie
-- **Tytuły**: pole wyszukiwania + chipy słów kluczowych, poniżej lista postów.
-- **Treść / Komentarze**: czytanie treści posta.
+- Rząd ikon na dole przedstawia zebrane wydarzenia. Dotknij jednej, aby przełączyć; tapeta i muzyka zmieniają się razem z nią. Możesz też użyć kółka myszy, przeciągać w lewo lub w prawo albo klikać strzałki.
+- Po lewej są cztery karty: Osiągnięcia, Harmonogram, Aktualności i Rozpocznij grę. Dotknij karty, aby ją rozwinąć i zobaczyć całą treść.
+  - **Osiągnięcia**: zdobyte trofea pogrupowane według rzadkości.
+  - **Harmonogram**: najbliższe daty i godziny aktualizacji.
+  - **Aktualności**: najnowsze wpisy społeczności.
+  - **Rozpocznij grę**: nazwy map i kody udostępniania gotowe do skopiowania.
+- Możesz tworzyć własne zbiory tylko z posiadanych wydarzeń. Domyślny zbiór pokazuje wszystko.
 
----
+## 5. Społeczność i znajomi
 
-## 4. Przełączanie wydarzeń
+![Społeczność](images/community.png)
 
-Każde pole na dole to jedno wydarzenie; wybranie go zmienia tapetę, muzykę i zawartość wszystkich trzech zakładek.
+- Społeczność ma trzy zakładki: **Strona główna**, **Rankingi** i **Zadania i nagrody**.
+- Rankingi obejmują Popularne mapy, Najbardziej rozmownych i Najbogatszych graczy i są regularnie odświetlane.
+- Zadania i nagrody pokazują, w czym możesz wziąć udział i jakie nagrody odebrać.
 
-| Wejście | Działanie |
-| --- | --- |
-| Mysz | Kółko w górę/w dół, przeciąganie z wciśniętym przyciskiem lub kliknięcie ikon po bokach |
-| Klawiatura | `A` poprzednie / `D` następne wydarzenie |
-| Pad | `LT` / `RT` (Xbox), `L2` / `R2` (PlayStation) |
+![Znajomi](images/chat.png)
 
-Gdy wydarzeń jest dużo, naciśnij `Spacja`, aby otworzyć **Centrum wydarzeń** i filtrować według roku lub dewelopera.
+- Panel znajomych po prawej pokazuje awatar, tytuł i stan połączenia każdego znajomego.
+- Dotknij znajomego, aby otworzyć czat, wpisz wiadomość i naciśnij Wyślij. Nowe wiadomości pojawiają się od razu, a nieprzeczytane są oznaczone przy awatarze.
+- Gdy czat z tym znajomym jest już otwarty, nowe wiadomości wyświetlają się bezpośrednio, a oznaczenie nieprzeczytanej znika samo.
 
----
+## 6. Dodatki
 
-## 5. Muzyka
+![Dodatki](images/plugins.png)
 
-- Kliknij okładkę w lewym górnym rogu: odtwarzanie / pauza; przeciągnij pierścień wokół okładki: przewijanie wstecz / do przodu.
-- Każde wydarzenie ma własną muzykę, zmienia się razem z wydarzeniem.
-- Kliknij tytuł utworu, aby przejść od razu do zakładki „Dźwięk” w ustawieniach i ustawić głośność.
+- Strona dodatków ma dwie zakładki: **Dodatki** i **Minigry**.
+- Zainstalowane dodatki są wymienione z nazwą i autorem. Możesz je usunąć, gdy nie są już potrzebne.
+- Minigry otwierają się bezpośrednio z zakładki, bez dodatkowej instalacji.
 
----
+## 7. Dziennik aktualizacji i skrzynka
 
-## 6. Okno
+![Aktualizacje](images/updates.png)
 
-Proporcje i rozmiar okna są stałe — nie zmienisz ich, przeciągając krawędzie:
+- **Element** w górnym pasku otwiera dziennik aktualizacji: każda wersja jest pokazana jak pierwiastek w układzie okresowym, a na dole znajdują się aktualna wersja, data i informacje o systemie.
+- **Message** otwiera Twoją osobistą skrzynkę na powiadomienia i listy z nagrodami.
+- Aplikacja sprawdza, czy jest nowsza wersja, i oferuje jej pobranie oraz zainstalowanie.
 
-| Ustawienie | Wartości |
-| --- | --- |
-| Proporcje okna | 16:9 / 16:10 |
-| Rozmiar okna | Bardzo mały / Mały / Średni / Duży / Bardzo duży |
+## 8. Konto i preferencje
 
-Zmienia się je strzałkami w lewo i w prawo w „Ustawienia → Interfejs”. W prawym górnym rogu okna są przyciski Minimalizuj i Zamknij.
+- Menu FGSteam umożliwia zalogowanie lub zmianę konta, wybór języka interfejsu, codzienną wróżbę i ustawienia muzyki.
+- Dostępnych jest dwanaście języków. Zmiana działa od razu i jest zapamiętywana.
+- Ustawienia muzyki pozwalają zostawić ją tylko na bieżącej stronie albo odtwarzać na wszystkich stronach.
+- Codzienna wróżba pokazuje wskazówkę na dany dzień; w razie potrzeby możesz włączyć przypomnienie.
 
----
+## 9. Warto wiedzieć
 
-## 7. Ustawienia
-
-Naciśnij `I` lub otwórz je z menu w prawym górnym rogu.
-
-| Kategoria | Zawartość |
-| --- | --- |
-| Interfejs | Proporcje okna, rozmiar okna, jasność, rozmycie, efekt immersyjny (poziomy 0–3) |
-| Sterowanie | Własne skróty: kliknij pole klawisza i naciśnij nowy klawisz; przy duplikacie klawisze zamieniają się miejscami |
-| Dźwięk | Głośność główna, głośność minigier |
-| Czcionka | Cztery czcionki: kliknij, aby podejrzeć i od razu zmienić |
-| Język | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
-| Wsparcie | Kody QR WeChat / Alipay / PayPal |
-
----
-
-## 8. Skróty
-
-| Klawisz | Działanie |
-| --- | --- |
-| `A` / `D` | Poprzednie / następne wydarzenie |
-| `Q` / `E` | Poprzednia / następna zakładka |
-| `X` | Odtwarzanie lub pauza muzyki |
-| `Z` / `C` | Przewijanie muzyki wstecz / do przodu |
-| `Spacja` | Centrum wydarzeń |
-| `V` | Dziennik zmian |
-| `Tab` | Pokaż / ukryj interfejs |
-| `I` | Ustawienia |
-| `Esc` | Wstecz / zamknij bieżącą stronę |
-
-Podłącz pad, a ikony przycisków dopasują się automatycznie do Xbox lub PlayStation; można je też przełączyć ręcznie w ustawieniach.
-
----
-
-## 9. Wskazówki
-
-- Możesz przeglądać wszystkie materiały wydarzeń; komentarze i część danych są pokazywane tylko częściowo.
-- Długie teksty na kartach zwijają się do jednej linii z wielokropkiem — najedź myszą, aby je przewinąć.
-- Język, jasność, czcionka, głośność, skróty i rozmiar okna są zapamiętywane: przy następnym uruchomieniu wszystko będzie tak, jak zostawiłeś.
-- Tytuł okna to zawsze „FGEXPIG”, a ikona na pasku zadań to ta zielona świnia. No tak: jako twórca tej strony i aplikacji lubię nosić strój zielonej świni w Fall Guys, więc na pewno spotkałeś już zieloną gwiazdę-świnię w grze.
-
----
-
-Wszystkie obrazy i teksty zebrał gracz Fall Guys „煎炸的豬”, wyłącznie do przeglądania i wymiany między fanami.
-Cała muzyka i zasoby stron trzecich pochodzą z różnych innych gier i są tu tylko cytowane.
-Prawa autorskie do strony © 煎炸的豬 (tylko prace deweloperskie; wszystkie cytowane zasoby stron trzecich są wyłączone, na przykład animacja otwarcia Resident Evil Requiem, animacja interfejsu Assassin's Creed Shadows i muzyka tła z różnych gier).
+- Przycisk Wstecz przechodzi po odwiedzonych stronach, krok po kroku. Ze szczegółów produktu wracasz na stronę Sklepu, z której przyszłeś, a Twoja pozycja na liście pozostaje zachowana.
+- Wszystkie osobiste treści są zapisane w koncie i pozostają tam po ponownym zalogowaniu.
+- Długie listy można przewijać, a zbyt długi tekst jest skracany wielokropkiem.
+- Obrazy i teksty w aplikacji zebrał « 煎炸的豬 », aby gracze mogli je oglądać i udostępniać. Materiały z innych gier są przywołane wyłącznie jako odniesienia.

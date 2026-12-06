@@ -10,6 +10,7 @@ import '../theme/design_svg_icon.dart';
 import '../theme/fg_ui.dart';
 import '../theme/grid.dart';
 import '../theme/motion.dart';
+import '../theme/fade_switch.dart';
 import '../theme/palette.dart';
 import '../theme/scroll_behavior.dart';
 import '../theme/spacing.dart';
@@ -345,22 +346,27 @@ class _CommunityCardState extends State<CommunityCard> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _buildHeaderRow(),
+                    // 标签栏（上一行）固定不动；只有标签栏以下的内容区随子页切换
+                    // 做淡入淡出。
                     Expanded(
-                      child: _selectedPage == CommunityCard.pageLabels.first
-                          ? CommunityHomePage(controller: _homeScroll)
-                          : _selectedPage == '排行榜'
-                          // 不能写成 const：父级重建时 const 实例相同，
-                          // updateChild 会直接跳过更新，页面会停留在旧语言。
-                          ? CommunityLeaderboardPage()
-                          : _selectedPage == CommunityCard.membershipPage
-                          ? CommunityMembershipPage()
-                          : _selectedPage == CommunityCard.pigPurchasePage
-                          ? CommunityCurrencyPage()
-                          : _selectedPage == CommunityCard.taskPage
-                          ? CommunityTaskPage()
-                          : _selectedPage == CommunityCard.addPage
-                          ? CommunityTicketPage()
-                          : const SizedBox.expand(),
+                      child: FgFadeSwitch(
+                        switchKey: _selectedPage,
+                        child: _selectedPage == CommunityCard.pageLabels.first
+                            ? CommunityHomePage(controller: _homeScroll)
+                            : _selectedPage == '排行榜'
+                            // 不能写成 const：父级重建时 const 实例相同，
+                            // updateChild 会直接跳过更新，页面会停留在旧语言。
+                            ? CommunityLeaderboardPage()
+                            : _selectedPage == CommunityCard.membershipPage
+                            ? CommunityMembershipPage()
+                            : _selectedPage == CommunityCard.pigPurchasePage
+                            ? CommunityCurrencyPage()
+                            : _selectedPage == CommunityCard.taskPage
+                            ? CommunityTaskPage()
+                            : _selectedPage == CommunityCard.addPage
+                            ? CommunityTicketPage()
+                            : const SizedBox.expand(),
+                      ),
                     ),
                   ],
                 ),

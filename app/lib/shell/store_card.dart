@@ -15,6 +15,7 @@ import '../theme/fade_edge.dart';
 import '../theme/fg_ui.dart';
 import '../theme/grid.dart';
 import '../theme/motion.dart';
+import '../theme/fade_switch.dart';
 import '../theme/palette.dart';
 import '../theme/scroll_behavior.dart';
 import '../theme/spacing.dart';
@@ -206,6 +207,28 @@ class StoreCard extends StatefulWidget {
   State<StoreCard> createState() => _StoreCardState();
 }
 
+/// 商店列表的滚动位置跨卡片卸载保存。离开商店去其它主页面时 StoreCard 会被
+/// 销毁，实例字段一起丢失；这里让详情页返回/历史回退仍能回到原浏览位置。
+class _StoreScrollMemory {
+  static double? detailReturnOffset;
+  static double? listOffset;
+  static double searchReturnOffset = 0;
+  static String searchText = '';
+  static double? wishlistOffset;
+  static double? cartOffset;
+  static double? upcomingOffset;
+
+  static void clear() {
+    detailReturnOffset = null;
+    listOffset = null;
+    searchReturnOffset = 0;
+    searchText = '';
+    wishlistOffset = null;
+    cartOffset = null;
+    upcomingOffset = null;
+  }
+}
+
 class _StoreCardState extends State<StoreCard>
     with SingleTickerProviderStateMixin {
   final TextEditingController _search = TextEditingController();
@@ -236,15 +259,42 @@ class _StoreCardState extends State<StoreCard>
 
   /// 搜索/筛选会话：进商品详情时搜索页被卸载，但会话留在这里不被销毁，
   /// 返回后原样恢复搜索词、筛选条件与两列滚动位置；退出搜索页才清除。
-  final StoreSearchSession _searchSession = StoreSearchSession();
+  /// 搜索会话同样跨卸载保存：从搜索结果进详情、再切到其它主页面后返回，
+  /// 筛选项与结果列进度仍在，不会突然变成空搜索。
+  static final StoreSearchSession _sharedSearchSession = StoreSearchSession();
+  final StoreSearchSession _searchSession = _sharedSearchSession;
+
+  /// 愿望单 / 购物车 / 日历右列的内部列表各有独立 controller，进详情时
+  /// 随页面卸载而销毁。位置保存在这里，重建时由 restoreOffsetProvider 读回，
+  /// 避免从商品详情返回后回到列表最上面。
+  double? _wishlistOffset;
+  double? _cartOffset;
+  double? _upcomingOffset;
 
   late final bool Function() _backCallback = _handleBack;
 
   /// 由 AppShell 历史回退调用：把本卡恢复到指定导航快照。
   void applyNav(StoreNav nav) {
     if (!mounted) return;
+    // 从商品详情返回时走本地返回同款路径：_closeDetail 会倒放一镜到底动画，
+    // 并把列表恢复到进入详情前的滚动位置。直接改 _detailId 会同时丢掉两者。
+    final leavingDetail = _detailId != null && nav.detailId == null;
+    if (leavingDetail) {
+      _closeDetail();
+      if (_selectedPage != nav.section || _searchOpen != nav.searchOpen) {
+        setState(() {
+          _selectedPage = nav.section;
+          _searchOpen = nav.searchOpen;
+        });
+      }
+      return;
+    }
     _removeTransition();
     _detailOrigin = null;
+    // 历史回退把当前页重新变回详情时，实例字段可能已因卸载而丢失。
+    if (_detailId == null && nav.detailId != null) {
+      _detailReturnOffset = _StoreScrollMemory.detailReturnOffset;
+    }
     setState(() {
       _selectedPage = nav.section;
       _searchOpen = nav.searchOpen;
@@ -258,6 +308,16 @@ class _StoreCardState extends State<StoreCard>
     StoreCard.homeRevision.addListener(_resetHome);
     StoreCard._backHandler = _backCallback;
     StoreCard._navInstance = this;
+    // 先恢复跨卸载保存的浏览位置，再让 FgScrollController 在首帧按 provider
+    // 读回；顺序反了会把位置写成 null，详情页返回后只能从头开始。
+    _detailReturnOffset = _StoreScrollMemory.detailReturnOffset;
+    _restoreListOffset = _StoreScrollMemory.listOffset;
+    _searchReturnOffset = _StoreScrollMemory.searchReturnOffset;
+    _wishlistOffset = _StoreScrollMemory.wishlistOffset;
+    _cartOffset = _StoreScrollMemory.cartOffset;
+    _upcomingOffset = _StoreScrollMemory.upcomingOffset;
+    _search.text = _StoreScrollMemory.searchText;
+    _search.addListener(_rememberSearchText);
     // 挂载时应用可能由历史回退预设的快照（此时本实例尚未 build）。
     applyNav(StoreCard._nav);
     // 列表滚动时同步保存位置：从详情返回后用户又滚到别处，再次进出详情
@@ -271,6 +331,11 @@ class _StoreCardState extends State<StoreCard>
   void _rememberListOffset() {
     if (_detailId != null || _searchOpen || !_scroll.hasClients) return;
     _restoreListOffset = _scroll.position.pixels;
+    _StoreScrollMemory.listOffset = _restoreListOffset;
+  }
+
+  void _rememberSearchText() {
+    _StoreScrollMemory.searchText = _search.text;
   }
 
   /// 顶栏搜索图标 → 搜索框：同帧切页，位置与宽度由 AnimatedPositioned
@@ -278,7 +343,10 @@ class _StoreCardState extends State<StoreCard>
   void _openSearch() {
     if (_searchOpen) return;
     NavHistory.recordStep();
-    if (_scroll.hasClients) _searchReturnOffset = _scroll.position.pixels;
+    if (_scroll.hasClients) {
+      _searchReturnOffset = _scroll.position.pixels;
+      _StoreScrollMemory.searchReturnOffset = _searchReturnOffset;
+    }
     setState(() => _searchOpen = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _searchOpen) _searchFocus.requestFocus();
@@ -293,6 +361,7 @@ class _StoreCardState extends State<StoreCard>
     _search.clear();
     _searchSession.reset();
     _restoreListOffset = _searchReturnOffset;
+    _StoreScrollMemory.listOffset = _restoreListOffset;
     setState(() => _searchOpen = false);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _scroll.hasClients) {
@@ -312,6 +381,7 @@ class _StoreCardState extends State<StoreCard>
     _scroll.resetToOffset(0);
     _detailReturnOffset = null;
     _restoreListOffset = null;
+    _StoreScrollMemory.clear();
     _detailId = null;
     if (!wasSearch && _selectedPage == StoreCard.pageLabels.first) return;
     setState(() => _selectedPage = StoreCard.pageLabels.first);
@@ -326,7 +396,7 @@ class _StoreCardState extends State<StoreCard>
   Rect? _cardRect() {
     final render = context.findRenderObject();
     if (render is! RenderBox || !render.hasSize) return null;
-    return render.localToGlobal(Offset.zero) & render.size;
+    return globalBoxRect(render);
   }
 
   void _removeTransition() {
@@ -455,7 +525,9 @@ class _StoreCardState extends State<StoreCard>
     // 列表此刻仍挂载，先记下用户真正所在的位置；详情卸载列表时不需要
     // 保留恢复目标，返回时再写回，避免愿望单/购物车误用首页的位置。
     if (_scroll.hasClients) _detailReturnOffset = _scroll.position.pixels;
+    _StoreScrollMemory.detailReturnOffset = _detailReturnOffset;
     _restoreListOffset = null;
+    _StoreScrollMemory.listOffset = null;
     _detailOrigin = origin;
     final target = _cardRect();
     if (target == null || origin.rect.isEmpty || FgMotion.instant) {
@@ -471,8 +543,24 @@ class _StoreCardState extends State<StoreCard>
     );
   }
 
+  /// 商品详情页左上角的返回：回到进入详情前的商店子页（如热销榜），不是
+  /// 固定回商店首页。外壳会同时丢弃详情之后产生的全部历史记录，使下一次
+  /// 顶栏全局返回回到该商店子页的上一步。
+  void _backFromDetail() {
+    if (!mounted || _detailId == null) return;
+    // 外壳负责恢复来源快照并同步历史栈；外壳不可用时至少本地关闭详情，
+    // 保留当前子页和浏览位置，不再强行跳回商店首页。
+    if (!NavHistory.leaveStoreDetail()) _closeDetail();
+  }
+
   void _closeDetail() {
-    _restoreListOffset = _detailReturnOffset;
+    final returnOffset = _detailReturnOffset ??
+        _StoreScrollMemory.detailReturnOffset ??
+        _StoreScrollMemory.listOffset ??
+        _restoreListOffset;
+    _restoreListOffset = returnOffset;
+    _StoreScrollMemory.detailReturnOffset = null;
+    _StoreScrollMemory.listOffset = returnOffset;
     _detailReturnOffset = null;
     final origin = _detailOrigin;
     _detailOrigin = null;
@@ -529,9 +617,9 @@ class _StoreCardState extends State<StoreCard>
     }
     _removeTransition();
     _scroll.removeListener(_rememberListOffset);
+    _search.removeListener(_rememberSearchText);
     _searchFocus.dispose();
     _search.dispose();
-    _searchSession.revision.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -609,38 +697,48 @@ class _StoreCardState extends State<StoreCard>
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           _buildHeaderRow(),
+                          // 标签栏（上一行）固定不动；只有标签栏以下的内容区随
+                          // 子页/搜索态切换做淡入淡出。详情页走独立分支，不在此列。
                           Expanded(
-                            child: _searchOpen
-                                ? StoreSearch(
-                                    query: _search,
-                                    session: _searchSession,
-                                    onOpenDetail: _openDetail,
-                                  )
-                                : LayoutBuilder(
-                                    builder: (context, constraints) => FgScrollFade(
-                                      controller: _scroll,
-                                      builder: (controller) => ClipRect(
-                                        child: SingleChildScrollView(
-                                          controller: controller,
-                                          // 愿望单/购物车只有左列网格滚动；外层连带分割线/右列整体锁死。
-                                          physics:
-                                              _selectedPage ==
-                                                      StoreCard.wishlistPage ||
-                                                  _selectedPage ==
-                                                      StoreCard.cartPage
-                                              ? const NeverScrollableScrollPhysics()
-                                              : const FgScrollPhysics(),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.stretch,
-                                            children: _buildScrollContent(
-                                              constraints.maxHeight,
+                            child: FgFadeSwitch(
+                              switchKey: _searchOpen ? 'search' : _selectedPage,
+                              child: _searchOpen
+                                  ? StoreSearch(
+                                      query: _search,
+                                      session: _searchSession,
+                                      onOpenDetail: _openDetail,
+                                    )
+                                  : LayoutBuilder(
+                                      builder: (context, constraints) =>
+                                          FgScrollFade(
+                                        controller: _scroll,
+                                        // 个人日历外层固定不滚、恰好占满视口，
+                                        // 浮点误差会让 extentAfter>1 误触发底部虚化。
+                                        enabled:
+                                            _selectedPage != StoreCard.pageLabels[3],
+                                        builder: (controller) => ClipRect(
+                                          child: SingleChildScrollView(
+                                            controller: controller,
+                                            // 愿望单/购物车只有左列网格滚动；外层连带分割线/右列整体锁死。
+                                            physics:
+                                                _selectedPage ==
+                                                        StoreCard.wishlistPage ||
+                                                    _selectedPage ==
+                                                        StoreCard.cartPage
+                                                ? const NeverScrollableScrollPhysics()
+                                                : const FgScrollPhysics(),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.stretch,
+                                              children: _buildScrollContent(
+                                                constraints.maxHeight,
+                                              ),
                                             ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
+                            ),
                           ),
                         ],
                       ),
@@ -720,6 +818,11 @@ class _StoreCardState extends State<StoreCard>
         StoreCalendarPage(
           onOpenDetail: _openDetail,
           viewportHeight: viewportHeight - FgSpacing.gap,
+          restoreOffset: () => _upcomingOffset,
+          onOffsetChanged: (offset) {
+            _upcomingOffset = offset;
+            _StoreScrollMemory.upcomingOffset = offset;
+          },
         ),
       );
     }
@@ -730,6 +833,11 @@ class _StoreCardState extends State<StoreCard>
         StoreWishlistPage(
           onOpenDetail: _openDetail,
           viewportHeight: viewportHeight - FgSpacing.gap,
+          restoreOffset: () => _wishlistOffset,
+          onOffsetChanged: (offset) {
+            _wishlistOffset = offset;
+            _StoreScrollMemory.wishlistOffset = offset;
+          },
         ),
       );
     }
@@ -739,6 +847,11 @@ class _StoreCardState extends State<StoreCard>
         StoreCartPage(
           onOpenDetail: _openDetail,
           viewportHeight: viewportHeight - FgSpacing.gap,
+          restoreOffset: () => _cartOffset,
+          onOffsetChanged: (offset) {
+            _cartOffset = offset;
+            _StoreScrollMemory.cartOffset = offset;
+          },
         ),
       );
     }
@@ -758,7 +871,8 @@ class _StoreCardState extends State<StoreCard>
           selected: false,
           slotWidth: StoreCard.rowItemHeight,
           slotHeight: FgGrid.cell * 1.5,
-          onTap: () => NavHistory.goBack(),
+          // 回到进入详情前的商店子页，并清理详情之后的历史记录。
+          onTap: _backFromDetail,
         ),
         const Spacer(),
         // 活动名是异步加载的：详情页数据到了先用它，未到时从商店商品列表按 id 取。
@@ -874,6 +988,8 @@ class _StoreCardState extends State<StoreCard>
                           // 走 _selectPage 统一压栈，保证浏览器式返回能回到上一页签。
                           _detailReturnOffset = null;
                           _restoreListOffset = null;
+                          _StoreScrollMemory.detailReturnOffset = null;
+                          _StoreScrollMemory.listOffset = null;
                           _selectPage(label);
                         },
                       ),
@@ -948,6 +1064,9 @@ class _StoreCardState extends State<StoreCard>
     if (page == _selectedPage) return;
     NavHistory.recordStep();
     _scroll.resetToOffset(0);
+    _restoreListOffset = null;
+    _StoreScrollMemory.detailReturnOffset = null;
+    _StoreScrollMemory.listOffset = null;
     setState(() => _selectedPage = page);
   }
 

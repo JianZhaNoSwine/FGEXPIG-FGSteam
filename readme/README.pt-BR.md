@@ -1,132 +1,97 @@
-# FGEXPIG Official
+# FGSteam V4
 
-> [简体中文](../README.md) | [繁體中文](README.zh-Hant.md) | [English](README.en.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Français](README.fr.md) | [Italiano](README.it.md) | [Deutsch](README.de.md) | [Español](README.es-ES.md) | Português | [Русский](README.ru.md) | [Polski](README.pl.md)
+> [简体中文](../README.md) ｜ [繁體中文](README.zh-Hant.md) ｜ [English](README.en.md) ｜ [日本語](README.ja.md) ｜ [한국어](README.ko.md) ｜ [Français](README.fr.md) ｜ [Italiano](README.it.md) ｜ [Deutsch](README.de.md) ｜ [Español](README.es-ES.md) ｜ Português ｜ [Русский](README.ru.md) ｜ [Polski](README.pl.md)
 
-Tudo sobre cada evento de cada ano, reunido em um só lugar: informações dos eventos, conquistas, análises, presença, recursos, agendas, além de posts, comentários e emojis.
+O FGSteam V4 está pronto. Todos os recursos do dia a dia estão presentes e vamos continuar corrigindo problemas e adicionando novos recursos.
 
 | | |
 | --- | --- |
-| Download | <https://fgexpig.cc/> ｜ [GitHub Releases](https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website/releases) |
-| Nuvem | [Quark](https://pan.quark.cn/s/d773597aa021?pwd=4J1F) (código `4J1F`) ｜ [Lanzou](https://www.ilanzou.com/s/YyOdlzI6) (código `jzdz`) |
-| Código-fonte | <https://github.com/JianZhaNoSwine/FGEXPIG-Official-Website> |
-| Sistema | Windows 10 / 11 (x64) |
+| Site oficial | <https://fgexpig.cc/> |
+| Página do projeto | <https://github.com/JianZhaNoSwine/FGEXPIG-FGSteam> |
+| Sistema | Windows 10 / 11 (64 bits) |
+| Idiomas | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
 
 ---
 
-## 1. Instalação e inicialização
+## 1. Começando
 
-1. Baixe o instalador e clique em «Instalar» até o fim — você pode escolher onde instalar.
-2. Abra o FGEXPIG: primeiro ele baixa e verifica os recursos (o progresso aparece na parte de baixo), depois entra no **menu principal** com o slideshow de papéis de parede.
-3. O menu principal tem quatro botões: **Main Story** (abrir o site), **Website** (site oficial), **GitHub Repository**, **Exit**.
-4. Clique em **Main Story**: a animação de abertura é reproduzida e depois abre a página inicial. Para voltar ao menu, escolha «Sair para o menu» no menu do canto superior direito.
+- Baixe o instalador e siga as instruções. Você pode escolher livremente o local de instalação.
+- Ao abrir o aplicativo, uma animação de boas-vindas aparece e depois a tela principal.
+- Os quatro botões no centro da barra superior são **Loja**, **Biblioteca**, **Comunidade** e **Plugins**. À esquerda estão Voltar, FGSteam, Element e Message; à direita, minimizar, maximizar e fechar.
+- Recomendamos entrar na sua conta: biblioteca, amigos, mensagens, lista de desejos e carrinho ficam salvos na sua conta.
+- Sem entrar na conta, você só pode ver a Biblioteca. Entre para usar todos os recursos.
 
----
+## 2. A janela e a tela
 
-## 2. Divisão da tela
+- Arraste a faixa no topo para mover a janela.
+- Arraste qualquer um dos quatro cantos para aumentar ou diminuir a janela mantendo a proporção. As bordas não mudam o tamanho.
+- Os botões no canto superior direito maximizam ou restauram a janela. O tamanho e o estado são lembrados na próxima abertura.
+- Se a conexão cair, aparece uma camada semitransparente com uma animação em looping. Você não consegue usar o aplicativo nesse momento, mas ainda pode mover a janela. A camada desaparece automaticamente quando a conexão volta.
+- As páginas mudam com uma transição suave e as bordas das listas com rolagem desaparecem naturalmente.
 
-| Posição | Conteúdo |
-| --- | --- |
-| Canto superior esquerdo | A música em reprodução: capa + título |
-| Parte superior central | Três abas: **Loja**, **Recursos**, **Em alta** |
-| Canto superior direito | Botão de menu (Configurações, Sair para o menu), Minimizar, Fechar |
-| Parte inferior | Uma fileira de ícones de eventos, como um mostrador: o selecionado fica um pouco maior |
+## 3. Loja
 
----
+![Loja](images/store.png)
 
-## 3. As três abas
+- A Loja tem quatro abas: **Início**, **Mais vendidos**, **Promoções e eventos** e **Calendário pessoal**.
+- O início mostra um carrossel de recomendações e os cards de todas as atividades. Toque em um card para ver os detalhes.
+- A página de detalhes mostra nome, data de lançamento, etiquetas, descrição, cada versão e conteúdo extra, preços e descontos, e os códigos de compartilhamento dos mapas.
+- Para um jogo que você já possui, a etiqueta de preço mostra **OWNED** em vez do preço e do desconto.
+- Os três botões redondos à direita são Busca, Lista de desejos e Carrinho. A busca filtra por nome, desenvolvedor, publicadora, preço e desconto, e pode mostrar apenas os jogos que você possui ou ocultá-los.
+- Jogos gratuitos são adicionados diretamente à biblioteca. Jogos pagos vão primeiro para o carrinho e são pagos juntos. Os saldos aparecem em moedas porco e pedras porco.
 
-### Loja (página do evento)
-- **Detalhes**: nome em chinês, desenvolvedor, publicadora, data de lançamento, tags, número de versões; cada versão e conteúdo adicional com nome, preço e todos os códigos de mapa.
-- **Conquistas**: coloridas por raridade — Bronze, Prata, Ouro, Platina, Roxo-dourado, Iridescente; eventos com grupos de troféus mostram primeiro uma visão geral.
-- **Análises**: notas das publicações (coloridas pela nota, com a distribuição); clique para ler a análise completa; quando o evento é dividido em original / remaster / DLC, use as setas esquerda e direita para passar de página.
+## 4. Biblioteca
 
-### Recursos
-- **Navegar / Visualizador**: clique em um item à esquerda e a imagem grande aparece à direita.
-- **Agenda**: o calendário marca os dias com compromissos; abaixo, cada item é listado em ordem, com tempos relativos como «Hoje» e «3 dias atrás».
+![Biblioteca](images/library.png)
 
-### Em alta
-- **Títulos**: campo de busca + chips de palavras-chave, com a lista de posts abaixo.
-- **Conteúdo / Comentários**: leia o texto do post.
+- A fileira de ícones embaixo representa as atividades coletadas. Toque em um para trocar; o papel de parede e a música mudam junto. Você também pode usar a roda do mouse, arrastar para os lados ou clicar nas setas.
+- À esquerda há quatro cards: Conquistas, Agenda, Novidades e Iniciar jogo. Toque em um para expandir e ver tudo.
+  - **Conquistas**: os troféus conquistados, agrupados por raridade.
+  - **Agenda**: próximas datas e horários de atualização.
+  - **Novidades**: as publicações mais recentes da comunidade.
+  - **Iniciar jogo**: nomes dos mapas e códigos de compartilhamento, prontos para copiar.
+- Você pode organizar coleções próprias apenas com as atividades que possui. A coleção padrão mostra tudo.
 
----
+## 5. Comunidade e amigos
 
-## 4. Trocar de evento
+![Comunidade](images/community.png)
 
-Cada quadradinho embaixo é um evento; ao selecioná-lo, o papel de parede, a música e o conteúdo das três abas mudam juntos.
+- A Comunidade tem três abas: **Início**, **Classificações** e **Tarefas e recompensas**.
+- As classificações incluem Mapas populares, Quem mais fala e Jogadores mais ricos, e são atualizadas regularmente.
+- Tarefas e recompensas mostra o que você pode fazer e quais recompensas pode receber.
 
-| Entrada | Ação |
-| --- | --- |
-| Mouse | Roda para cima/baixo, arrastar com o botão pressionado, ou clicar nos ícones das laterais |
-| Teclado | `A` evento anterior / `D` próximo |
-| Controle | `LT` / `RT` (Xbox), `L2` / `R2` (PlayStation) |
+![Amigos](images/chat.png)
 
-Quando há muitos eventos, pressione `Espaço` para abrir a **Central de atividades** e filtrar por ano ou desenvolvedor.
+- O painel de amigos à direita mostra avatar, título e status online de cada amigo.
+- Toque em um amigo para abrir a conversa, digite uma mensagem e pressione Enviar. Mensagens novas chegam na hora e as não lidas aparecem marcadas ao lado do avatar.
+- Quando a conversa com esse amigo já está aberta, as mensagens novas aparecem diretamente e a marcação de não lida some sozinha.
 
----
+## 6. Plugins
 
-## 5. Música
+![Plugins](images/plugins.png)
 
-- Clique na capa no canto superior esquerdo: reproduzir / pausar; arraste o anel ao redor da capa: retroceder / avançar.
-- Cada evento tem sua própria música, trocada automaticamente com o evento.
-- Clique no título da faixa para ir direto à aba «Áudio» das configurações e ajustar o volume.
+- A página de Plugins tem duas abas: **Início dos plugins** e **Minijogos**.
+- Os plugins instalados aparecem com nome e autor. Você pode removê-los quando não precisar mais.
+- Os minijogos abrem diretamente pela aba, sem instalação adicional.
 
----
+## 7. Registro de atualizações e caixa de entrada
 
-## 6. Janela
+![Atualizações](images/updates.png)
 
-A proporção e o tamanho da janela são fixos: não dá para mudar arrastando as bordas:
+- **Element** na barra superior abre o registro de atualizações: cada versão aparece como um elemento da tabela periódica, com a versão atual, a data e as informações do sistema embaixo.
+- **Message** abre sua caixa de entrada pessoal para avisos e mensagens com recompensas.
+- O aplicativo verifica se existe uma versão mais nova e oferece baixá-la e instalá-la.
 
-| Configuração | Valores |
-| --- | --- |
-| Proporção da janela | 16:9 / 16:10 |
-| Tamanho da janela | Muito pequeno / Pequeno / Médio / Grande / Muito grande |
+## 8. Conta e preferências
 
-Mude com as setas esquerda e direita em «Configurações → Interface». No canto superior direito da janela ficam os botões Minimizar e Fechar.
+- O menu FGSteam oferece entrar ou trocar de conta, idioma de exibição, fortuna do dia e ajustes de música.
+- Doze idiomas estão disponíveis. A troca vale imediatamente e sua escolha é lembrada.
+- Os ajustes de música permitem mantê-la apenas na página atual ou tocá-la em todas as páginas.
+- A fortuna do dia mostra uma dica diária e você pode ativar um lembrete se quiser.
 
----
+## 9. Dicas úteis
 
-## 7. Configurações
-
-Pressione `I`, ou abra pelo menu do canto superior direito.
-
-| Categoria | Conteúdo |
-| --- | --- |
-| Interface | Proporção da janela, tamanho da janela, brilho, desfoque, luz imersiva (níveis 0–3) |
-| Controles | Atalhos personalizados: clique em uma caixa e pressione uma tecla nova; se repetir, ela troca com a antiga |
-| Áudio | Volume principal, volume dos minijogos |
-| Fonte | Quatro fontes: clique para pré-visualizar e trocar na hora |
-| Idioma | 简体中文, 繁體中文, English, 日本語, 한국어, Français, Italiano, Deutsch, Español, Português, Русский, Polski |
-| Apoie | QR codes de WeChat / Alipay / PayPal |
-
----
-
-## 8. Atalhos
-
-| Tecla | Ação |
-| --- | --- |
-| `A` / `D` | Evento anterior / próximo |
-| `Q` / `E` | Aba anterior / próxima |
-| `X` | Reproduzir ou pausar a música |
-| `Z` / `C` | Retroceder / avançar a música |
-| `Espaço` | Central de atividades |
-| `V` | Registro de atualizações |
-| `Tab` | Mostrar / ocultar HUD |
-| `I` | Configurações |
-| `Esc` | Voltar / fechar a página atual |
-
-Conecte um controle e os ícones dos botões se adaptam automaticamente a Xbox ou PlayStation; também é possível trocar manualmente nas configurações.
-
----
-
-## 9. Dicas
-
-- Você pode navegar por todos os materiais dos eventos; comentários e alguns dados aparecem só em parte.
-- Textos longos nos cards são reduzidos a uma linha com reticências; passe o mouse para rolar.
-- Idioma, brilho, fonte, volume, atalhos e tamanho da janela ficam salvos: na próxima vez tudo estará como você deixou.
-- O título da janela é sempre «FGEXPIG» e o ícone da barra de tarefas é aquele porco verde. Pois é: como criador deste site e deste aplicativo, gosto de usar a fantasia do porco verde no Fall Guys, então você provavelmente já viu a superstar porco verde no jogo.
-
----
-
-Todas as imagens e textos foram reunidos pelo jogador de Fall Guys «煎炸的豬», apenas para os fãs consultarem e trocarem ideias.
-Todas as músicas e recursos de terceiros vêm de diversos outros jogos e são apenas citados aqui.
-Copyright do site © 煎炸的豬 (apenas o trabalho de desenvolvimento; todos os recursos de terceiros citados ficam de fora, por exemplo a animação de abertura de Resident Evil Requiem, a animação de interface de Assassin's Creed Shadows e as músicas de fundo de diversos jogos).
+- O botão Voltar percorre as páginas visitadas, uma por uma. Ao voltar de um detalhe de produto, você retorna à página da Loja de onde veio e mantém sua posição na lista.
+- Todo o seu conteúdo pessoal fica na sua conta e permanece depois de entrar novamente.
+- Listas longas podem ser roladas; textos muito longos são mostrados com reticências.
+- As imagens e os textos do aplicativo foram reunidos por « 煎炸的豬 » para que os jogadores possam ver e compartilhar. Materiais de outros jogos são citados apenas como referência.

@@ -1,10 +1,9 @@
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import '../help/app_time.dart';
+import '../net/api_client.dart';
+import '../net/static_cache.dart';
 
 /// 商品详情页购买卡片：一个版本一条，数据直读 shop_items（kind=version），
 /// 不复用首页的「展示版本」聚合结果，避免名称/价格/折扣串版。
@@ -83,19 +82,10 @@ abstract final class StoreDetailData {
     isReleased.value = true;
     reviews.value = const <ReviewItem>[];
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return;
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
 
       final encoded = Uri.encodeComponent(activityId);
       for (final base in bases) {
@@ -251,22 +241,6 @@ abstract final class StoreDetailData {
     return value > 0 && value < 100 ? value : null;
   }
 
-  static Future<List<dynamic>?> _get(String uri, String key) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final request = await client.getUrl(Uri.parse(uri));
-      request.headers.set('apikey', key);
-      request.headers.set('Authorization', 'Bearer $key');
-      final response = await request.close();
-      if (response.statusCode != 200) return null;
-      return jsonDecode(await utf8.decoder.bind(response).join())
-          as List<dynamic>;
-    } catch (_) {
-      return null;
-    } finally {
-      client.close();
-    }
-  }
+  static Future<List<dynamic>?> _get(String uri, String key) async =>
+      StaticCache.rows(uri, key);
 }

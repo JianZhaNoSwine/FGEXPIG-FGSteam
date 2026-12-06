@@ -126,8 +126,15 @@ abstract final class NavHistory {
   /// 浏览器式返回（弹栈并恢复）。
   static VoidCallback? back;
 
+  /// 商品详情页左上角返回：回到进入详情前的商店页，并丢弃详情之后产生的
+  /// 所有历史记录（含其它主页面），使下一次全局返回回到该商店页的上一步。
+  static bool Function()? backFromStoreDetail;
+
   static NavSnapshot? captureNow() => capture?.call();
   static void restoreTo(NavSnapshot snapshot) => restore?.call(snapshot);
   static void recordStep() => record?.call();
   static void goBack() => back?.call();
+
+  /// 返回 true 表示外壳已处理；false 时调用方应退回本地关闭详情。
+  static bool leaveStoreDetail() => backFromStoreDetail?.call() ?? false;
 }

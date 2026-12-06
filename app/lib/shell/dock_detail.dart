@@ -128,7 +128,7 @@ class _DockDetailState extends State<DockDetail> {
     final box =
         _renameFieldKey.currentContext?.findRenderObject() as RenderBox?;
     if (box != null) {
-      final rect = box.localToGlobal(Offset.zero) & box.size;
+      final rect = globalBoxRect(box);
       if (rect.contains(event.position)) return;
     }
     _setName(editing, _rename.text);

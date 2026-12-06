@@ -1,8 +1,7 @@
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+import '../net/api_client.dart';
+import '../net/static_cache.dart';
 
 /// 单个成就明细（来自只读表 211_library_achievements）。
 class AchievementItem {
@@ -46,20 +45,11 @@ abstract final class AchievementStore {
 
   static Future<void> load(String activityId) async {
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return;
 
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
 
       for (final base in bases) {
         final raw = await _get(
@@ -84,33 +74,12 @@ abstract final class AchievementStore {
     String key,
     String activityId,
   ) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final uri = Uri.parse(url).replace(
-        queryParameters: <String, String>{
-          'select': 'group_name,name,description,rarity,earned,sort_order',
-          'activity_id': 'eq.$activityId',
-          'order': 'sort_order',
-        },
-      );
-      final request = await client.getUrl(uri);
-      request.headers.set('apikey', key);
-      request.headers.set('Authorization', 'Bearer $key');
-      final response = await request.close().timeout(
-        const Duration(seconds: 20),
-      );
-      final text = await response.transform(utf8.decoder).join();
-      if (response.statusCode != HttpStatus.ok) return null;
-      final decoded = jsonDecode(text);
-      return decoded is List
-          ? decoded.whereType<Map<String, dynamic>>().toList(growable: false)
-          : null;
-    } catch (_) {
-      return null;
-    } finally {
-      client.close(force: true);
-    }
-  }
-}
+    final uri = Uri.parse(url).replace(
+      queryParameters: <String, String>{
+        'select': 'group_name,name,description,rarity,earned,sort_order',
+        'activity_id': 'eq.$activityId',
+        'order': 'sort_order',
+      },
+    );
+    return StaticCache.rows(uri.toString(), key);
+  }}

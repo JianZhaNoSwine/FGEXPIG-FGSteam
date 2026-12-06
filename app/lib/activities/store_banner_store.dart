@@ -1,11 +1,10 @@
-import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import '../help/app_time.dart';
+import '../net/api_client.dart';
+import '../net/static_cache.dart';
 
 /// 商店横幅优先级：今日推出 > 广告 > 即将推出 > 现已推出。
 /// 与旧客户端一致：即将推出为日程前 1 天，今日推出为当天，现已推出为后 1~2 天。
@@ -98,19 +97,11 @@ abstract final class StoreBannerStore {
 
   static Future<void> load() async {
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      StaticCache.listen('banner', load);
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return;
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
 
       for (final base in bases) {
         final adRows = await _get(
@@ -255,26 +246,5 @@ abstract final class StoreBannerStore {
   static Future<List<Map<String, dynamic>>?> _get(
     String url,
     String key,
-  ) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final request = await client.getUrl(Uri.parse(url));
-      request.headers.set('apikey', key);
-      request.headers.set('Authorization', 'Bearer $key');
-      final response = await request.close().timeout(
-        const Duration(seconds: 20),
-      );
-      if (response.statusCode != HttpStatus.ok) return null;
-      final text = await response.transform(utf8.decoder).join();
-      final decoded = jsonDecode(text);
-      if (decoded is! List) return null;
-      return decoded.whereType<Map<String, dynamic>>().toList();
-    } catch (_) {
-      return null;
-    } finally {
-      client.close(force: true);
-    }
-  }
+  ) async => StaticCache.rows(url, key);
 }

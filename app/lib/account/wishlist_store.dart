@@ -1,14 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import '../activities/store_carousel_store.dart';
 import '../help/app_time.dart';
 import '../shell/app_toast.dart';
 import 'auth_store.dart';
+import '../net/api_client.dart';
 
 /// 愿望单一项：表里有自编号 / 用户名 / 活动名 / 加入时间戳，
 /// 卡片所需的活动元信息由 wishlist_list 联表一并返回。
@@ -240,18 +239,10 @@ abstract final class WishlistStore {
     Map<String, Object?> payload,
   ) async {
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return null;
-      final bases = <String>[
-            (config['url'] as String? ?? '').trim(),
-            (config['fallback_url'] as String? ?? '').trim(),
-          ]
-          .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-          .where((base) => base.isNotEmpty)
-          .toList();
+      final bases = spec?.$2 ?? const <String>[];
       for (final base in bases) {
         final result = await _post('$base/rest/v1/rpc/$function', key, payload);
         if (result != null) return result;
@@ -266,26 +257,5 @@ abstract final class WishlistStore {
     String url,
     String key,
     Map<String, Object?> payload,
-  ) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final request = await client.postUrl(Uri.parse(url));
-      request.headers.set('apikey', key);
-      request.headers.set('Authorization', 'Bearer $key');
-      // 活动名含中文：必须在 Content-Type 里带 charset，并显式写 UTF-8 字节。
-      // 单独设 charset 头无效，Dart HttpClient 仍按 Latin-1 处理 request.write()。
-      request.headers.set('Content-Type', 'application/json; charset=utf-8');
-      request.add(utf8.encode(jsonEncode(payload)));
-      final response = await request.close().timeout(const Duration(seconds: 20));
-      if (response.statusCode != HttpStatus.ok) return null;
-      final decoded = jsonDecode(await utf8.decoder.bind(response).join());
-      return decoded is Map<String, dynamic> ? decoded : null;
-    } catch (_) {
-      return null;
-    } finally {
-      client.close(force: true);
-    }
-  }
+  ) async => ApiClient.postJson(url, payload, key: key);
 }

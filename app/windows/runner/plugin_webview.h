@@ -29,8 +29,12 @@ class PluginWebView {
 
   bool Ensure(HWND parent);
   void Show(const std::wstring& path, int x, int y, int width, int height,
-            double scale);
+            double scale, double ui_scale);
   void SetAlpha(double alpha);
+  // While the offline overlay is active, force the native WebView transparent
+  // and ignore Dart-side alpha updates, otherwise this sibling HWND would stay
+  // above the Flutter overlay and remain interactive.
+  void SetOffline(bool offline);
   void Hide();
   // Evaluate a JavaScript expression in the current page (used to deliver
   // host protocol replies back into plugin pages).
@@ -40,6 +44,7 @@ class PluginWebView {
   void OnEnvironmentCreated(HRESULT result, ICoreWebView2Environment* env);
   void OnControllerCreated(HRESULT result, ICoreWebView2Controller* controller);
   void EnsureLayeredChild();
+  void ApplyAlpha();
   void ApplyBounds();
   void NavigatePending();
 
@@ -68,6 +73,13 @@ class PluginWebView {
   int width_ = 0;
   int height_ = 0;
   double scale_ = 1.0;
+  // Flutter canvas scale; keeps the rounded corners proportional when the
+  // app window is larger than the base canvas.
+  double ui_scale_ = 1.0;
+  // Last alpha requested by Dart. While offline only the effective alpha is
+  // forced to zero; reconnect restores it without interrupting animations.
+  double last_alpha_ = 0.0;
+  bool offline_ = false;
 };
 
 #endif  // RUNNER_PLUGIN_WEBVIEW_H_

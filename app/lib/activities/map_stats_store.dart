@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import '../help/app_time.dart';
 import '../i18n/i18n.dart';
+import '../net/api_client.dart';
 
 /// 地图统计行：三项原始值与点赞率/赞踩比由客户端按统一接口结果计算回传；
 /// 地图流行榜跑分改由客户端按四项新口径计算，不再使用服务端 score。
@@ -237,19 +236,13 @@ abstract final class MapStatsStore {
 
   static Future<void> _ensureConfig() async {
     if (_configKey.isNotEmpty) return;
-    final config = jsonDecode(await rootBundle.loadString('assets/supabase.json')) as Map<String, dynamic>;
-    _configKey = '${config['anon_key'] ?? ''}';
-    _bases = <String>[
-      '${config['url'] ?? ''}',
-      '${config['fallback_url'] ?? ''}',
-    ].map((base) => base.trim().replaceAll(RegExp(r'/+$'), '')).where((base) => base.isNotEmpty).toList();
+    final spec = await ApiClient.config();
+    if (spec == null) return;
+    _configKey = spec.$1;
+    _bases = spec.$2;
   }
 
-  static Map<String, String> get _headers => <String, String>{
-    'apikey': _configKey,
-    'Authorization': 'Bearer $_configKey',
-    'Content-Type': 'application/json; charset=utf-8',
-  };
+
 
   static Future<void> _work() async {
     if (_working || _bases.isEmpty || _configKey.isEmpty) return;
@@ -324,9 +317,7 @@ abstract final class MapStatsStore {
 
   static Future<Map<String, dynamic>> _fetchCode(String code) async {
     const api = 'https://api2.fallguysdb.info/api/creative/';
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
+    final client = ApiClient.http;
     try {
       final request = await client.getUrl(Uri.parse('$api$code.json'));
       request.headers.set('Cache-Control', 'no-store');
@@ -369,30 +360,24 @@ abstract final class MapStatsStore {
     } catch (_) {
       return <String, dynamic>{'code': code, 'status': 'network'};
     } finally {
-      client.close(force: true);
+      
     }
   }
 
-  static Future<Map<String, dynamic>?> _callFunction(String name, Map<String, dynamic> body) async {
+  static Future<Map<String, dynamic>?> _callFunction(
+    String name,
+    Map<String, dynamic> body,
+  ) async {
     for (final base in _bases) {
-      try {
-        final client = HttpClient()
-          ..userAgent = 'FGSteam/1.0'
-          ..connectionTimeout = const Duration(seconds: 8);
-        final request = await client.postUrl(Uri.parse('$base/functions/v1/$name'));
-        _headers.forEach(request.headers.set);
-        request.add(utf8.encode(jsonEncode(body)));
-        final response = await request.close().timeout(const Duration(seconds: 20));
-        final text = await response.transform(utf8.decoder).join();
-        client.close(force: true);
-        if (response.statusCode != HttpStatus.ok) continue;
-        final decoded = jsonDecode(text);
-        if (decoded is Map<String, dynamic>) return decoded;
-      } catch (_) {}
+      final result = await ApiClient.postJson(
+        '$base/functions/v1/$name',
+        body,
+        key: _configKey,
+      );
+      if (result != null) return result;
     }
     return null;
   }
-
   static Future<List<Map<String, dynamic>>?> _fetchAll(String base, String table, String columns) async {
     const pageSize = 1000;
     final all = <Map<String, dynamic>>[];
@@ -408,23 +393,6 @@ abstract final class MapStatsStore {
     return all;
   }
 
-  static Future<List<Map<String, dynamic>>?> _fetchPage(String uri) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final request = await client.getUrl(Uri.parse(uri));
-      request.headers.set('apikey', _configKey);
-      request.headers.set('Authorization', 'Bearer $_configKey');
-      final response = await request.close().timeout(const Duration(seconds: 20));
-      if (response.statusCode != HttpStatus.ok) return null;
-      final decoded = jsonDecode(await response.transform(utf8.decoder).join());
-      if (decoded is! List) return null;
-      return decoded.whereType<Map<String, dynamic>>().toList();
-    } catch (_) {
-      return null;
-    } finally {
-      client.close(force: true);
-    }
-  }
+  static Future<List<Map<String, dynamic>>?> _fetchPage(String uri) async =>
+      ApiClient.getRows(uri, _configKey);
 }

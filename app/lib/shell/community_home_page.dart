@@ -5,7 +5,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/services.dart';
 
 import '../activities/activity_cache.dart';
 import '../activities/store_carousel_store.dart';
@@ -18,6 +17,8 @@ import '../theme/palette.dart';
 import '../theme/scroll_behavior.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
+import '../net/api_client.dart';
+import '../net/static_cache.dart';
 
 /// 社区首页的一张图片资源。
 ///
@@ -80,18 +81,10 @@ abstract final class CommunityPictureStore {
   static Future<Map<String, List<Map<String, String>>>> _fetchResourceOrder() async {
     const empty = <String, List<Map<String, String>>>{};
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return empty;
-      final bases = <String>[
-            (config['url'] as String? ?? '').trim(),
-            (config['fallback_url'] as String? ?? '').trim(),
-          ]
-          .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-          .where((base) => base.isNotEmpty)
-          .toList();
+      final bases = spec?.$2 ?? const <String>[];
       for (final base in bases) {
         final rows = await _getRows(
           '$base/rest/v1/311_commu_resources'
@@ -119,25 +112,8 @@ abstract final class CommunityPictureStore {
     return empty;
   }
 
-  static Future<List<dynamic>?> _getRows(String url, String key) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final request = await client.getUrl(Uri.parse(url));
-      request.headers.set('apikey', key);
-      request.headers.set('Authorization', 'Bearer $key');
-      final response = await request.close();
-      if (response.statusCode != 200) return null;
-      final decoded = jsonDecode(await response.transform(utf8.decoder).join());
-      return decoded is List<dynamic> ? decoded : null;
-    } catch (_) {
-      return null;
-    } finally {
-      client.close();
-    }
-  }
-
+  static Future<List<dynamic>?> _getRows(String url, String key) async =>
+      StaticCache.rows(url, key);
   static Future<void> load([List<StoreProduct>? products]) async {
     final root = ActivityCache.root;
     if (root == null) {
@@ -1363,20 +1339,14 @@ class _StripFadeState extends State<_StripFade> with TickerProviderStateMixin {
     builder: (context, child) {
       final leftStop = _extent * _leftAnim.value;
       final rightStop = _extent * _rightAnim.value;
-      return ShaderMask(
-        shaderCallback: (bounds) => LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [
-            _leftAnim.value > 0 ? Colors.transparent : Colors.white,
-            Colors.white,
-            Colors.white,
-            _rightAnim.value > 0 ? Colors.transparent : Colors.white,
-          ],
-          stops: [0.0, leftStop, 1.0 - rightStop, 1.0],
-        ).createShader(bounds),
-        blendMode: BlendMode.dstIn,
-        child: child,
+      return FgEdgeFadeMask(
+        // 与全局滚动虚化共用同一套遮罩/外扩逻辑，保证左右/上下强度一致。
+        direction: Axis.horizontal,
+        leadingStop: leftStop,
+        trailingStop: rightStop,
+        leadingFade: _leftAnim.value > 0,
+        trailingFade: _rightAnim.value > 0,
+        child: child!,
       );
     },
     child: widget.child,

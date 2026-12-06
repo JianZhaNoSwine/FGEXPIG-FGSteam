@@ -6,128 +6,7 @@ import '../theme/spacing.dart';
 import '../theme/typography.dart';
 import 'app_version.dart';
 import 'changelog_store.dart';
-
-/// 元素英文名（索引 = 原子序数 - 1），用于生成版本名 FGSteam V4 `Name`。
-const List<String> _elementNames = [
-  'Hydrogen',
-  'Helium',
-  'Lithium',
-  'Beryllium',
-  'Boron',
-  'Carbon',
-  'Nitrogen',
-  'Oxygen',
-  'Fluorine',
-  'Neon',
-  'Sodium',
-  'Magnesium',
-  'Aluminium',
-  'Silicon',
-  'Phosphorus',
-  'Sulfur',
-  'Chlorine',
-  'Argon',
-  'Potassium',
-  'Calcium',
-  'Scandium',
-  'Titanium',
-  'Vanadium',
-  'Chromium',
-  'Manganese',
-  'Iron',
-  'Cobalt',
-  'Nickel',
-  'Copper',
-  'Zinc',
-  'Gallium',
-  'Germanium',
-  'Arsenic',
-  'Selenium',
-  'Bromine',
-  'Krypton',
-  'Rubidium',
-  'Strontium',
-  'Yttrium',
-  'Zirconium',
-  'Niobium',
-  'Molybdenum',
-  'Technetium',
-  'Ruthenium',
-  'Rhodium',
-  'Palladium',
-  'Silver',
-  'Cadmium',
-  'Indium',
-  'Tin',
-  'Antimony',
-  'Tellurium',
-  'Iodine',
-  'Xenon',
-  'Caesium',
-  'Barium',
-  'Lanthanum',
-  'Cerium',
-  'Praseodymium',
-  'Neodymium',
-  'Promethium',
-  'Samarium',
-  'Europium',
-  'Gadolinium',
-  'Terbium',
-  'Dysprosium',
-  'Holmium',
-  'Erbium',
-  'Thulium',
-  'Ytterbium',
-  'Lutetium',
-  'Hafnium',
-  'Tantalum',
-  'Tungsten',
-  'Rhenium',
-  'Osmium',
-  'Iridium',
-  'Platinum',
-  'Gold',
-  'Mercury',
-  'Thallium',
-  'Lead',
-  'Bismuth',
-  'Polonium',
-  'Astatine',
-  'Radon',
-  'Francium',
-  'Radium',
-  'Actinium',
-  'Thorium',
-  'Protactinium',
-  'Uranium',
-  'Neptunium',
-  'Plutonium',
-  'Americium',
-  'Curium',
-  'Berkelium',
-  'Californium',
-  'Einsteinium',
-  'Fermium',
-  'Mendelevium',
-  'Nobelium',
-  'Lawrencium',
-  'Rutherfordium',
-  'Dubnium',
-  'Seaborgium',
-  'Bohrium',
-  'Hassium',
-  'Meitnerium',
-  'Darmstadtium',
-  'Roentgenium',
-  'Copernicium',
-  'Nihonium',
-  'Flerovium',
-  'Moscovium',
-  'Livermorium',
-  'Tennessine',
-  'Oganesson',
-];
+import 'element_names.dart';
 
 /// 元素周期表中的一个格子。row/col 为标准周期表坐标（0 起）。
 class _Element {
@@ -139,7 +18,7 @@ class _Element {
   final int col;
 }
 
-/// 完整 118 元素周期表数据。第 N 号元素对应版本代号 4.NNN。
+/// 完整 118 元素周期表数据。版本号按元素的原子序数标识。
 const List<_Element> _elements = [
   // 周期 1
   _Element(1, 'H', 0, 0), _Element(2, 'He', 0, 17),
@@ -214,7 +93,7 @@ const List<_Element> _elements = [
 ];
 
 /// 更新日志页的元素周期表：可点击每个已分配功能的格子，选中（含默认）变粉色。
-/// 每个元素对应一个功能块，当前版本为氪（36），默认选中。
+/// 每个元素对应一个功能块，当前版本为砹（85），默认选中。
 const Set<int> _assignedElements = {
   1,
   2,
@@ -326,9 +205,7 @@ class _PeriodicTableState extends State<PeriodicTable> {
 
   /// 前三行空白区：显示当前选中元素对应版本的更新日志。
   Widget _buildChangelogPanel() {
-    final name = _selected >= 1 && _selected <= _elementNames.length
-        ? _elementNames[_selected - 1]
-        : 'Unknown';
+    final name = elementNameOf(_selected);
     final notes = ChangelogStore.forElement(_selected);
     final versionName = notes?.title ?? 'FGSteam V4 $name';
     final lines = notes?.lines ?? const <String>[];

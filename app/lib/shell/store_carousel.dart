@@ -25,7 +25,7 @@ abstract final class StoreArtKeys {
   static Rect? rectOf(GlobalKey key) {
     final render = key.currentContext?.findRenderObject();
     if (render is! RenderBox || !render.hasSize) return null;
-    return render.localToGlobal(Offset.zero) & render.size;
+    return globalBoxRect(render);
   }
 }
 
@@ -373,7 +373,7 @@ class _CarouselCardState extends State<_CarouselCard> {
   StoreDetailOrigin _origin() {
     final render = _artKey.currentContext?.findRenderObject();
     final rect = (render is RenderBox && render.hasSize)
-        ? render.localToGlobal(Offset.zero) & render.size
+        ? globalBoxRect(render)
         : Rect.zero;
     return StoreDetailOrigin(
       rect: rect,

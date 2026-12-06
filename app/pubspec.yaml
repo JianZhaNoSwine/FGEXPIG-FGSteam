@@ -69,6 +69,7 @@ flutter:
   assets:
     - assets/opening/
     - assets/rail/
+    - assets/loading.gif
     - assets/supabase.json
 
   fonts:

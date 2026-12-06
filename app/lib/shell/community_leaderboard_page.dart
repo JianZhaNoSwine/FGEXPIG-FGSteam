@@ -494,18 +494,15 @@ class _LeaderRow extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  // 同数据合并行会列出全部地图名；用 scaleDown 保证单行内
-                  // 全部名字可见，不再退化为「等 N 张」。
-                  child: FittedBox(
-                    alignment: Alignment.centerLeft,
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      row.name,
-                      softWrap: false,
-                      style: FgText.regular(
-                        fontSize: FgType.small,
-                        color: Palette.text,
-                      ),
+                  // 同数据合并行会列出全部地图名：统一按单行省略号显示，
+                  // 全局 Text 默认启用 marquee，Windows 悬停时横向滚动完整内容。
+                  child: Text(
+                    row.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: FgText.regular(
+                      fontSize: FgType.small,
+                      color: Palette.text,
                     ),
                   ),
                 ),

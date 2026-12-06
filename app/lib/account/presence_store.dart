@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter/services.dart';
 
 import 'auth_store.dart';
+import '../net/api_client.dart';
+import '../net/server_heartbeat.dart';
 
 /// 在线状态：与云端 friend_list 返回的 presence 字符串一致。
 /// - online：app 处于最前台（窗口有焦点）
@@ -40,6 +40,7 @@ abstract final class PresenceStore {
 
   static Timer? _timer;
   static String _state = 'offline';
+  static int _beatGeneration = 0;
 
   /// 当前本机上报的状态（'online'/'away'/'offline'）。
   static String get state => _state;
@@ -70,20 +71,31 @@ abstract final class PresenceStore {
   }
 
   static Future<void> _beat() async {
+    final generation = ++_beatGeneration;
     final token = AuthStore.token;
     if (token == null || token.isEmpty) return;
-    await _rpc('presence_heartbeat', <String, Object?>{
-      'p_token': token,
-      'p_presence': _state,
-    });
-    // 上报在途期间若切了号/登出，补一次旧令牌 offline，
-    // 避免迟到的心跳把已经切走的账号重新点亮。
-    final current = AuthStore.token;
-    if (current != null && current.isNotEmpty && current != token) {
-      await _rpc('presence_heartbeat', <String, Object?>{
+    var reachable = false;
+    try {
+      final first = await _rpc('presence_heartbeat', <String, Object?>{
         'p_token': token,
-        'p_presence': 'offline',
+        'p_presence': _state,
       });
+      if (first != null) reachable = true;
+      // 上报在途期间若切了号/登出，补一次旧令牌 offline，
+      // 避免迟到的心跳把已经切走的账号重新点亮。
+      final current = AuthStore.token;
+      if (current != null && current.isNotEmpty && current != token) {
+        final second = await _rpc('presence_heartbeat', <String, Object?>{
+          'p_token': token,
+          'p_presence': 'offline',
+        });
+        if (second != null) reachable = true;
+      }
+    } finally {
+      // 登录态的断网遮罩直接复用这次心跳结果；过期心跳不覆盖新结果。
+      if (generation == _beatGeneration) {
+        ServerHeartbeat.reportPresence(reachable);
+      }
     }
   }
 
@@ -92,19 +104,10 @@ abstract final class PresenceStore {
     Map<String, Object?> payload,
   ) async {
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return null;
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
       for (final base in bases) {
         final result = await _post('$base/rest/v1/rpc/$function', key, payload);
         if (result != null) return result;
@@ -122,9 +125,7 @@ abstract final class PresenceStore {
     // 避免单次 SSL/网络抖动让状态停在旧值。
     final body = utf8.encode(jsonEncode(payload));
     for (var attempt = 0; attempt < 2; attempt++) {
-      final client = HttpClient()
-        ..userAgent = 'FGSteam/1.0'
-        ..connectionTimeout = const Duration(seconds: 8);
+      final client = ApiClient.http;
       try {
         final request = await client.postUrl(Uri.parse(url));
         request.headers.set('apikey', key);
@@ -136,12 +137,14 @@ abstract final class PresenceStore {
           const Duration(seconds: 20),
         );
         await response.transform(utf8.decoder).join();
-        if (response.statusCode != HttpStatus.ok) continue;
+        // 4xx 说明服务端可达（可能是令牌/权限问题），只是断网判定应视为在线；
+        // 5xx 与连接异常才继续尝试备用地址。
+        if (response.statusCode >= 500) continue;
         return <String, dynamic>{'ok': true};
       } catch (_) {
         // 重试一次。
       } finally {
-        client.close(force: true);
+        
       }
     }
     return null;

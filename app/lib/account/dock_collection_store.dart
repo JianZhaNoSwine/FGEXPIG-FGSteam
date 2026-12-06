@@ -1,13 +1,11 @@
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import '../theme/palette.dart';
 import '../activities/activity_catalog.dart';
 import '../activities/activity_store.dart';
 import 'auth_store.dart';
+import '../net/api_client.dart';
 
 /// 底栏合集：第一项「默认」不入库，展示当前底栏 9 个活动；
 /// 其余为账号自定义合集，走云端 RPC `dock_collections_get/save`。
@@ -318,19 +316,10 @@ abstract final class DockCollectionStore {
 
   static Future<(String, List<String>)?> _config() async {
     try {
-      final config = jsonDecode(
-        await rootBundle.loadString('assets/supabase.json'),
-      ) as Map<String, dynamic>;
-      final key = config['anon_key'] as String? ?? '';
+      final spec = await ApiClient.config();
+      final key = spec?.$1 ?? '';
       if (key.isEmpty) return null;
-      final bases =
-          <String>[
-                (config['url'] as String? ?? '').trim(),
-                (config['fallback_url'] as String? ?? '').trim(),
-              ]
-              .map((base) => base.replaceAll(RegExp(r'/+$'), ''))
-              .where((base) => base.isNotEmpty)
-              .toList();
+      final bases = spec?.$2 ?? const <String>[];
       return (key, bases);
     } catch (_) {
       return null;
@@ -341,32 +330,5 @@ abstract final class DockCollectionStore {
     String url,
     String key,
     Map<String, Object?> payload,
-  ) async {
-    final client = HttpClient()
-      ..userAgent = 'FGSteam/1.0'
-      ..connectionTimeout = const Duration(seconds: 8);
-    try {
-      final request = await client.postUrl(Uri.parse(url));
-      request.headers.set('apikey', key);
-      request.headers.set('Authorization', 'Bearer $key');
-      request.headers.set('Content-Type', 'application/json; charset=utf-8');
-      request.add(utf8.encode(jsonEncode(payload)));
-      final response = await request.close().timeout(
-        const Duration(seconds: 20),
-      );
-      final text = await response.transform(utf8.decoder).join();
-      if (response.statusCode != HttpStatus.ok) return null;
-      final decoded = jsonDecode(text);
-      if (decoded is Map<String, dynamic>) return decoded;
-      // PostgREST 对部分 jsonb 返回值会包一层数组。
-      if (decoded is List && decoded.isNotEmpty && decoded.first is Map) {
-        return decoded.first as Map<String, dynamic>;
-      }
-      return null;
-    } catch (_) {
-      return null;
-    } finally {
-      client.close(force: true);
-    }
-  }
+  ) async => ApiClient.postJson(url, payload, key: key);
 }

@@ -593,3 +593,80 @@ update public."411_plugins_list" set id = 3 where code = 'jfes110game';
 update public."411_plugins_list" set id = 4 where code = 'livetip';
 update public."411_plugins_list" set id = 5 where code = 'gacha';
 select setval(pg_get_serial_sequence('public."411_plugins_list"', 'id'), 5, true);
+
+-- 固化表版本清单：客户端缓存层一次请求比对 revision，只下载变化的表。
+-- 触发器覆盖所有写入方（导入脚本、SQL Editor、后台维护），避免漏改版本号。
+create table if not exists public."018_core_revisions" (
+  table_name text primary key,
+  revision text not null,
+  updated_at timestamptz not null default now()
+);
+alter table public."018_core_revisions" enable row level security;
+drop policy if exists "public read core_revisions" on public."018_core_revisions";
+create policy "public read core_revisions" on public."018_core_revisions" for select using (true);
+grant select on public."018_core_revisions" to anon, authenticated;
+
+create or replace function public.touch_core_revision()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public."018_core_revisions" (table_name, revision, updated_at)
+  values (tg_table_name, to_char(clock_timestamp() at time zone 'UTC', 'YYYYMMDDHH24MISSUS'), now())
+  on conflict (table_name) do update
+    set revision = excluded.revision, updated_at = now();
+  return null;
+end $$;
+
+create or replace function public.static_snapshot()
+returns jsonb language sql stable set search_path = public as $$
+  select jsonb_build_object(
+    '111_shop_activities', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from "111_shop_activities" t), '[]'::jsonb),
+    '112_shop_price', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from "112_shop_price" t), '[]'::jsonb),
+    '113_shop_content', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from "113_shop_content" t), '[]'::jsonb),
+    '114_shop_ads', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from "114_shop_ads" t), '[]'::jsonb),
+    '115_shop_awards', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from "115_shop_awards" t), '[]'::jsonb),
+    '116_shop_reviews', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from "116_shop_reviews" t), '[]'::jsonb),
+    '017_core_versions', coalesce((select jsonb_agg(to_jsonb(t) order by t.version) from "017_core_versions" t), '[]'::jsonb),
+    '211_library_achievements', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from "211_library_achievements" t), '[]'::jsonb),
+    '221_library_schedules', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from "221_library_schedules" t), '[]'::jsonb),
+    '241_library_codes', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from "241_library_codes" t), '[]'::jsonb),
+    '311_commu_resources', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from "311_commu_resources" t), '[]'::jsonb)
+  );
+$$;
+grant execute on function public.static_snapshot() to anon, authenticated;
+
+drop trigger if exists trg_revision_111 on "111_shop_activities";
+create trigger trg_revision_111 after insert or update or delete on "111_shop_activities" for each statement execute function public.touch_core_revision();
+drop trigger if exists trg_revision_112 on "112_shop_price";
+create trigger trg_revision_112 after insert or update or delete on "112_shop_price" for each statement execute function public.touch_core_revision();
+drop trigger if exists trg_revision_113 on "113_shop_content";
+create trigger trg_revision_113 after insert or update or delete on "113_shop_content" for each statement execute function public.touch_core_revision();
+drop trigger if exists trg_revision_114 on "114_shop_ads";
+create trigger trg_revision_114 after insert or update or delete on "114_shop_ads" for each statement execute function public.touch_core_revision();
+drop trigger if exists trg_revision_115 on "115_shop_awards";
+create trigger trg_revision_115 after insert or update or delete on "115_shop_awards" for each statement execute function public.touch_core_revision();
+drop trigger if exists trg_revision_116 on "116_shop_reviews";
+create trigger trg_revision_116 after insert or update or delete on "116_shop_reviews" for each statement execute function public.touch_core_revision();
+drop trigger if exists trg_revision_017 on "017_core_versions";
+create trigger trg_revision_017 after insert or update or delete on "017_core_versions" for each statement execute function public.touch_core_revision();
+drop trigger if exists trg_revision_211 on "211_library_achievements";
+create trigger trg_revision_211 after insert or update or delete on "211_library_achievements" for each statement execute function public.touch_core_revision();
+drop trigger if exists trg_revision_221 on "221_library_schedules";
+create trigger trg_revision_221 after insert or update or delete on "221_library_schedules" for each statement execute function public.touch_core_revision();
+drop trigger if exists trg_revision_241 on "241_library_codes";
+create trigger trg_revision_241 after insert or update or delete on "241_library_codes" for each statement execute function public.touch_core_revision();
+drop trigger if exists trg_revision_311 on "311_commu_resources";
+create trigger trg_revision_311 after insert or update or delete on "311_commu_resources" for each statement execute function public.touch_core_revision();
+
+insert into public."018_core_revisions" (table_name, revision) values
+  ('111_shop_activities', '0'),
+  ('112_shop_price', '0'),
+  ('113_shop_content', '0'),
+  ('114_shop_ads', '0'),
+  ('115_shop_awards', '0'),
+  ('116_shop_reviews', '0'),
+  ('017_core_versions', '0'),
+  ('211_library_achievements', '0'),
+  ('221_library_schedules', '0'),
+  ('241_library_codes', '0'),
+  ('311_commu_resources', '0')
+on conflict (table_name) do nothing;

@@ -1,4 +1,7 @@
 # FGSteam Windows build wrapper.
+# Release builds stamp the current timestamp as the internal version in both
+# VERSION and lib/help/app_version.dart, so every build produces a distinct
+# version and installer name. Database records are maintained separately.
 # Builds the Flutter Windows target and then permanently removes the build
 # leftovers that the Flutter/Dart toolchain sends to the Recycle Bin.
 # Only files whose ORIGINAL path is under the app build dir, the ephemeral
@@ -12,11 +15,32 @@ param(
     [switch]$SkipRecycleCleanup
 )
 
+$ErrorActionPreference = 'Stop'
+
 $flutter = 'C:\src\flutter\bin\flutter.bat'
 $appDir = 'C:\Users\Hachi\Documents\fgexpig\app'
 $buildPrefixes = @('C:\Users\Hachi\Documents\fgexpig\app\build\', 'C:\Users\Hachi\Documents\fgexpig\app\dev\build\')
 $ephemeralPrefixes = @('C:\Users\Hachi\Documents\fgexpig\app\windows\flutter\ephemeral\', 'C:\Users\Hachi\Documents\fgexpig\app\dev\windows\flutter\ephemeral\')
 $stamp = 'C:\src\flutter\bin\cache\engine.stamp'
+
+if ($Mode -eq 'release') {
+    $versionStamp = Get-Date -Format 'yyyyMMddHHmmss'
+    $versionFile = Join-Path $appDir 'VERSION'
+    $dartVersionFile = Join-Path $appDir 'lib\help\app_version.dart'
+    $utf8NoBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
+    [System.IO.File]::WriteAllText($versionFile, $versionStamp, $utf8NoBom)
+    $dart = [System.IO.File]::ReadAllText($dartVersionFile)
+    $stamped = [regex]::Replace(
+        $dart,
+        "(static const String code = ')[0-9]{14}(';)",
+        ('${1}' + $versionStamp + '${2}')
+    )
+    if ([string]::IsNullOrEmpty($stamped) -or $stamped -eq $dart) {
+        throw "Unable to stamp AppVersion.code in $dartVersionFile"
+    }
+    [System.IO.File]::WriteAllText($dartVersionFile, $stamped, $utf8NoBom)
+    Write-Host "=== Stamped internal version $versionStamp ==="
+}
 
 Write-Host "=== Building Windows $Mode ==="
 Push-Location $appDir

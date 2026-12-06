@@ -21,6 +21,8 @@ import '../app.dart';
 import '../help/changelog_store.dart';
 import '../theme/palette.dart';
 import '../theme/typography.dart';
+import '../net/static_cache.dart';
+import '../shell/server_disconnected_overlay.dart';
 
 enum _OpeningPhase { open, video, menu, app }
 
@@ -83,6 +85,8 @@ class _StartupRootState extends State<StartupRoot>
     super.initState();
     _channel.setMethodCallHandler(_onNativeCall);
     unawaited(LiquidGlassWidgets.initialize());
+    // 固化表 revision 在后台比对，界面先用上一版本地缓存，不等网络。
+    StaticCache.prewarm();
     unawaited(ActivityStore.load().catchError((_) {}));
     unawaited(_authLoad.catchError((_) {}));
     // 壁纸全在本地缓存，首帧后再扫描并预解码，避免开屏视频结束后
@@ -433,6 +437,9 @@ class _StartupRootState extends State<StartupRoot>
                 ),
               ),
             ),
+          // 断网遮罩置于最顶层：开屏、登录与主界面都被同一层覆盖，
+          // 恢复连接后由心跳自动撤销。
+          const Positioned.fill(child: ServerDisconnectedOverlay()),
         ],
       ),
     );

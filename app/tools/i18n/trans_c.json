@@ -1935,5 +1935,18 @@
     "ru": "Награда получена",
     "zh-hant": "獎勵已領取",
     "pl": "Nagroda odebrana"
+  },
+  "周数": {
+    "ja": "週数",
+    "en": "Weeks",
+    "fr": "Semaines",
+    "it": "Settimane",
+    "de": "Wochen",
+    "es": "Semanas",
+    "ko": "주수",
+    "pt": "Semanas",
+    "ru": "Недели",
+    "zh-hant": "週數",
+    "pl": "Tygodnie"
   }
 }
