@@ -2,10 +2,12 @@ import 'dart:io';
 
 import '../theme/fg_ui.dart';
 
+import 'package:flutter/services.dart';
 import 'package:window_manager/legacy.dart';
 
 import '../account/account_menu.dart';
 import '../account/message_store.dart';
+import '../local_settings.dart';
 import '../theme/palette.dart';
 import '../theme/typography.dart';
 
@@ -14,6 +16,17 @@ const double kTopBarHeight = 56;
 /// 顶栏里真正属于「标签栏」的高度：返回 / FGSteam / Element / Message
 /// 与窗口按钮所在的那一行。最大化时只有这一行贴顶，下面不再保留空白。
 const double kTopBarCaptionHeight = 32;
+
+/// 顶栏关闭按钮：Windows 下走原生 quit（内部 PostMessage WM_CLOSE），
+/// 确保窗口销毁前能同步上报 offline；其他平台回退到 windowManager.close()。
+void _closeAppWindow() {
+  if (Platform.isWindows) {
+    const MethodChannel('fgsteam/audio').invokeMethod<void>('quit');
+  } else {
+    windowManager.close();
+  }
+}
+
 
 /// FGSteam / Element / Message 三个顶栏标签格共用的固定宽度。
 /// 三者都固定英文、不参与翻译；更新日志入口独立为 Element 标签。
@@ -34,6 +47,7 @@ class TopBar extends StatelessWidget {
     required this.onOpenChangelog,
     required this.onOpenMessage,
     required this.onOpenLogin,
+    required this.onToggleStealth,
   });
 
   final bool maximized;
@@ -43,6 +57,7 @@ class TopBar extends StatelessWidget {
   final VoidCallback onOpenChangelog;
   final VoidCallback onOpenMessage;
   final VoidCallback onOpenLogin;
+  final VoidCallback onToggleStealth;
 
   static const double _captionHeight = kTopBarCaptionHeight;
 
@@ -100,6 +115,8 @@ class TopBar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // 隐身开关位于最小化左侧：隐身态眼睛带斜线，默认态无斜线。
+                  _StealthButton(onPressed: onToggleStealth),
                   WindowCaptionButton.minimize(
                     brightness: Brightness.dark,
                     onPressed: () => windowManager.minimize(),
@@ -118,7 +135,7 @@ class TopBar extends StatelessWidget {
                     ),
                   WindowCaptionButton.close(
                     brightness: Brightness.dark,
-                    onPressed: () => windowManager.close(),
+                    onPressed: _closeAppWindow,
                   ),
                 ],
               ),
@@ -282,6 +299,113 @@ class _CaptionActionState extends State<_CaptionAction> {
       ),
     );
   }
+}
+
+/// 顶栏隐身开关：隐身态眼睛带斜线，默认态无斜线。
+/// 位置在最小化左侧，沿用原生标题栏按钮的悬停反馈。
+class _StealthButton extends StatefulWidget {
+  const _StealthButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  State<_StealthButton> createState() => _StealthButtonState();
+}
+
+class _StealthButtonState extends State<_StealthButton> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: LocalSettings.stealth,
+      builder: (context, stealth, _) {
+        final color = _hover ? Palette.accent : const Color(0xE6FFFFFF);
+        return MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: Semantics(
+            label: stealth ? '退出隐身' : '开启隐身',
+            button: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: widget.onPressed,
+              child: Container(
+                width: 40,
+                height: kTopBarCaptionHeight,
+                alignment: Alignment.center,
+                color: _hover ? Palette.chatWhiteGlass : Colors.transparent,
+                child: CustomPaint(
+                  size: const Size(16, 16),
+                  painter: _EyePainter(color: color, slash: stealth),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// 线性眼睛图标：杏仁轮廓 + 瞳孔；隐身态叠一条带挖空的斜线。
+class _EyePainter extends CustomPainter {
+  const _EyePainter({required this.color, required this.slash});
+
+  final Color color;
+  final bool slash;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..color = color
+      ..strokeWidth = 1.15
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+    final halfWidth = size.width * 0.44;
+    final rise = size.height * 0.29;
+
+    // 杏仁形上下两条弧线，左右端点汇合。
+    final eye = Path()
+      ..moveTo(cx - halfWidth, cy)
+      ..quadraticBezierTo(cx, cy - rise * 2, cx + halfWidth, cy)
+      ..quadraticBezierTo(cx, cy + rise * 2, cx - halfWidth, cy)
+      ..close();
+
+    final start = Offset(size.width * 0.1, size.height * 0.92);
+    final end = Offset(size.width * 0.9, size.height * 0.08);
+
+    if (!slash) {
+      canvas.drawPath(eye, paint);
+      canvas.drawCircle(Offset(cx, cy), size.width * 0.15, paint);
+      return;
+    }
+
+    // 斜线穿过时擦除周围的眼睛线条，再叠回斜线本身——图标常用的
+    // 「挖空」画法，避免线条在交点处糊成一团。
+    canvas.saveLayer(Offset.zero & size, Paint());
+    canvas.drawPath(eye, paint);
+    canvas.drawCircle(Offset(cx, cy), size.width * 0.15, paint);
+    canvas.drawLine(
+      start,
+      end,
+      Paint()
+        ..color = color
+        ..strokeWidth = 4.6
+        ..strokeCap = StrokeCap.butt
+        ..blendMode = BlendMode.clear,
+    );
+    canvas.restore();
+    canvas.drawLine(start, end, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _EyePainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.slash != slash;
 }
 
 /// Win11 风格图标（Segoe Fluent Icons 字形）。

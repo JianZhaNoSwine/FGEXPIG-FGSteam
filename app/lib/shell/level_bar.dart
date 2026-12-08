@@ -921,7 +921,7 @@ class _TitleCheckPainter extends CustomPainter {
 /// 黄金会员名字的金色（与 vip3 钻石的金色一致）。
 const Color _vipGoldName = Color(0xFFFFD166);
 
-/// 在线状态色：绿=前台、黄=后台、灰=离线、红=封禁。
+/// 在线状态色：绿=前台、黄=后台、灰=离线（隐身同灰）、红=封禁。
 const Color _presenceAway = Color(0xFFE0A32E);
 const Color _presenceOffline = Palette.muted;
 
@@ -931,6 +931,7 @@ Color _presenceColor(Presence p) => switch (p) {
   Presence.away => _presenceAway,
   Presence.banned => Palette.danger,
   Presence.offline => _presenceOffline,
+  Presence.invisible => _presenceOffline,
 };
 
 Color _presenceTextColor(Presence p) =>
@@ -941,6 +942,7 @@ String _presenceLabel(Presence p) => switch (p) {
   Presence.online => '在线',
   Presence.away => '离开',
   Presence.offline => '离线',
+  Presence.invisible => '隐身',
   Presence.banned => '封禁',
 };
 

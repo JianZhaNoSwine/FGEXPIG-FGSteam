@@ -7,6 +7,7 @@
 #include <flutter/method_channel.h>
 
 #include <memory>
+#include <string>
 
 #include "bg_music_player.h"
 #include "opening_video_player.h"
@@ -39,6 +40,14 @@ class FlutterWindow : public Win32Window {
   // Tracked here instead of relying on window_manager's event bridge, which
   // does not reliably deliver minimize/blur to the app on this runner.
   bool minimized_ = false;
+
+  // Native offline report on WM_CLOSE: Dart passes the current Supabase
+  // endpoint/key/token here, so the report can be sent synchronously before
+  // the Flutter engine is torn down.
+  std::string presence_exit_url_;
+  std::string presence_exit_key_;
+  std::string presence_exit_token_;
+  void SendPresenceExitOffline();
 
   // Activity background music streamed from the official website.
   std::unique_ptr<flutter::MethodChannel<flutter::EncodableValue>>

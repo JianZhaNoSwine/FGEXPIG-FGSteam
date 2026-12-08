@@ -9,11 +9,12 @@ import 'package:flutter/foundation.dart';
 /// ```json
 /// {"friendCollapsed": false, "displayLocale": "en",
 ///  "fortuneOncePerDay": false, "fortuneSilent": false,
-///  "musicGlobal": false, "fortuneLastToastDay": ""}
+///  "musicGlobal": false, "wallpaperVideo": false, "stealth": false,
+///  "fortuneLastToastDay": ""}
 /// ```
-/// 只在启动时读一次，用户改变好友卡展开/收起、显示语言、运势通知或
-/// 音乐作用域时同步写回。最大化是临时态，不记录；退出最大化时按这里
-/// 保存的偏好还原。
+/// 只在启动时读一次，用户改变好友卡展开/收起、显示语言、运势通知、
+/// 音乐作用域或隐身状态时同步写回。最大化是临时态，不记录；退出最大化时
+/// 按这里保存的偏好还原。
 abstract final class LocalSettings {
   static bool friendCollapsed = false;
 
@@ -28,6 +29,14 @@ abstract final class LocalSettings {
 
   /// 音乐作用域：false 只在库存页播放（默认），true 任意页面播放。
   static final ValueNotifier<bool> musicGlobal = ValueNotifier<bool>(false);
+
+  /// 壁纸模式：false 使用静态图片壁纸（默认），true 使用同名视频壁纸。
+  /// 没有对应 mp4 的活动仍显示静态壁纸。
+  static final ValueNotifier<bool> wallpaperVideo = ValueNotifier<bool>(false);
+
+  /// 隐身模式：false 默认（对他人显示在线/离开），true 对他人显示离线。
+  /// 自己在好友卡上显示「隐身」，颜色与离线一致。
+  static final ValueNotifier<bool> stealth = ValueNotifier<bool>(false);
 
   /// 最近一次真正弹出运势通知的业务日，用于「每天只弹一次」判定。
   static String fortuneLastToastDay = '';
@@ -51,6 +60,8 @@ abstract final class LocalSettings {
         fortuneOncePerDay.value = decoded['fortuneOncePerDay'] == true;
         fortuneSilent.value = decoded['fortuneSilent'] == true;
         musicGlobal.value = decoded['musicGlobal'] == true;
+        wallpaperVideo.value = decoded['wallpaperVideo'] == true;
+        stealth.value = decoded['stealth'] == true;
         final day = decoded['fortuneLastToastDay'];
         if (day is String) fortuneLastToastDay = day;
       }
@@ -86,6 +97,16 @@ abstract final class LocalSettings {
     _write();
   }
 
+  static void setWallpaperVideo(bool value) {
+    wallpaperVideo.value = value;
+    _write();
+  }
+
+  static void setStealth(bool value) {
+    stealth.value = value;
+    _write();
+  }
+
   /// 运势通知真正弹出后记录业务日；同一天不重复写盘。
   static void noteFortuneToastShown(String dayKey) {
     if (dayKey.isEmpty || fortuneLastToastDay == dayKey) return;
@@ -106,6 +127,8 @@ abstract final class LocalSettings {
           'fortuneOncePerDay': fortuneOncePerDay.value,
           'fortuneSilent': fortuneSilent.value,
           'musicGlobal': musicGlobal.value,
+          'wallpaperVideo': wallpaperVideo.value,
+          'stealth': stealth.value,
           'fortuneLastToastDay': fortuneLastToastDay,
         }),
       );

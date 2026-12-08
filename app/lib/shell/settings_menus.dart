@@ -7,7 +7,7 @@ import '../theme/fg_ui.dart';
 import '../theme/palette.dart';
 import '../theme/typography.dart';
 
-/// FGSteam 下拉「每日运势」与「音乐媒体」二级面板。
+/// FGSteam 下拉「每日运势」「视频媒体」与「音乐媒体」二级面板。
 /// 与「显示语言」「开发者选项」共用同一套玻璃、尺寸与勾选样式。
 const LiquidGlassSettings _menuGlass = LiquidGlassSettings(
   glassColor: Color(0x33FFFFFF),
@@ -28,6 +28,11 @@ List<String> _fortuneLabels() => <String>[
       I18n.tr('禁用通知音效'),
     ];
 
+List<String> _videoLabels() => <String>[
+      I18n.tr('默认'),
+      I18n.tr('动态'),
+    ];
+
 List<String> _musicLabels() => <String>[
       I18n.tr('默认'),
       I18n.tr('全局'),
@@ -35,6 +40,8 @@ List<String> _musicLabels() => <String>[
 
 double get fortuneSubmenuWidth =>
     FgMenuSpec.widthFor(_fortuneLabels(), trailingWidth: _checkWidth);
+double get videoSubmenuWidth =>
+    FgMenuSpec.widthFor(_videoLabels(), trailingWidth: _checkWidth);
 double get musicSubmenuWidth =>
     FgMenuSpec.widthFor(_musicLabels(), trailingWidth: _checkWidth);
 double get settingsSubmenuHeight => FgMenuSpec.heightFor(2);
@@ -67,6 +74,36 @@ class FortuneSubmenu extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 「视频媒体」二级面板：默认 / 动态互斥，默认使用静态图片壁纸。
+class VideoSubmenu extends StatelessWidget {
+  const VideoSubmenu({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: I18n.locale,
+      builder: (context, _, __) => ValueListenableBuilder<bool>(
+        valueListenable: LocalSettings.wallpaperVideo,
+        builder: (context, video, _) => _panel(
+          width: videoSubmenuWidth,
+          children: <Widget>[
+            _CheckItem(
+              label: I18n.tr('默认'),
+              selected: !video,
+              onTap: () => LocalSettings.setWallpaperVideo(false),
+            ),
+            _CheckItem(
+              label: I18n.tr('动态'),
+              selected: video,
+              onTap: () => LocalSettings.setWallpaperVideo(true),
+            ),
+          ],
         ),
       ),
     );

@@ -11,13 +11,15 @@ import '../theme/palette.dart';
 import '../theme/typography.dart';
 import 'auth_store.dart';
 
-/// FGSteam 下拉菜单文案：账户入口 + 显示语言 + 每日运势 + 音乐媒体 +
-///（仅 fgexpig007）开发者选项。二级面板承载语言、运势通知、音乐作用域
-/// 与网格线开关。更新日志已移入顶栏 Element 标签；修改密码在账户页卡片。
+/// FGSteam 下拉菜单文案：账户入口 + 显示语言 + 每日运势 + 视频媒体 +
+/// 音乐媒体 +（仅 fgexpig007）开发者选项。二级面板承载语言、运势通知、
+/// 壁纸模式、音乐作用域与网格线开关。更新日志已移入顶栏 Element 标签；
+/// 修改密码在账户页卡片。
 String _accountLabel(bool signedIn) =>
     I18n.tr(signedIn ? '切换 FGSteam 账户' : '链接 FGSteam 账户');
 String get _languageLabel => I18n.tr('显示语言');
 String get _fortuneLabel => I18n.tr('每日运势');
+String get _videoLabel => I18n.tr('视频媒体');
 String get _musicLabel => I18n.tr('音乐媒体');
 String get _developerLabel => I18n.tr('开发者选项');
 
@@ -27,6 +29,7 @@ double _menuWidthFor(bool signedIn, bool showDeveloper) {
   final submenuLabels = <String>{
     _languageLabel,
     _fortuneLabel,
+    _videoLabel,
     _musicLabel,
     if (showDeveloper) _developerLabel,
   };
@@ -34,6 +37,7 @@ double _menuWidthFor(bool signedIn, bool showDeveloper) {
     _accountLabel(signedIn),
     _languageLabel,
     _fortuneLabel,
+    _videoLabel,
     _musicLabel,
     if (showDeveloper) _developerLabel,
   ];
@@ -47,9 +51,9 @@ double _menuWidthFor(bool signedIn, bool showDeveloper) {
   return width;
 }
 
-/// 固定 4 项：账户、显示语言、每日运势、音乐媒体；开发者选项按身份追加。
+/// 固定 5 项：账户、显示语言、每日运势、视频媒体、音乐媒体；开发者选项按身份追加。
 double menuHeightFor(bool signedIn, bool showDeveloper) =>
-    FgMenuSpec.heightFor(4 + (showDeveloper ? 1 : 0));
+    FgMenuSpec.heightFor(5 + (showDeveloper ? 1 : 0));
 
 const LiquidGlassSettings _menuGlass = LiquidGlassSettings(
   glassColor: Color(0x33FFFFFF),
@@ -143,6 +147,7 @@ class _AccountMenuState extends State<AccountMenu> {
                 label: _accountLabel(signedIn),
                 languageLabel: _languageLabel,
                 fortuneLabel: _fortuneLabel,
+                videoLabel: _videoLabel,
                 musicLabel: _musicLabel,
                 developerLabel: _developerLabel,
                 showDeveloper: showDeveloper,
@@ -155,6 +160,7 @@ class _AccountMenuState extends State<AccountMenu> {
                     _showLanguage(Offset(left, top), menuWidth),
                 onShowFortune: () =>
                     _showFortune(Offset(left, top), menuWidth),
+                onShowVideo: () => _showVideo(Offset(left, top), menuWidth),
                 onShowMusic: () => _showMusic(Offset(left, top), menuWidth),
                 onShowDeveloper: () =>
                     _showDeveloper(Offset(left, top), menuWidth),
@@ -172,7 +178,7 @@ class _AccountMenuState extends State<AccountMenu> {
   /// 二级面板统一规则：在 fgsteam 面板右侧弹出，空间不足时翻到左侧；
   /// 垂直起点按一级项序号锚定到对应行的顶部，而非整个下拉的最顶端。
   /// [itemIndex] 从 0 起算：账户 0 / 显示语言 1 / 每日运势 2 /
-  /// 音乐媒体 3 / 开发者选项 4。
+  /// 视频媒体 3 / 音乐媒体 4 / 开发者选项 5。
   void _showSubmenu({
     required Offset parentOrigin,
     required double parentWidth,
@@ -228,12 +234,21 @@ class _AccountMenuState extends State<AccountMenu> {
         child: const FortuneSubmenu(),
       );
 
+  void _showVideo(Offset origin, double width) => _showSubmenu(
+        parentOrigin: origin,
+        parentWidth: width,
+        width: videoSubmenuWidth,
+        height: settingsSubmenuHeight,
+        itemIndex: 3,
+        child: const VideoSubmenu(),
+      );
+
   void _showMusic(Offset origin, double width) => _showSubmenu(
         parentOrigin: origin,
         parentWidth: width,
         width: musicSubmenuWidth,
         height: settingsSubmenuHeight,
-        itemIndex: 3,
+        itemIndex: 4,
         child: const MusicSubmenu(),
       );
 
@@ -242,7 +257,7 @@ class _AccountMenuState extends State<AccountMenu> {
         parentWidth: width,
         width: gridSubmenuWidth,
         height: gridSubmenuHeight,
-        itemIndex: 4,
+        itemIndex: 5,
         child: const GridToggleSubmenu(),
       );
 
@@ -287,12 +302,14 @@ class _AccountDropdown extends StatelessWidget {
     required this.label,
     required this.languageLabel,
     required this.fortuneLabel,
+    required this.videoLabel,
     required this.musicLabel,
     required this.developerLabel,
     required this.showDeveloper,
     required this.onOpenLogin,
     required this.onShowLanguage,
     required this.onShowFortune,
+    required this.onShowVideo,
     required this.onShowMusic,
     required this.onShowDeveloper,
   });
@@ -301,12 +318,14 @@ class _AccountDropdown extends StatelessWidget {
   final String label;
   final String languageLabel;
   final String fortuneLabel;
+  final String videoLabel;
   final String musicLabel;
   final String developerLabel;
   final bool showDeveloper;
   final VoidCallback onOpenLogin;
   final VoidCallback onShowLanguage;
   final VoidCallback onShowFortune;
+  final VoidCallback onShowVideo;
   final VoidCallback onShowMusic;
   final VoidCallback onShowDeveloper;
 
@@ -328,6 +347,7 @@ class _AccountDropdown extends StatelessWidget {
               _MenuItem(label: label, onTap: onOpenLogin),
               LanguageSubmenuEntry(label: languageLabel, onTap: onShowLanguage),
               LanguageSubmenuEntry(label: fortuneLabel, onTap: onShowFortune),
+              LanguageSubmenuEntry(label: videoLabel, onTap: onShowVideo),
               LanguageSubmenuEntry(label: musicLabel, onTap: onShowMusic),
               if (showDeveloper)
                 LanguageSubmenuEntry(

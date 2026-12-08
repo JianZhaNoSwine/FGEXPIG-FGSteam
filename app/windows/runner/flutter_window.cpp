@@ -5,6 +5,7 @@
 #include <flutter/standard_method_codec.h>
 
 #include <mmsystem.h>
+#include <winhttp.h>
 
 #include <algorithm>
 #include <cmath>
@@ -315,6 +316,16 @@ bool FlutterWindow::OnCreate() {
           result->Success();
         } else if (method == "osVersion") {
           result->Success(flutter::EncodableValue(DescribeOsVersion()));
+        } else if (method == "configurePresenceExit") {
+          const auto* args = std::get_if<flutter::EncodableMap>(call.arguments());
+          if (args == nullptr) {
+            result->Error("invalid_args", "expected map");
+            return;
+          }
+          presence_exit_url_ = MapString(*args, "url");
+          presence_exit_key_ = MapString(*args, "key");
+          presence_exit_token_ = MapString(*args, "token");
+          result->Success();
         } else {
           result->NotImplemented();
         }
@@ -607,6 +618,98 @@ bool FlutterWindow::OnCreate() {
   return true;
 }
 
+void FlutterWindow::SendPresenceExitOffline() {
+  // WM_CLOSE and WM_DESTROY both funnel here. Keep the token until a 2xx
+  // response arrives so a failed first attempt is retried on window destroy.
+  if (presence_exit_url_.empty() || presence_exit_key_.empty() ||
+      presence_exit_token_.empty()) {
+    return;
+  }
+  const std::string token = presence_exit_token_;
+
+  const std::wstring wide_url = Utf8ToWide(presence_exit_url_);
+  wchar_t host[256] = {};
+  wchar_t path[1024] = {};
+  URL_COMPONENTS parts = {};
+  parts.dwStructSize = sizeof(parts);
+  parts.lpszHostName = host;
+  parts.dwHostNameLength = ARRAYSIZE(host);
+  parts.lpszUrlPath = path;
+  parts.dwUrlPathLength = ARRAYSIZE(path);
+  if (!WinHttpCrackUrl(wide_url.c_str(), 0, 0, &parts)) {
+    OutputDebugStringW(L"[presence] exit: invalid url\n");
+    return;
+  }
+
+  // Follow the system proxy. NO_PROXY silently dropped this report on any
+  // network where Supabase is only reachable through a proxy.
+  HINTERNET session = WinHttpOpen(
+      L"FGSteam", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
+      WINHTTP_NO_PROXY_BYPASS, 0);
+  if (session == nullptr) {
+    OutputDebugStringW(L"[presence] exit: WinHttpOpen failed\n");
+    return;
+  }
+  HINTERNET connection = WinHttpConnect(
+      session, host, parts.nPort,
+      parts.nScheme == INTERNET_SCHEME_HTTPS ? INTERNET_DEFAULT_HTTPS_PORT
+                                             : INTERNET_DEFAULT_HTTP_PORT);
+  if (connection == nullptr) {
+    WinHttpCloseHandle(session);
+    OutputDebugStringW(L"[presence] exit: WinHttpConnect failed\n");
+    return;
+  }
+  const DWORD flags =
+      parts.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0;
+  HINTERNET request = WinHttpOpenRequest(
+      connection, L"POST", path, nullptr, WINHTTP_NO_REFERER,
+      WINHTTP_DEFAULT_ACCEPT_TYPES, flags);
+  if (request == nullptr) {
+    WinHttpCloseHandle(connection);
+    WinHttpCloseHandle(session);
+    OutputDebugStringW(L"[presence] exit: WinHttpOpenRequest failed\n");
+    return;
+  }
+  // DNS/connect/send/receive: give a cold proxy enough time to resolve.
+  WinHttpSetTimeouts(request, 5000, 5000, 5000, 5000);
+  const std::wstring key = Utf8ToWide(presence_exit_key_);
+  const std::wstring headers = L"apikey: " + key + L"\r\n" +
+                               L"Authorization: Bearer " + key + L"\r\n" +
+                               L"Content-Type: application/json\r\n";
+  const std::string body =
+      std::string("{\"p_token\":\"") + token + "\",\"p_presence\":\"offline\"}";
+  bool reported = false;
+  if (WinHttpSendRequest(request, headers.c_str(), static_cast<DWORD>(-1),
+                         reinterpret_cast<LPVOID>(
+                             const_cast<char*>(body.data())),
+                         static_cast<DWORD>(body.size()),
+                         static_cast<DWORD>(body.size()), 0)) {
+    if (WinHttpReceiveResponse(request, nullptr)) {
+      DWORD status = 0;
+      DWORD status_size = sizeof(status);
+      if (WinHttpQueryHeaders(
+              request, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
+              WINHTTP_NO_HEADER_INDEX, &status, &status_size, nullptr) &&
+          status >= 200 && status < 300) {
+        reported = true;
+      } else {
+        OutputDebugStringW(L"[presence] exit: bad status\n");
+      }
+    }
+  } else {
+    OutputDebugStringW(L"[presence] exit: WinHttpSendRequest failed\n");
+  }
+  WinHttpCloseHandle(request);
+  WinHttpCloseHandle(connection);
+  WinHttpCloseHandle(session);
+  if (reported) {
+    // Only drop the credential after a confirmed write; WM_DESTROY will not
+    // resend an already-successful report.
+    presence_exit_token_.clear();
+    OutputDebugStringW(L"[presence] exit: offline reported\n");
+  }
+}
+
 void FlutterWindow::OnMaximizedChanged(bool maximized) {
   if (window_channel_) {
     window_channel_->InvokeMethod(
@@ -715,6 +818,15 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       audio_channel_->InvokeMethod("videoEnded", nullptr);
     }
     return 0;
+  }
+
+  // Send the offline report synchronously before the engine is torn down.
+  // Dart's HTTP request cannot be trusted to finish once WM_CLOSE proceeds.
+  // windowManager.close() may go straight to WM_DESTROY without WM_CLOSE, so
+  // both messages are hooked; the credential is cleared only after a confirmed
+  // write, which prevents a duplicate report while still covering both paths.
+  if (message == WM_CLOSE || message == WM_DESTROY) {
+    SendPresenceExitOffline();
   }
 
   // Presence tracking runs before the Flutter hook: the engine may consume

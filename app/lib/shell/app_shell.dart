@@ -496,6 +496,15 @@ class _AppShellState extends State<AppShell>
 
   // ---- 在线状态：窗口焦点即 app 前后台 ----
 
+  /// 隐身开关：先落本地设置，再立即用新口径重报心跳并刷新好友卡，
+  /// 自己看到 invisible（显示隐身），他人由云端映射为 offline。
+  Future<void> _toggleStealth() async {
+    LocalSettings.setStealth(!LocalSettings.stealth.value);
+    await PresenceStore.refresh();
+    if (!mounted || !AuthStore.signedIn) return;
+    await FriendStore.load();
+  }
+
   @override
   void onWindowFocus() {
     PresenceStore.setForeground();
@@ -518,7 +527,7 @@ class _AppShellState extends State<AppShell>
 
   @override
   void onWindowClose() {
-    // 关闭：尽力立即上报 offline；进程随即退出，来不及则由服务端 90 秒超时兜底。
+    // 关闭：先停心跳，再以单次 2 秒请求上报 offline；来不及则由服务端 30 秒超时兜底。
     PresenceStore.shutdown();
     FriendStore.stopPolling();
     RealtimeClient.stop();
@@ -801,6 +810,7 @@ class _AppShellState extends State<AppShell>
           onOpenChangelog: () => _openPage(AppPage.changelog),
           onOpenMessage: () => _openPage(AppPage.message),
           onOpenLogin: () => setState(() => _loginOpen = true),
+          onToggleStealth: _toggleStealth,
         ),
       ),
     );
@@ -2007,10 +2017,17 @@ class _WindowCanvas extends StatelessWidget {
                 // 否则 SizedBox 会被父级的紧约束改写，缩放就变成了二次拉伸。
                 child: UnconstrainedBox(
                   alignment: Alignment.topLeft,
-                  child: SizedBox(
-                    width: base.width,
-                    height: base.height,
-                    child: child,
+                  // 画布必须有明确边界：最大化且窗口比基准比例更高时，画布垂直
+                  // 居中、下方留白，收起在 top=maxH 的库存详情页会画进留白区，
+                  // 看起来就像库存页下面露出了详情页。这里在基准尺寸处硬裁剪，
+                  // 只截掉溢出画布的内容：壁纸是外层 Stack 的独立子项不受影响，
+                  // 各滚动区虚化的透明端点也在内容内部的 1px 外扩区，不贴画布边。
+                  child: ClipRect(
+                    child: SizedBox(
+                      width: base.width,
+                      height: base.height,
+                      child: child,
+                    ),
                   ),
                 ),
               ),

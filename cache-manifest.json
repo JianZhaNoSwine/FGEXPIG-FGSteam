@@ -7645,10 +7645,22 @@
       "sha256": "2600035bf9e74ed0e17b015cb1635344f8fc7678d67a0b2edc0d1af5e98fa3f2"
     },
     {
+      "path": "wallpaper/JFES110.mp4",
+      "url": "/wallpaper/JFES110.mp4",
+      "size": 13056821,
+      "sha256": "2ac34fb274d10ec583c3c6e46ce6f48676ab3b977c5b6e2510ee81bbafb59727"
+    },
+    {
       "path": "wallpaper/JFES110.webp",
       "url": "/wallpaper/JFES110.webp",
       "size": 2602946,
       "sha256": "8e7d2138f63e5a24c033cc10fc47f7381b994ab0a4fcd1cfaa830947ccb0f133"
+    },
+    {
+      "path": "wallpaper/JFES115.mp4",
+      "url": "/wallpaper/JFES115.mp4",
+      "size": 12978012,
+      "sha256": "44af0bf44bf17897a78d0241a515a4dc44df51643752f4c0bff24f93d5286dfb"
     },
     {
       "path": "wallpaper/JFES115.webp",
@@ -7657,16 +7669,34 @@
       "sha256": "b9b8f29db0079558092b4f9b8c3f26c097d98919a44277c998dd30763200b5af"
     },
     {
+      "path": "wallpaper/JFES120.mp4",
+      "url": "/wallpaper/JFES120.mp4",
+      "size": 12707352,
+      "sha256": "2b49b2b620b864bf0fb081e02fd655434a1197a1157144d5f4be09f316757c5f"
+    },
+    {
       "path": "wallpaper/JFES120.webp",
       "url": "/wallpaper/JFES120.webp",
       "size": 1161386,
       "sha256": "ebb4a0a5a4e4c484453fb474923c1c44c1022d0a243ccb5692ca8977ed5a6053"
     },
     {
+      "path": "wallpaper/JFES130.mp4",
+      "url": "/wallpaper/JFES130.mp4",
+      "size": 12971844,
+      "sha256": "efe7c9d70992c006123746489145f395b792640c6b7ebf071a558aa61baf76c9"
+    },
+    {
       "path": "wallpaper/JFES130.webp",
       "url": "/wallpaper/JFES130.webp",
       "size": 2246572,
       "sha256": "90099928c78bf6e201945f797a0182d8633c5a8bd857f5fc5b994d3151966a52"
+    },
+    {
+      "path": "wallpaper/JFES140.mp4",
+      "url": "/wallpaper/JFES140.mp4",
+      "size": 12984009,
+      "sha256": "daee6ebb6c72196900c993d9b776cf7b24883de80b47839a040937ac878509a5"
     },
     {
       "path": "wallpaper/JFES140.webp",
@@ -7679,6 +7709,12 @@
       "url": "/wallpaper/JFES150.webp",
       "size": 2358640,
       "sha256": "21750cfdf0e0070f6c6816b37204bbbbc4f309207b0972726ed7e1e52246e9a7"
+    },
+    {
+      "path": "wallpaper/JFES160.mp4",
+      "url": "/wallpaper/JFES160.mp4",
+      "size": 13025249,
+      "sha256": "4ce994ab2a9391d66989a603970c0d3cf2985b07d71aa65c0f51cb2a8806c5d0"
     },
     {
       "path": "wallpaper/JFES160.webp",

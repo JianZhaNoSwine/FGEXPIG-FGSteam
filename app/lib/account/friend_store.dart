@@ -139,7 +139,7 @@ abstract final class FriendStore {
     // 1) 未读消息数降序。
     final unread = b.unreadCount.compareTo(a.unreadCount);
     if (unread != 0) return unread;
-    // 2) 状态：Presence.values = [online, away, offline, banned]，index 升序。
+    // 2) 状态：Presence.values = [online, away, offline, invisible, banned]，index 升序。
     final presence = a.presence.index.compareTo(b.presence.index);
     if (presence != 0) return presence;
     // 3) 会员：MemberLevel.values = [normal, bronze, silver, gold]，index 降序。

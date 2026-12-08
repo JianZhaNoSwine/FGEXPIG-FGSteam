@@ -2440,5 +2440,23 @@
    "shell/store_hot_page.dart",
    "shell/store_product_grid.dart"
   ]
+ ],
+ "视频媒体": [
+  "new",
+  [
+   "account/account_menu.dart"
+  ]
+ ],
+ "动态": [
+  "new",
+  [
+   "shell/settings_menus.dart"
+  ]
+ ],
+ "隐身": [
+  "new",
+  [
+   "shell/level_bar.dart"
+  ]
  ]
 }

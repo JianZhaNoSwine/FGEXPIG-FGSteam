@@ -2,3 +2,8 @@
 # Wrangler deploys from the repository root, so exclude it explicitly;
 # otherwise the 33.9 MiB Noto3DEmoji.ttf exceeds Workers' 25 MiB asset limit.
 app/
+
+# Internal tooling (build scripts, data generators, admin monitor) must never
+# be published with the static site. Tools may embed credentials or private
+# database access details.
+tools/

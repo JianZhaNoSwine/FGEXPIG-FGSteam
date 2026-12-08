@@ -1,7 +1,9 @@
 # FGSteam Windows build wrapper.
 # Release builds stamp the current timestamp as the internal version in both
 # VERSION and lib/help/app_version.dart, so every build produces a distinct
-# version and installer name. Database records are maintained separately.
+# version and installer name. The changelog footer's Update field is stamped
+# from the same moment as yyyy-MMdd-HHmm. Database records are maintained
+# separately.
 # Builds the Flutter Windows target and then permanently removes the build
 # leftovers that the Flutter/Dart toolchain sends to the Recycle Bin.
 # Only files whose ORIGINAL path is under the app build dir, the ephemeral
@@ -25,6 +27,12 @@ $stamp = 'C:\src\flutter\bin\cache\engine.stamp'
 
 if ($Mode -eq 'release') {
     $versionStamp = Get-Date -Format 'yyyyMMddHHmmss'
+    # Update field derives from the same stamp: yyyy-MMdd-HHmm
+    # e.g. 20261207123239 -> 2026-1207-1232
+    $updateDate = '{0}-{1}{2}-{3}{4}' -f `
+        $versionStamp.Substring(0, 4), $versionStamp.Substring(4, 2), `
+        $versionStamp.Substring(6, 2), $versionStamp.Substring(8, 2), `
+        $versionStamp.Substring(10, 2)
     $versionFile = Join-Path $appDir 'VERSION'
     $dartVersionFile = Join-Path $appDir 'lib\help\app_version.dart'
     $utf8NoBom = New-Object System.Text.UTF8Encoding -ArgumentList $false
@@ -38,8 +46,17 @@ if ($Mode -eq 'release') {
     if ([string]::IsNullOrEmpty($stamped) -or $stamped -eq $dart) {
         throw "Unable to stamp AppVersion.code in $dartVersionFile"
     }
+    $beforeUpdate = $stamped
+    $stamped = [regex]::Replace(
+        $stamped,
+        "(static const String updateDate = ')[^']*(';)",
+        ('${1}' + $updateDate + '${2}')
+    )
+    if ($stamped -eq $beforeUpdate) {
+        throw "Unable to stamp AppVersion.updateDate in $dartVersionFile"
+    }
     [System.IO.File]::WriteAllText($dartVersionFile, $stamped, $utf8NoBom)
-    Write-Host "=== Stamped internal version $versionStamp ==="
+    Write-Host "=== Stamped internal version $versionStamp / update date $updateDate ==="
 }
 
 Write-Host "=== Building Windows $Mode ==="

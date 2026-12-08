@@ -177,7 +177,7 @@ revoke all on function public.set_equipped_title(text, bigint) from public;
 grant execute on function public.set_equipped_title(text, bigint) to anon, authenticated;
 
 -- 4.0) 在线状态：会话活跃时间 + 明确状态（前台 online / 后台 away / 关闭 offline）。
--- 心跳超时 90 秒兜底强退/崩溃：即使没上报 offline，也不会一直显示在线。
+-- 心跳超时 30 秒兜底强退/崩溃：即使没上报 offline，也不会长时间显示在线。
 -- 多设备取最在线的会话（online > away > offline），再按 last_seen 降序。
 alter table public."013_core_online" add column if not exists last_seen timestamptz not null default now();
 alter table public."013_core_online" add column if not exists presence text not null default 'offline';
@@ -190,7 +190,7 @@ set search_path = public, extensions
 as $$
   update "013_core_online"
      set last_seen = now(),
-         presence = case when p_presence in ('online','away','offline') then p_presence else 'offline' end
+         presence = case when p_presence in ('online','away','offline','invisible') then p_presence else 'offline' end
    where token_hash = encode(digest(p_token, 'sha256'), 'hex') and expires_at > now();
   select jsonb_build_object('ok', true)
 $$;
@@ -199,7 +199,8 @@ grant execute on function public.presence_heartbeat(text,text) to anon, authenti
 -- 4.1) 好友列表（只读，anon 可调用）：全部 active + disabled（封禁）账户的公开资料。
 -- 只暴露头像/昵称/佩戴称号/会员等级/在线状态/当前用户未读数，不含密码/余额/令牌等私密字段。
 -- 50 级经验值系统已移除，本 RPC 不再读取 user_exp / exp_levels。
--- presence：disabled 账号恒为 banned；无会话/心跳超时 90 秒为 offline；否则取会话上报值。
+-- presence：disabled 账号恒为 banned；无会话/心跳超时 30 秒为 offline；
+-- invisible 只对本人可见，其他账户一律读成 offline。
 -- unread_count："531_others_chat" 中 sender=该好友、receiver=p_me、is_read=false 的条数。
 -- 排序：① 在线>离开>离线（封禁恒最后）② 黄金>白银>青铜>普通 ③ user_id。
 drop function if exists public.friend_list();
@@ -224,10 +225,10 @@ as $$
     )
     order by
       case when v.presence = 'banned' then 1 else 0 end,
-      case when v.presence in ('online','away','offline') then
+      case when v.presence in ('online','away','offline','invisible') then
         case v.presence when 'online' then 0 when 'away' then 1 else 2 end
       else 0 end,
-      case when v.presence in ('online','away','offline') then
+      case when v.presence in ('online','away','offline','invisible') then
         case coalesce(m.member_level, 'normal')
           when 'gold' then 0 when 'silver' then 1 when 'bronze' then 2 else 3 end
       else 0 end,
@@ -246,9 +247,9 @@ as $$
     select s.presence, s.last_seen
       from "013_core_online" s
      where s.user_id = a.user_id and s.expires_at > now()
-       -- 先剔除心跳超时（>90s）的陈旧会话，否则一条遗留的 online 会压过
+       -- 先剔除心跳超时（>30s）的陈旧会话，否则一条遗留的 online 会压过
        -- 当前新鲜的 away，再被外层超时判断误判为 offline。
-       and s.last_seen > now() - interval '90 seconds'
+       and s.last_seen > now() - interval '30 seconds'
      order by case s.presence when 'online' then 0 when 'away' then 1 else 2 end, s.last_seen desc
      limit 1
   ) p on true
@@ -256,7 +257,9 @@ as $$
     select case
       when a.status = 'disabled' then 'banned'
       when p.presence is null then 'offline'
-      when now() - p.last_seen > interval '90 seconds' then 'offline'
+      when now() - p.last_seen > interval '30 seconds' then 'offline'
+      when p.presence = 'invisible' and a.user_id = p_me then 'invisible'
+      when p.presence = 'invisible' then 'offline'
       else p.presence end as presence
   ) v
   where a.status in ('active', 'disabled')

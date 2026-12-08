@@ -1948,5 +1948,44 @@
     "ru": "Недели",
     "zh-hant": "週數",
     "pl": "Tygodnie"
+  },
+  "视频媒体": {
+    "ja": "動画再生",
+    "en": "Video playback",
+    "fr": "Lecture vidéo",
+    "it": "Riproduzione video",
+    "de": "Videowiedergabe",
+    "es": "Reproducción de vídeo",
+    "ko": "동영상 재생",
+    "pt": "Reprodução de vídeo",
+    "ru": "Воспроизведение видео",
+    "zh-hant": "影片媒體",
+    "pl": "Odtwarzanie wideo"
+  },
+  "动态": {
+    "ja": "動的",
+    "en": "Dynamic",
+    "fr": "Dynamique",
+    "it": "Dinamico",
+    "de": "Dynamisch",
+    "es": "Dinámico",
+    "ko": "동적",
+    "pt": "Dinâmico",
+    "ru": "Динамический",
+    "zh-hant": "動態",
+    "pl": "Dynamiczny"
+  },
+  "隐身": {
+    "ja": "隠身",
+    "en": "HID",
+    "fr": "INV",
+    "it": "INV",
+    "de": "UNS",
+    "es": "INV",
+    "ko": "은신",
+    "pt": "INV",
+    "ru": "СКР",
+    "zh-hant": "隱身",
+    "pl": "UKR"
   }
 }

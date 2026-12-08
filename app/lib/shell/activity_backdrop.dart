@@ -6,7 +6,9 @@ import '../theme/fg_ui.dart';
 
 import '../activities/activity_cache.dart';
 import '../activities/activity_catalog.dart';
+import '../local_settings.dart';
 import '../theme/palette.dart';
+import 'wallpaper_video.dart';
 
 /// 壁纸擦写方向。命名直接描述视觉结果：
 /// - revealFromLeft：壁纸从左侧出现，边界向右推进
@@ -367,6 +369,16 @@ class _ActivityBackdropState extends State<ActivityBackdrop> {
         children: [
           const ColoredBox(color: Palette.appBg),
           _layer(_current),
+          // 视频层压在静态壁纸之上。无视频源、解码中或循环回绕时，
+          // 下方同一活动的静态图仍在，绝不出现黑屏或加载占位。
+          Positioned.fill(
+            child: ValueListenableBuilder<bool>(
+              valueListenable: LocalSettings.wallpaperVideo,
+              builder: (context, videoMode, _) => videoMode
+                  ? WallpaperVideoLayer(key: ValueKey(_current), id: _current)
+                  : const SizedBox.shrink(),
+            ),
+          ),
           if (_incoming != null)
             AnimatedOpacity(
               opacity: _incomingOpacity,

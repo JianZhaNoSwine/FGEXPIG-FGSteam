@@ -22,6 +22,7 @@ import '../help/changelog_store.dart';
 import '../theme/palette.dart';
 import '../theme/typography.dart';
 import '../net/static_cache.dart';
+import '../shell/app_update_progress_bar.dart';
 import '../shell/server_disconnected_overlay.dart';
 
 enum _OpeningPhase { open, video, menu, app }
@@ -436,6 +437,17 @@ class _StartupRootState extends State<StartupRoot>
                   },
                 ),
               ),
+            ),
+          // App 更新进度条：开屏图/视频/菜单阶段盖在主界面之上，主界面自身
+          // 的那条被挡住，这里补一条保证下载全程可见。进入主界面后移除本层，
+          // 由 AppShell 内的进度条接管，避免两处重复。
+          if (!_openingGone)
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: 32,
+              child: AppUpdateProgressBar(),
             ),
           // 断网遮罩置于最顶层：开屏、登录与主界面都被同一层覆盖，
           // 恢复连接后由心跳自动撤销。

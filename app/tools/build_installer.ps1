@@ -38,3 +38,39 @@ if ($LASTEXITCODE -ne 0) { throw "makensis failed with exit code $LASTEXITCODE" 
 Copy-Item -LiteralPath $latest -Destination $versioned -Force
 Write-Host "Installer: $latest"
 Write-Host "Versioned copy: $versioned"
+
+# Supabase Storage free tier caps a single object at 50 MB. Split the installer
+# into two roughly equal parts so both can be uploaded as public objects;
+# the client downloads both parts and concatenates them before installing.
+$part1 = Join-Path $outDir 'latest.part1'
+$part2 = Join-Path $outDir 'latest.part2'
+$input = [System.IO.File]::OpenRead($latest)
+try {
+    $half = [long][math]::Floor($input.Length / 2)
+    $buffer = New-Object byte[] 1048576
+    $out1 = [System.IO.File]::Create($part1)
+    $out2 = [System.IO.File]::Create($part2)
+    try {
+        $position = [long]0
+        while (($read = $input.Read($buffer, 0, $buffer.Length)) -gt 0) {
+            if ($position -lt $half) {
+                $take = [int][math]::Min($read, $half - $position)
+                $out1.Write($buffer, 0, $take)
+                if ($take -lt $read) {
+                    $out2.Write($buffer, $take, $read - $take)
+                }
+            } else {
+                $out2.Write($buffer, 0, $read)
+            }
+            $position += $read
+        }
+    } finally {
+        $out1.Dispose()
+        $out2.Dispose()
+    }
+} finally {
+    $input.Dispose()
+}
+Write-Host ("Split parts: {0} ({1:N0} bytes) + {2} ({3:N0} bytes)" -f `
+    $part1, (Get-Item -LiteralPath $part1).Length, `
+    $part2, (Get-Item -LiteralPath $part2).Length)

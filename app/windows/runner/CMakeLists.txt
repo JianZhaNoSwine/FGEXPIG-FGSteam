@@ -45,6 +45,8 @@ target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "mfplay.lib" "mfplat.lib" "mfuuid.lib" "ole32.lib")
 # timeBeginPeriod/timeEndPeriod: 1 ms timer granularity for the size animation.
 target_link_libraries(${BINARY_NAME} PRIVATE "winmm.lib")
+# Synchronous offline presence report on WM_CLOSE.
+target_link_libraries(${BINARY_NAME} PRIVATE "winhttp.lib")
 target_link_libraries(${BINARY_NAME} PRIVATE "${WEBVIEW2_SDK_DIR}/x64/WebView2LoaderStatic.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 target_include_directories(${BINARY_NAME} PRIVATE "${WEBVIEW2_SDK_DIR}/include")

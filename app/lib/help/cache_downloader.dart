@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import '../account/auth_store.dart';
 import '../activities/activity_cache.dart';
 import '../activities/activity_catalog.dart';
+import '../shell/wallpaper_video.dart';
 
 /// 下载进度。顶栏只用它画一条极简进度条。
 class CacheProgress {
@@ -321,10 +322,18 @@ abstract final class CacheDownloader {
           try {
             // 本地已有同指纹文件时直接复用，不重复下载。
             // 校验过程也上报字节，进度条在本地命中阶段同样会推进。
+            var saved = false;
             if (await _localMatches(file, (n) => report(id, n))) {
               hashes[file.path] = file.sha256;
+              saved = true;
             } else if (await _download(file, (n) => report(id, n))) {
               hashes[file.path] = file.sha256;
+              saved = true;
+            }
+            // 视频壁纸与图片共用 wallpaper 目录；缓存新增/更新后立即通知
+            // 正在显示的视频层重新解析，无需切换页面或重启。
+            if (saved && _isWallpaperVideo(file.path)) {
+              WallpaperVideoSource.invalidate();
             }
           } catch (_) {
             // 单文件失败不影响其余并发任务，下次启动会重试。
@@ -395,6 +404,12 @@ abstract final class CacheDownloader {
   }
 
   static int _sizeOf(CachedFile file) => file.size > 0 ? file.size : 1;
+
+  /// wallpaper 目录下的 mp4 与图片走同一条缓存链路。
+  static bool _isWallpaperVideo(String path) {
+    final lower = path.replaceAll('\\', '/').toLowerCase();
+    return lower.startsWith('wallpaper/') && lower.endsWith('.mp4');
+  }
 
   static bool _isImage(String path) {
     final lower = path.toLowerCase();
