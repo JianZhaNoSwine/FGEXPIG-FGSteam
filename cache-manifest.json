@@ -253,6 +253,12 @@
       "sha256": "13a5a5cffe87d9e6de7d517e5b876d07f439fca4e12c91e35022b08dd17eef4c"
     },
     {
+      "path": "emoji/两猪攻击.webp",
+      "url": "/emoji/%E4%B8%A4%E7%8C%AA%E6%94%BB%E5%87%BB.webp",
+      "size": 232948,
+      "sha256": "936e36d1d213ea7a5bf82a6bfb3c5f28ed869904d990943c09e9518244dbb47b"
+    },
+    {
       "path": "emoji/严肃.webp",
       "url": "/emoji/%E4%B8%A5%E8%82%83.webp",
       "size": 30444,
@@ -7705,6 +7711,12 @@
       "sha256": "17cdf8b4c8abccd51d79e9a58fb40c964e7f28d0425bfa5c11ed6da674423792"
     },
     {
+      "path": "wallpaper/JFES150.mp4",
+      "url": "/wallpaper/JFES150.mp4",
+      "size": 13025249,
+      "sha256": "4ce994ab2a9391d66989a603970c0d3cf2985b07d71aa65c0f51cb2a8806c5d0"
+    },
+    {
       "path": "wallpaper/JFES150.webp",
       "url": "/wallpaper/JFES150.webp",
       "size": 2358640,
@@ -7713,8 +7725,8 @@
     {
       "path": "wallpaper/JFES160.mp4",
       "url": "/wallpaper/JFES160.mp4",
-      "size": 13025249,
-      "sha256": "4ce994ab2a9391d66989a603970c0d3cf2985b07d71aa65c0f51cb2a8806c5d0"
+      "size": 13017578,
+      "sha256": "4c3b0a91d340cb7d403a3674a1ccfc552b2bc992ac3ba9ded65f4b00cbb5b78a"
     },
     {
       "path": "wallpaper/JFES160.webp",
@@ -7723,10 +7735,22 @@
       "sha256": "3ce33de5cc5e8144741d0f542baa1385898ab44fdcde8c78cab38055c9e98101"
     },
     {
+      "path": "wallpaper/JFES170.mp4",
+      "url": "/wallpaper/JFES170.mp4",
+      "size": 12960296,
+      "sha256": "eb31ac1d811f6f55dcf1c833bb3f55c56c3de8d425d533f92175a7687c31c14c"
+    },
+    {
       "path": "wallpaper/JFES170.webp",
       "url": "/wallpaper/JFES170.webp",
       "size": 1966434,
       "sha256": "c9d4b68b2ca796f8ab53b33ef4ed5ca93b6e1c410a66db9f8b1dcc4d4d302459"
+    },
+    {
+      "path": "wallpaper/JFES175.mp4",
+      "url": "/wallpaper/JFES175.mp4",
+      "size": 12685194,
+      "sha256": "412a63f7bc7aaa28c059d4cbc7d2bd522af82c17c732c98b5acfe7ca9bada610"
     },
     {
       "path": "wallpaper/JFES175.webp",
