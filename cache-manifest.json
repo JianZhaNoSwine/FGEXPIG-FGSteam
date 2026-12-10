@@ -4165,6 +4165,30 @@
       "sha256": "41e4a8445a8f982a02d3bda528672506076ace66d4760f3f7f0458e99dd5b5c9"
     },
     {
+      "path": "logo/JZP1100.webp",
+      "url": "/logo/JZP1100.webp",
+      "size": 127678,
+      "sha256": "52d05a7496513a7eb60cf36b16346844a685eac41698713a9c36b361e55ab78a"
+    },
+    {
+      "path": "logo/JZP1200.webp",
+      "url": "/logo/JZP1200.webp",
+      "size": 175790,
+      "sha256": "4cc672aa890600dcbdbd8f14665c42d42e086f4f0d7d829b240ac5db3a6efc6b"
+    },
+    {
+      "path": "logo/JZP1300.webp",
+      "url": "/logo/JZP1300.webp",
+      "size": 22736,
+      "sha256": "0eaac14581128a951b2f8e36d88ed38b528cace6cc906f1ca7473ecde4960a8b"
+    },
+    {
+      "path": "logo/JZP1400.png",
+      "url": "/logo/JZP1400.png",
+      "size": 316203,
+      "sha256": "7b6ff1d372099d538e4b447a7bbb33d63ac1a5ff0ca1e5a52930bdfcb5ad4375"
+    },
+    {
       "path": "logo/JZP2000.webp",
       "url": "/logo/JZP2000.webp",
       "size": 271034,
@@ -7759,10 +7783,22 @@
       "sha256": "a1fade440709e05013d48e0da65a55f9ba863e759f858091306dd4a18df79039"
     },
     {
+      "path": "wallpaper/JFES180.mp4",
+      "url": "/wallpaper/JFES180.mp4",
+      "size": 12994630,
+      "sha256": "b4eaf304ab40a54d97be04672ec890f58f31da17e7df77f9a541d50ae3dafc4a"
+    },
+    {
       "path": "wallpaper/JFES180.webp",
       "url": "/wallpaper/JFES180.webp",
       "size": 1896144,
       "sha256": "a0c8a13614ed61b9de6295259fe9998308d54a36b08c2ac2535af1ad6dc6cfab"
+    },
+    {
+      "path": "wallpaper/JFES190.mp4",
+      "url": "/wallpaper/JFES190.mp4",
+      "size": 13043283,
+      "sha256": "94f3875d62bb53778c88b574bba6f32d4bd3bcd8ca2a5fe6462e832a4a6e4e9b"
     },
     {
       "path": "wallpaper/JFES190.webp",
@@ -7771,16 +7807,52 @@
       "sha256": "f85e558c8d23226b3a4cdfd57e77898f0e0c03ae5ebeee8b37e4a257879c4d4d"
     },
     {
+      "path": "wallpaper/JFES195.mp4",
+      "url": "/wallpaper/JFES195.mp4",
+      "size": 13045605,
+      "sha256": "119ad013b96cbd3411916359d9f67cd4383a4ac85c38aaa25e0850189866784b"
+    },
+    {
       "path": "wallpaper/JFES195.webp",
       "url": "/wallpaper/JFES195.webp",
       "size": 1088518,
       "sha256": "432c22f753af94571408b5813986d2b0694301505d927fada15860ccacc4254c"
     },
     {
+      "path": "wallpaper/JFES200.mp4",
+      "url": "/wallpaper/JFES200.mp4",
+      "size": 13055191,
+      "sha256": "61561c4a8d88cd4c9c0eb17540eaa75332da2d3a1d971e603bd8c897c64e440c"
+    },
+    {
       "path": "wallpaper/JFES200.webp",
       "url": "/wallpaper/JFES200.webp",
       "size": 1497906,
       "sha256": "7073130085d8b0935c0ff7e329e39fae7ba0a2415b83cf2c98d12e78821089a5"
+    },
+    {
+      "path": "wallpaper/JZP1100.webp",
+      "url": "/wallpaper/JZP1100.webp",
+      "size": 1073568,
+      "sha256": "9852b0e6761f5bf86e1ac27cb6cd14959e57e62ea8ead5fa3c9348ede64fdb73"
+    },
+    {
+      "path": "wallpaper/JZP1200.webp",
+      "url": "/wallpaper/JZP1200.webp",
+      "size": 1452678,
+      "sha256": "c4e6c14f1f0e604f40d3b46866968b20d9161a12a43ef419010856d83928862c"
+    },
+    {
+      "path": "wallpaper/JZP1300.webp",
+      "url": "/wallpaper/JZP1300.webp",
+      "size": 1072916,
+      "sha256": "c640c8e622741208e88323048fac2f4e23bf2f7a5a3a7511f3952e65e5909d07"
+    },
+    {
+      "path": "wallpaper/JZP1400.webp",
+      "url": "/wallpaper/JZP1400.webp",
+      "size": 1098456,
+      "sha256": "95c2500b576877adfa1b6d03ea3236680f38ae2c8543ae8d51d0e595986d8d85"
     },
     {
       "path": "wallpaper/JZP2000.webp",
