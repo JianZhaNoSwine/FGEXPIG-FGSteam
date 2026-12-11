@@ -1,6 +1,12 @@
 {
   "files": [
     {
+      "path": "ads/2026GJSRE9/desktop.ini",
+      "url": "/ads/2026GJSRE9/desktop.ini",
+      "size": 46,
+      "sha256": "27991cd3e2892702f610fd5262898f1c3dfa37e2a05082fd793bce61e99e2d98"
+    },
+    {
       "path": "ads/2026GJSRE9/music.mp3",
       "url": "/ads/2026GJSRE9/music.mp3",
       "size": 3531442,
@@ -11,6 +17,30 @@
       "url": "/ads/2026GJSRE9/picture.webp",
       "size": 541016,
       "sha256": "9b3d5d17f2422f22db4aa95b1f4423ddd10ad923eb8b57cf05ba45a34a403595"
+    },
+    {
+      "path": "ads/2026TGAGTA6/desktop.ini",
+      "url": "/ads/2026TGAGTA6/desktop.ini",
+      "size": 46,
+      "sha256": "27991cd3e2892702f610fd5262898f1c3dfa37e2a05082fd793bce61e99e2d98"
+    },
+    {
+      "path": "ads/2026TGAGTA6/music.mp3",
+      "url": "/ads/2026TGAGTA6/music.mp3",
+      "size": 4464621,
+      "sha256": "2f88ef83ec8e006f7b29f58326b429155865f0f690c4b4f4eece7e740eca59df"
+    },
+    {
+      "path": "ads/2026TGAGTA6/picture.webp",
+      "url": "/ads/2026TGAGTA6/picture.webp",
+      "size": 1082870,
+      "sha256": "66903724667bfb7d25d02682ac4ac1ea07ffec62386ef7e2107896b18751437a"
+    },
+    {
+      "path": "ads/desktop.ini",
+      "url": "/ads/desktop.ini",
+      "size": 46,
+      "sha256": "27991cd3e2892702f610fd5262898f1c3dfa37e2a05082fd793bce61e99e2d98"
     },
     {
       "path": "emoji/2026春节祝福语新年快乐.webp",
