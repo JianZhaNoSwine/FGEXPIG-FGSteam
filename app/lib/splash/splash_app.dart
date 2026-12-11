@@ -19,10 +19,12 @@ import '../activities/activity_store.dart';
 import '../activities/fortune_store.dart';
 import '../app.dart';
 import '../help/changelog_store.dart';
+import '../help/update_flow.dart';
 import '../theme/palette.dart';
 import '../theme/typography.dart';
 import '../net/static_cache.dart';
 import '../shell/app_update_progress_bar.dart';
+import '../shell/cache_progress_bar.dart';
 import '../shell/server_disconnected_overlay.dart';
 
 enum _OpeningPhase { open, video, menu, app }
@@ -84,6 +86,9 @@ class _StartupRootState extends State<StartupRoot>
   @override
   void initState() {
     super.initState();
+    // 线性更新流程从开屏就启动：App 更新 → 资源更新，全程与开屏图/视频/菜单
+    // 并行下载，用户点进主界面前通常已完成。幂等，AppShell 侧不会重复触发。
+    UpdateFlow.start();
     _channel.setMethodCallHandler(_onNativeCall);
     unawaited(LiquidGlassWidgets.initialize());
     // 固化表 revision 在后台比对，界面先用上一版本地缓存，不等网络。
@@ -438,16 +443,22 @@ class _StartupRootState extends State<StartupRoot>
                 ),
               ),
             ),
-          // App 更新进度条：开屏图/视频/菜单阶段盖在主界面之上，主界面自身
-          // 的那条被挡住，这里补一条保证下载全程可见。进入主界面后移除本层，
-          // 由 AppShell 内的进度条接管，避免两处重复。
+          // 线性更新进度条：开屏图/视频/菜单阶段盖在主界面之上，主界面自身
+          // 那两条被挡住，这里补一对保证下载全程可见。粉色为资源缓存同步、
+          // 绿色为 App 更新更新，App 更新优先显示在最上层。进入主界面后移除
+          // 本层，由 AppShell 内的进度条接管，避免两处重复。
           if (!_openingGone)
             const Positioned(
               left: 0,
               right: 0,
               top: 0,
               height: 32,
-              child: AppUpdateProgressBar(),
+              child: Stack(
+                children: [
+                  CacheProgressBar(),
+                  AppUpdateProgressBar(),
+                ],
+              ),
             ),
           // 断网遮罩置于最顶层：开屏、登录与主界面都被同一层覆盖，
           // 恢复连接后由心跳自动撤销。

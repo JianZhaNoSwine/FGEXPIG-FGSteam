@@ -93,7 +93,7 @@ const List<_Element> _elements = [
 ];
 
 /// 更新日志页的元素周期表：可点击每个已分配功能的格子，选中（含默认）变粉色。
-/// 每个元素对应一个功能块，当前版本为磷（15，动态壁纸），默认选中。
+/// 每个元素对应一个功能块，当前版本为锝（43，大语言模型），默认选中。
 const Set<int> _assignedElements = {
   1,
   2,
@@ -119,12 +119,14 @@ const Set<int> _assignedElements = {
   35,
   36,
   39,
+  43,
   45,
   46,
   47,
   49,
   50,
   51,
+  52,
   53,
   54,
   55,
@@ -198,8 +200,8 @@ class _PeriodicTableState extends State<PeriodicTable> {
             children: [
               _buildChangelogPanel(),
               ..._elements.map(_buildCell),
-              _buildPlaceholder('57-71', 5, 2),
-              _buildPlaceholder('89-103', 6, 2),
+              _buildPlaceholder('/', 5, 2),
+              _buildPlaceholder('/', 6, 2),
             ],
           ),
         ),

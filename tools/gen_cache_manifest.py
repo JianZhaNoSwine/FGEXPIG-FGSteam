@@ -19,6 +19,7 @@ FOLDERS = (
     "emoji",
     "logo",
     "music",
+    "news",
     "profile",
     "resources",
     "ui",

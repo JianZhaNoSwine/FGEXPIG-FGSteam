@@ -1,0 +1,492 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart'
+    show FileImage, ImageProvider, MemoryImage, NetworkImage;
+
+import '../i18n/i18n.dart';
+import '../local_settings.dart';
+import '../net/api_client.dart';
+
+/// 一条 Fandom「Latest News」新闻，对应云端 542_others_news 一行。
+class NewsItem {
+  const NewsItem({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.imageUrl,
+    required this.sourceUrl,
+    required this.rank,
+    required this.fetchedAt,
+    this.titleZh = '',
+    this.bodyZh = '',
+  });
+
+  final String id;
+  final String title;
+  final String body;
+  final String? imageUrl;
+  final String? sourceUrl;
+  final int rank;
+  final DateTime fetchedAt;
+
+  /// 简体中文译文；空串表示尚无译文，显示时回退英文原文。
+  final String titleZh;
+  final String bodyZh;
+
+  /// 简中 / 繁中显示中文译文，其余语言显示英文原文。
+  /// 译文缺失（未翻译或翻译失败）时统一回退英文，避免中文界面出现空白。
+  static bool get _useChinese =>
+      I18n.locale.value == 'zh-hans' || I18n.locale.value == 'zh-hant';
+
+  String get displayTitle => _useChinese && titleZh.isNotEmpty ? titleZh : title;
+  String get displayBody => _useChinese && bodyZh.isNotEmpty ? bodyZh : body;
+}
+
+class _ParsedNews {
+  const _ParsedNews(this.title, this.body, this.imageName);
+
+  final String title;
+  final String body;
+  final String? imageName;
+}
+
+/// Fandom 新闻池：只读云端 542_others_news；采集由本类在后台接力完成。
+///
+/// 北京时间 01:00 / 13:00 各一次，经 MediaWiki API 读取
+/// Template:Gamedescription 的 wikitext，解析「Latest News」段落、换取图片直链，
+/// 再经 news_translate 翻译成中文，连同原文经 news_upsert RPC 写回云端。
+/// 任何账号打开客户端都可触发采集，upsert 幂等，不会重复堆行。
+abstract final class NewsStore {
+  static const Duration interval = Duration(hours: 12);
+  static const String _wikiApi =
+      'https://fallguysultimateknockout.fandom.com/api.php';
+  static const String _wikiPage =
+      'https://fallguysultimateknockout.fandom.com/wiki/'
+      'Fall_Guys:_Ultimate_Knockout_Wiki';
+
+  static final ValueNotifier<List<NewsItem>> items =
+      ValueNotifier<List<NewsItem>>(const <NewsItem>[]);
+
+  static bool _started = false;
+  static bool _working = false;
+  static Timer? _timer;
+  static String _key = '';
+  static List<String> _bases = const <String>[];
+
+  static List<NewsItem> get news => List<NewsItem>.unmodifiable(items.value);
+
+  /// 新闻数据一律只读云端 542_others_news，不再有本地 news.json。
+  ///
+  /// 此目录仅用于配图 webp 缓存（已纳入高级缓存，为全用户下载）；
+  /// 数据库只存图片 URL，图片本体仍需从本地缓存或网络读取，故保留。
+  static String? get cacheDir {
+    final appData = Platform.environment['APPDATA'];
+    if (appData == null || appData.isEmpty) return null;
+    return '$appData\\FGSteam\\news';
+  }
+
+  /// 配图 provider：优先读本地 news\<文件名>.webp（高级缓存已为全用户下载），
+  /// 本地缺失时回退 Fandom 线上直链。图片 stem 与缓存文件名严格一致。
+  static ImageProvider imageProvider(String? url) {
+    if (url != null && url.isNotEmpty) {
+      final dir = cacheDir;
+      if (dir != null) {
+        final stem = _imageStem(url);
+        if (stem != null && stem.isNotEmpty) {
+          final file = File('$dir\\$stem.webp');
+          try {
+            if (file.existsSync() && file.lengthSync() > 0) {
+              return FileImage(file);
+            }
+          } catch (_) {}
+        }
+      }
+      return NetworkImage(url);
+    }
+    // 无图时用 1×1 透明占位，避免构建失败。
+    return _transparent;
+  }
+
+  static final MemoryImage _transparent = MemoryImage(
+    base64.decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQAB/jut8JwAAAABJRU5ErkJggg==',
+    ),
+  );
+
+  /// 从 Fandom 图片直链里取文件名主干（去扩展名、URL 解码）。
+  /// 形如 .../images/1/17/FG_promo_X.png/revision/latest -> FG_promo_X
+  static String? _imageStem(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return null;
+    const extences = <String>['.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp'];
+    for (final segment in uri.pathSegments) {
+      final lower = segment.toLowerCase();
+      for (final ext in extences) {
+        if (lower.endsWith(ext)) {
+          final stem = segment.substring(0, segment.length - ext.length);
+          try {
+            return Uri.decodeComponent(stem);
+          } catch (_) {
+            return stem;
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /// 启动后台接力；重复调用只生效一次。
+  static void start() {
+    if (_started) return;
+    _started = true;
+    unawaited(_begin());
+  }
+
+  static Future<void> _begin() async {
+    await load();
+    final last = DateTime.tryParse(LocalSettings.newsLastFetchAt);
+    if (last == null || DateTime.now().difference(last) >= interval) {
+      await fetchAndStore();
+    }
+    _scheduleNext();
+  }
+
+  /// 北京时间（UTC+8）的两个执行时点：01:00 与 13:00，避开高峰期。
+  static const int _beijingOffsetHours = 8;
+  static const List<int> _fetchHoursBeijing = <int>[1, 13];
+
+  /// 距离下一个北京时间 01:00/13:00 的真实时长（用 UTC 换算，不依赖客户端时区）。
+  static Duration _delayToNextSlot() {
+    final beijing = DateTime.now().toUtc().add(
+          const Duration(hours: _beijingOffsetHours),
+        );
+    DateTime? next;
+    for (final hour in _fetchHoursBeijing) {
+      var candidate = DateTime(beijing.year, beijing.month, beijing.day, hour);
+      if (!candidate.isAfter(beijing)) {
+        candidate = candidate.add(const Duration(days: 1));
+      }
+      if (next == null || candidate.isBefore(next)) next = candidate;
+    }
+    return next!.difference(beijing);
+  }
+
+  /// 一次性定时器：到点抓取后重新排下一个时点，避免相对间隔随时区/重启漂移。
+  static void _scheduleNext() {
+    _timer?.cancel();
+    _timer = Timer(_delayToNextSlot(), () {
+      unawaited(fetchAndStore().whenComplete(_scheduleNext));
+    });
+  }
+
+  /// 读取新闻：只读云端 542_others_news，按 rank 升序（最新在前）。
+  /// 失败时保留已有数据。
+  static Future<void> load() => _loadFromCloud();
+
+  /// 从云端读取新闻；失败时保留已有数据。
+  static Future<void> _loadFromCloud() async {
+    await _ensureConfig();
+    if (_bases.isEmpty) return;
+    const columns =
+        'id,title,body,image_url,source_url,rank,fetched_at,title_zh,body_zh';
+    for (final base in _bases) {
+      final rows = await ApiClient.getRows(
+        '$base/rest/v1/542_others_news?select=$columns&order=rank.asc&limit=50',
+        _key,
+      );
+      if (rows == null) continue;
+      items.value = rows.map(_fromRow).toList(growable: false);
+      return;
+    }
+  }
+
+  static NewsItem _fromRow(Map<String, dynamic> row) => NewsItem(
+        id: '${row['id'] ?? ''}',
+        title: '${row['title'] ?? ''}',
+        body: '${row['body'] ?? ''}',
+        imageUrl: row['image_url'] == null ? null : '${row['image_url']}',
+        sourceUrl: row['source_url'] == null ? null : '${row['source_url']}',
+        rank: row['rank'] is num ? (row['rank'] as num).round() : 0,
+        fetchedAt:
+            DateTime.tryParse('${row['fetched_at'] ?? ''}')?.toUtc() ??
+                DateTime.fromMillisecondsSinceEpoch(0),
+        titleZh: '${row['title_zh'] ?? ''}',
+        bodyZh: '${row['body_zh'] ?? ''}',
+      );
+
+  static Future<void> _ensureConfig() async {
+    if (_key.isNotEmpty) return;
+    final spec = await ApiClient.config();
+    if (spec == null) return;
+    _key = spec.$1;
+    _bases = spec.$2;
+  }
+
+  /// 抓取一次并写回云端；成功才刷新本地列表与抓取时间戳。
+  static Future<void> fetchAndStore() async {
+    if (_working) return;
+    _working = true;
+    try {
+      await _ensureConfig();
+      if (_bases.isEmpty || _key.isEmpty) return;
+      final raw = await _getWikitext();
+      if (raw == null || raw.isEmpty) return;
+      final parsed = _parse(raw);
+      if (parsed.isEmpty) return;
+      final imageNames = <String>[];
+      for (final item in parsed) {
+        final name = item.imageName;
+        if (name != null && name.isNotEmpty && !imageNames.contains(name)) {
+          imageNames.add(name);
+        }
+      }
+      final urls = await _imageUrls(imageNames);
+      final stamp = DateTime.now().toUtc().toIso8601String();
+      // 云端已有记录（本次抓取前 load() 已刷新）：id -> 旧条目。
+      // 只有新增或原文变化的条目才送 LLM；未变化的直接复用已有译文，零 token。
+      final existing = <String, NewsItem>{
+        for (final it in items.value) it.id: it,
+      };
+      final rows = <Map<String, dynamic>>[];
+      final toTranslate = <Map<String, dynamic>>[];
+      for (var i = 0; i < parsed.length; i++) {
+        final item = parsed[i];
+        final name = item.imageName;
+        final id = _slug(item.title);
+        final row = <String, dynamic>{
+          'id': id,
+          'title': item.title,
+          'body': item.body,
+          'image_url': name == null ? null : urls[name],
+          'source_url': _wikiPage,
+          'rank': i,
+          'fetched_at': stamp,
+        };
+        final old = existing[id];
+        final unchanged =
+            old != null && old.title == item.title && old.body == item.body;
+        if (unchanged) {
+          // 原文没变：复用云端译文，不调用 LLM。
+          if (old.titleZh.isNotEmpty) row['title_zh'] = old.titleZh;
+          if (old.bodyZh.isNotEmpty) row['body_zh'] = old.bodyZh;
+        } else {
+          // 新增或原文变化：才需要翻译，才消耗 token。
+          toTranslate.add(row);
+        }
+        rows.add(row);
+      }
+      // 仅在自动任务里、确实有新增/变化条目时才调翻译，一次翻译即随 upsert 入库。
+      if (toTranslate.isNotEmpty) {
+        final translated = await _translate(toTranslate);
+        if (translated.isNotEmpty) {
+          for (final row in toTranslate) {
+            final zh = translated['${row['id']}'];
+            if (zh == null) continue;
+            row['title_zh'] = zh.$1;
+            row['body_zh'] = zh.$2;
+          }
+        }
+      }
+      var ok = false;
+      for (final base in _bases) {
+        final result = await ApiClient.postJson(
+          '$base/rest/v1/rpc/news_upsert',
+          <String, dynamic>{'p_items': rows},
+          key: _key,
+        );
+        if (result != null && result['ok'] == true) {
+          ok = true;
+          break;
+        }
+      }
+      if (!ok) return;
+      LocalSettings.noteNewsFetched(stamp);
+      // 只读取数据库：抓取写回云端后重新从云端加载，不落任何本地数据文件。
+      await load();
+    } catch (_) {
+      // 抓取失败保留上一次成功的数据与时间戳，下一轮再试。
+    } finally {
+      _working = false;
+    }
+  }
+
+  /// 调 news_translate Edge Function 批量翻译；返回 id -> (标题译文, 正文译文)。
+  /// 任何失败都返回空 map，调用方据此保留英文原文。
+  static Future<Map<String, (String, String)>> _translate(
+    List<Map<String, dynamic>> rows,
+  ) async {
+    final result = <String, (String, String)>{};
+    if (rows.isEmpty) return result;
+    final payload = <String, dynamic>{
+      'items': rows
+          .map(
+            (r) => <String, dynamic>{
+              'id': '${r['id']}',
+              'title': '${r['title']}',
+              'body': '${r['body']}',
+            },
+          )
+          .toList(growable: false),
+    };
+    for (final base in _bases) {
+      try {
+        final decoded = await ApiClient.postJson(
+          '$base/functions/v1/news_translate',
+          payload,
+          key: _key,
+        );
+        final list = decoded?['items'];
+        if (list is! List) continue;
+        for (final entry in list) {
+          if (entry is! Map<String, dynamic>) continue;
+          final id = '${entry['id'] ?? ''}';
+          if (id.isEmpty) continue;
+          result[id] = (
+            '${entry['title_zh'] ?? ''}',
+            '${entry['body_zh'] ?? ''}',
+          );
+        }
+        if (result.isNotEmpty) break;
+      } catch (_) {
+        // 换下一个 base 重试。
+      }
+    }
+    return result;
+  }
+
+  static String _slug(String title) {
+    final bytes = utf8.encode(title);
+    final buffer = StringBuffer();
+    for (final byte in bytes) {
+      buffer.write(byte.toRadixString(16).padLeft(2, '0'));
+    }
+    return buffer.toString();
+  }
+
+  static Future<String?> _getWikitext() async {
+    final uri = Uri.parse(
+      '$_wikiApi?action=parse&page=${Uri.encodeComponent('Template:Gamedescription')}'
+      '&prop=wikitext&format=json',
+    );
+    final decoded = await _getJson(uri);
+    if (decoded == null) return null;
+    final parse = decoded['parse'];
+    if (parse is! Map<String, dynamic>) return null;
+    final text = parse['wikitext'];
+    if (text is! Map<String, dynamic>) return null;
+    return text['*'] as String?;
+  }
+
+  static Future<Map<String, String>> _imageUrls(List<String> names) async {
+    if (names.isEmpty) return <String, String>{};
+    final titles = names.map((name) => 'File:$name').join('|');
+    final uri = Uri.parse(
+      '$_wikiApi?action=query&titles=${Uri.encodeComponent(titles)}'
+      '&prop=imageinfo&iiprop=url&format=json',
+    );
+    final decoded = await _getJson(uri);
+    final result = <String, String>{};
+    final query = decoded?['query'];
+    if (query is! Map<String, dynamic>) return result;
+    final pages = query['pages'];
+    if (pages is! Map<String, dynamic>) return result;
+    for (final page in pages.values) {
+      if (page is! Map<String, dynamic>) continue;
+      final title = '${page['title'] ?? ''}';
+      if (!title.startsWith('File:')) continue;
+      final name = title.substring(5);
+      final info = page['imageinfo'];
+      if (info is List && info.isNotEmpty && info.first is Map<String, dynamic>) {
+        final url = (info.first as Map<String, dynamic>)['url'];
+        if (url is String && url.isNotEmpty) result[name] = url;
+      }
+    }
+    return result;
+  }
+
+  static Future<Map<String, dynamic>?> _getJson(Uri uri) async {
+    try {
+      final request = await ApiClient.http.getUrl(uri);
+      request.headers.set('User-Agent', 'FGSteam/2.0 (news reader)');
+      request.headers.set('Cache-Control', 'no-cache');
+      final response = await request.close().timeout(const Duration(seconds: 20));
+      if (response.statusCode != 200) return null;
+      final text = await response.transform(utf8.decoder).join();
+      if (text.isEmpty) return null;
+      final decoded = jsonDecode(text);
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 解析 wikitext 中 ==Latest News:== 下所有 ===标题=== 段落。
+  static List<_ParsedNews> _parse(String wikitext) {
+    const marker = '==Latest News:==';
+    final at = wikitext.indexOf(marker);
+    if (at < 0) return const <_ParsedNews>[];
+    final section = wikitext.substring(at + marker.length);
+    final titlePattern = RegExp(r'^===\s*(.+?)\s*===\s*$', multiLine: true);
+    final matches = titlePattern.allMatches(section).toList();
+    final result = <_ParsedNews>[];
+    for (var i = 0; i < matches.length; i++) {
+      final match = matches[i];
+      final title = match.group(1)!.trim();
+      final start = match.end;
+      final end = i + 1 < matches.length ? matches[i + 1].start : section.length;
+      var segment = section.substring(start, end).trim();
+      // 下一段二级标题出现时截断，避免把模板尾部说明混进正文。
+      final nextSection = RegExp(r'^==[^=]', multiLine: true).firstMatch(segment);
+      if (nextSection != null) {
+        segment = segment.substring(0, nextSection.start).trim();
+      }
+      if (title.isEmpty) continue;
+      final imageName = RegExp(r'\[\[File:([^\]|]+)').firstMatch(segment)?.group(1)?.trim();
+      final body = _clean(segment);
+      result.add(_ParsedNews(title, body, imageName));
+    }
+    return result;
+  }
+
+  /// wikitext 正文清洗为纯文本：去图片、模板值、链接语法与样式标记。
+  static String _clean(String raw) {
+    var text = raw;
+    text = text.replaceAll(RegExp(r'\[\[File:[^\]]*\]\]'), '');
+    // 带显示文本的链接取显示文本，裸链接取目标名。
+    text = text.replaceAllMapped(
+      RegExp(r'\[\[([^\]|]+)\|([^\]]+)\]\]'),
+      (m) => m.group(2)!.trim(),
+    );
+    text = text.replaceAllMapped(
+      RegExp(r'\[\[([^\]]+)\]\]'),
+      (m) => m.group(1)!.trim(),
+    );
+    text = text.replaceAllMapped(
+      RegExp(r'\[https?://[^\s\]]+\s+([^\]]+)\]'),
+      (m) => m.group(1)!.trim(),
+    );
+    // 已知模板：Date 取参数值；Kudos 图标转成「数值 + 单位」纯文本
+    // （原网页渲染为紫色图标，数据库只存文本，单位词交由翻译链路转中文）。
+    text = text.replaceAllMapped(
+      RegExp(r'\{\{Date\|([^}]+)\}\}', caseSensitive: false),
+      (m) => m.group(1)!.trim(),
+    );
+    text = text.replaceAllMapped(
+      RegExp(r'\{\{Kudos\|([^}]+)\}\}', caseSensitive: false),
+      (m) => '${m.group(1)!.trim()} Kudos',
+    );
+    text = text.replaceAllMapped(
+      RegExp(r'\{\{[^{}|]+\|[^{}]+\}\}'),
+      (m) => m.group(0)!.split('|').last.replaceAll(RegExp(r'\}\}$'), ''),
+    );
+    text = text.replaceAll(RegExp(r'\{\{[^{}]+\}\}'), '');
+    text = text.replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n');
+    text = text.replaceAll(RegExp(r'<[^>]+>'), '');
+    text = text.replaceAll(RegExp(r"'{2,5}"), '');
+    text = text.replaceAll(RegExp(r'\n{3,}'), '\n\n');
+    return text.trim();
+  }
+}

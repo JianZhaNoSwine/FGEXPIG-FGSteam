@@ -11,3 +11,6 @@ verify_jwt = false
 
 [functions.map_fallback]
 verify_jwt = false
+
+[functions.news_translate]
+verify_jwt = false

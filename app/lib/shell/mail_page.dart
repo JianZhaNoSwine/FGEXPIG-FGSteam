@@ -29,6 +29,8 @@ class _MailPageState extends State<MailPage> {
   static const double _bodyHeight = (FgGrid.cell * 0.6) / FgType.small;
 
   int? _selectedId;
+  /// 无附件邮件打开即自动归档；记录已发起的 id，避免 rebuild 重复调用 RPC。
+  final Set<int> _autoArchiveRequested = <int>{};
   final FgScrollController _listScroll = FgScrollController();
   final FgScrollController _contentScroll = FgScrollController();
 
@@ -60,6 +62,19 @@ class _MailPageState extends State<MailPage> {
           }
         }
         selected ??= items.isEmpty ? null : items.first;
+
+        // 无附件邮件没有领取动作：进入详情即静默归档，重复查看不会再次请求。
+        if (selected != null &&
+            !selected.hasAttachment &&
+            !selected.isRead &&
+            !_autoArchiveRequested.contains(selected.id)) {
+          _autoArchiveRequested.add(selected.id);
+          final id = selected.id;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            unawaited(_autoArchive(id));
+          });
+        }
 
         return Padding(
           padding: EdgeInsets.only(
@@ -197,6 +212,12 @@ class _MailPageState extends State<MailPage> {
     });
   }
 
+  /// 自动已读失败时移除标记，下次查看该邮件可重试。
+  Future<void> _autoArchive(int id) async {
+    final ok = await MessageStore.archive(id, silent: true);
+    if (!ok && mounted) _autoArchiveRequested.remove(id);
+  }
+
   Widget _buildDetail(MailItem? item) {
     if (item == null) {
       return Center(
@@ -267,48 +288,49 @@ class _MailPageState extends State<MailPage> {
             ),
           ),
         ),
-        // 无间距分割线。
-        const SizedBox(
-          height: 1,
-          child: ColoredBox(color: Color(0x33FFFFFF)),
-        ),
+        // 无附件邮件不保留附件/按钮行，正文占满剩余空间。
+        if (item.hasAttachment)
+          const SizedBox(
+            height: 1,
+            child: ColoredBox(color: Color(0x33FFFFFF)),
+          ),
         // 下 2 格：附件 + 最右归档按钮。
-        SizedBox(
-          height: FgGrid.cell * 2,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: FgSpacing.gap),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: item.hasAttachment
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: _attachments(item),
-                        )
-                      : const SizedBox.shrink(),
-                ),
-                const SizedBox(width: FgSpacing.gap),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: item.isRead
-                      ? Text(
-                          '已归档',
-                          style: FgText.regular(
-                            fontSize: FgType.small,
-                            color: Palette.muted,
+        if (item.hasAttachment)
+          SizedBox(
+            height: FgGrid.cell * 2,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: FgSpacing.gap),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: _attachments(item),
+                    ),
+                  ),
+                  const SizedBox(width: FgSpacing.gap),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: item.isRead
+                        ? Text(
+                            '已归档',
+                            style: FgText.regular(
+                              fontSize: FgType.small,
+                              color: Palette.muted,
+                            ),
+                          )
+                        : _ArchiveButton(
+                            label: '领取',
+                            onTap: () =>
+                                unawaited(MessageStore.archive(item.id)),
                           ),
-                        )
-                      : _ArchiveButton(
-                          label: item.hasAttachment ? '领取' : '已读',
-                          onTap: () => unawaited(MessageStore.archive(item.id)),
-                        ),
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -352,8 +374,8 @@ class _MailPageState extends State<MailPage> {
   }
 }
 
-/// 归档按钮：带附件显示「领取」、无附件显示「已读」；
-/// 不透明粉色圆角矩形，文字为主要色白色，悬停显示可点击光标。
+/// 附件领取按钮：不透明粉色圆角矩形，文字为主要色白色，悬停显示可点击光标。
+/// 无附件邮件没有此按钮，打开详情即自动已读。
 class _ArchiveButton extends StatelessWidget {
   const _ArchiveButton({required this.label, required this.onTap});
 

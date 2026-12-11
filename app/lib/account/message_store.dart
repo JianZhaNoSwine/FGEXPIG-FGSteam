@@ -29,7 +29,7 @@ class MailItem {
   final int? giftCoin;
   final bool isRead;
 
-  /// 是否带附件。带附件时按钮显示「领取」并同时发放余额，否则显示「已读」。
+  /// 是否带附件。带附件时显示附件行与「领取」按钮；无附件时打开详情即自动已读。
   bool get hasAttachment =>
       (giftStone != null && giftStone! > 0) ||
       (giftCoin != null && giftCoin! > 0);
@@ -82,11 +82,12 @@ abstract final class MessageStore {
   }
 
   /// 归档一封邮件：服务端单事务标记已读并发放附件，成功后本地同步。
-  /// 有无附件都走同一个按钮，服务端按 is_read 幂等。
-  static Future<bool> archive(int id) async {
+  /// 有附件时由「领取」按钮触发；无附件时打开详情即自动归档。
+  /// [silent] 用于自动归档：网络失败不弹打扰性提示，下次查看可重试。
+  static Future<bool> archive(int id, {bool silent = false}) async {
     final token = AuthStore.token;
     if (token == null || token.isEmpty) {
-      AppToasts.show('请先登录', '登录后才能归档邮件');
+      if (!silent) AppToasts.show('请先登录', '登录后才能归档邮件');
       return false;
     }
     final result = await _rpc('message_archive', <String, Object?>{
@@ -94,7 +95,7 @@ abstract final class MessageStore {
       'p_id': id,
     });
     if (result == null || result['ok'] != true) {
-      AppToasts.showError('归档失败', '请稍后重试');
+      if (!silent) AppToasts.showError('归档失败', '请稍后重试');
       return false;
     }
     final index = items.value.indexWhere((item) => item.id == id);

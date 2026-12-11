@@ -165,3 +165,32 @@ select v.uid, '猪石充值奖励',
    select 1 from public."541_others_message" m
     where m.recipient = v.uid and m.title = '猪石充值奖励' and m.gift_stone = v.stone
  );
+
+-- 2026-12-11 全员通知：会员升级任务调整（无附件，打开详情即自动已读）。
+-- 按标题 + 收件人判重，重复执行不会重复发放；created_at = 实际发放时刻。
+insert into public."541_others_message"
+  (recipient, title, content, gift_stone, gift_coin, created_at)
+select a.user_id,
+       '关于2026年12月的会员升级任务调整通知',
+       '为了确保所有用户的升级体验，现决定将会员升级任务中的签到天数与探索局数进行下调，即为所有用户赠送（限本月）4天+30局，此情况下理论只需最快4天（每日上限5局）即可完成局数任务。',
+       null, null, now()
+  from "011_core_accounts" a
+ where not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = a.user_id
+      and m.title = '关于2026年12月的会员升级任务调整通知'
+ );
+
+-- 2026-12-11 全员通知：会员权益补充说明（无附件，打开详情即自动已读）。
+insert into public."541_others_message"
+  (recipient, title, content, gift_stone, gift_coin, created_at)
+select a.user_id,
+       '关于会员权益的补充说明',
+       '会员权益的月度专属红包奖励现在统一于半年终与半年终奖一起叠加结算。会员权益的黑胶会员X天奖励与之前保持一致，即通过微信或FGSteam聊天室私聊获取。会员权益的悬赏增益奖励与之前保持一致，即随活动悬赏一并叠加结算。',
+       null, null, now()
+  from "011_core_accounts" a
+ where not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = a.user_id
+      and m.title = '关于会员权益的补充说明'
+ );

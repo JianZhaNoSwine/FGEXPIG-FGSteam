@@ -9,12 +9,12 @@ import 'element_names.dart';
 /// 内部版号使用 14 位构建时间戳，保证单调递增并供自动更新比较。
 abstract final class AppVersion {
   /// 当前内部版号（构建时间戳）。
-  static const String code = '20261208224634';
+  static const String code = '20261212021139';
 
-  /// 当前版本对应的元素原子序数（磷 = 15，动态壁纸）。
-  static const int elementNumber = 15;
+  /// 当前版本对应的元素原子序数（锝 = 43，大语言模型）。
+  static const int elementNumber = 43;
 
-  /// 当前版本对应的元素英文名（磷 = Phosphorus）。
+  /// 当前版本对应的元素英文名（锝 = Technetium）。
   static String get elementName => elementNameOf(elementNumber);
 
   /// 用户可见的版本名：FGSteam V4 <元素名>。
@@ -24,7 +24,7 @@ abstract final class AppVersion {
   static const String publishDate = '未发布（开发构建）';
 
   /// 最近一次版本更新时间。
-  static const String updateDate = '2026-1208-2246';
+  static const String updateDate = '2026-1212-0211';
 
   /// 更新检查接口。
   static const String updateUrl = 'https://fgexpig.cc/app-update.json';

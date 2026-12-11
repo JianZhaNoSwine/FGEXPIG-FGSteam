@@ -1,9 +1,11 @@
--- 隐身状态：013 表记录新状态 invisible；他人视角统一显示为 offline。
+-- 隐身状态：013 表记录新状态 invisible；他人视角统一显示为 offline，
+-- 唯一例外：管理员 fgexpig007 视角下好友的 invisible 保留可见（亮紫色、排序介于在线与离开之间）。
 -- 在 Supabase SQL Editor 执行一次即可；只替换 presence_heartbeat 与 friend_list。
 -- 保留 30 秒超时兜底：强退/崩溃最多滞留 30 秒，关闭时客户端仍立即上报 offline。
 --
--- 客户端配套：顶栏幽灵按钮写入 LocalSettings.stealth，心跳上报 invisible；
--- 自己好友卡显示「隐身」，颜色与离线一致。
+-- 客户端配套：顶栏眼睛按钮写入 LocalSettings.stealth，心跳上报 invisible；
+-- 自己好友卡显示「隐身」；仅管理员 fgexpig007 查看好友时隐身显示亮紫色，
+-- 其余账号与非本人视角仍按离线灰处理。
 
 create or replace function public.presence_heartbeat(p_token text, p_presence text)
 returns jsonb
@@ -23,7 +25,8 @@ grant execute on function public.presence_heartbeat(text,text) to anon, authenti
 
 -- 好友列表（只读，anon 可调用）：全部 active + disabled（封禁）账户的公开资料。
 -- presence：disabled 恒为 banned；无会话/心跳超时 30 秒为 offline；
--- invisible 只对本人可见，其他账户一律读成 offline。
+-- invisible 只对本人与管理员 fgexpig007 可见，其他账户一律读成 offline。
+-- 排序口径：online > invisible > away > offline > banned。
 drop function if exists public.friend_list();
 drop function if exists public.friend_list(text);
 create or replace function public.friend_list(p_me text)
@@ -47,7 +50,7 @@ as $$
     order by
       case when v.presence = 'banned' then 1 else 0 end,
       case when v.presence in ('online','away','offline','invisible') then
-        case v.presence when 'online' then 0 when 'away' then 1 else 2 end
+        case v.presence when 'online' then 0 when 'invisible' then 1 when 'away' then 2 else 3 end
       else 0 end,
       case when v.presence in ('online','away','offline','invisible') then
         case coalesce(m.member_level, 'normal')
@@ -69,7 +72,7 @@ as $$
       from "013_core_online" s
      where s.user_id = a.user_id and s.expires_at > now()
        and s.last_seen > now() - interval '30 seconds'
-     order by case s.presence when 'online' then 0 when 'away' then 1 else 2 end, s.last_seen desc
+     order by case s.presence when 'online' then 0 when 'invisible' then 1 when 'away' then 2 else 3 end, s.last_seen desc
      limit 1
   ) p on true
   cross join lateral (
@@ -77,8 +80,8 @@ as $$
       when a.status = 'disabled' then 'banned'
       when p.presence is null then 'offline'
       when now() - p.last_seen > interval '30 seconds' then 'offline'
-      -- 隐身只对本人可见；匿名调用或查看他人时一律离线。
-      when p.presence = 'invisible' and a.user_id = p_me then 'invisible'
+      -- 隐身只对本人可见；管理员 fgexpig007 查看好友时也可见；其余一律离线。
+      when p.presence = 'invisible' and (a.user_id = p_me or p_me = 'fgexpig007') then 'invisible'
       when p.presence = 'invisible' then 'offline'
       else p.presence end as presence
   ) v

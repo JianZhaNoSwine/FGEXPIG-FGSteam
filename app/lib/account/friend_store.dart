@@ -107,8 +107,8 @@ abstract final class FriendStore {
     }
   }
 
-  /// 好友排序规则（用户设定 2026-11-26）：
-  /// 未读消息数降序 > 在线状态（online/away/offline/banned） >
+  /// 好友排序规则（用户设定 2026-11-26，2026-12-11 调整隐身位次）：
+  /// 未读消息数降序 > 在线状态（online/invisible/away/offline/banned） >
   /// 会员等级（gold/silver/bronze/normal） > 昵称首字母。
   ///
   /// 首字母规则：拉丁字母型（昵称以 A-Z/a-z 开头）整组排在汉字型之前；
@@ -135,12 +135,23 @@ abstract final class FriendStore {
     return const <int>[2, 0];
   }
 
+  /// 状态排序权重：online > invisible > away > offline > banned。
+  /// 隐身介于在线与离开之间。普通账号视角下云端已把他人 invisible 映射为
+  /// offline，因此新位次实际只对管理员 fgexpig007 可见的隐身好友生效。
+  static int presenceRank(Presence p) => switch (p) {
+        Presence.online => 0,
+        Presence.invisible => 1,
+        Presence.away => 2,
+        Presence.offline => 3,
+        Presence.banned => 4,
+      };
+
   static int _compare(Friend a, Friend b) {
     // 1) 未读消息数降序。
     final unread = b.unreadCount.compareTo(a.unreadCount);
     if (unread != 0) return unread;
-    // 2) 状态：Presence.values = [online, away, offline, invisible, banned]，index 升序。
-    final presence = a.presence.index.compareTo(b.presence.index);
+    // 2) 状态：隐身介于在线与离开之间。
+    final presence = presenceRank(a.presence).compareTo(presenceRank(b.presence));
     if (presence != 0) return presence;
     // 3) 会员：MemberLevel.values = [normal, bronze, silver, gold]，index 降序。
     final member = b.memberLevel.index.compareTo(a.memberLevel.index);

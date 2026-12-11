@@ -29,7 +29,8 @@ $$;
 
 grant execute on function public.presence_expire_sessions() to anon, authenticated;
 
--- 每分钟扫描一次；cron 任务名固定，重复执行先解绑再重建，避免重复调度。
+-- 每 10 分钟扫描一次（2026-12-11 由每分钟下调，减少日志量与执行开销）；
+-- cron 任务名固定，重复执行先解绑再重建，避免重复调度。
 select cron.unschedule('presence-expire')
 where exists (
   select 1 from cron.job where jobname = 'presence-expire'
@@ -37,6 +38,6 @@ where exists (
 
 select cron.schedule(
   'presence-expire',
-  '* * * * *',
+  '*/10 * * * *',
   $$ select public.presence_expire_sessions() $$
 );

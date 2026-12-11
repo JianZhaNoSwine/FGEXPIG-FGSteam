@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:window_manager/legacy.dart';
 
 import '../account/account_menu.dart';
+import '../account/auth_store.dart';
 import '../account/message_store.dart';
+import '../develop/develop_menu.dart';
 import '../local_settings.dart';
 import '../theme/palette.dart';
 import '../theme/typography.dart';
@@ -115,6 +117,8 @@ class TopBar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // 网格提示线按钮：仅 fgexpig007 可见，位于隐身开关左侧。
+                  if (AuthStore.isDeveloper) const _GridToggleButton(),
                   // 隐身开关位于最小化左侧：隐身态眼睛带斜线，默认态无斜线。
                   _StealthButton(onPressed: onToggleStealth),
                   WindowCaptionButton.minimize(
@@ -301,6 +305,87 @@ class _CaptionActionState extends State<_CaptionAction> {
   }
 }
 
+/// 顶栏网格提示线开关（仅 fgexpig007 可见）：井字网格图标，开启时高亮。
+/// 位置在隐身开关左侧，沿用原生标题栏按钮的悬停反馈。
+/// 直接切换全局 showGridLines，取代原 FGSteam 下拉的开发者选项。
+class _GridToggleButton extends StatefulWidget {
+  const _GridToggleButton();
+
+  @override
+  State<_GridToggleButton> createState() => _GridToggleButtonState();
+}
+
+class _GridToggleButtonState extends State<_GridToggleButton> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: showGridLines,
+      builder: (context, gridOn, _) {
+        final color = gridOn
+            ? Palette.accent
+            : (_hover ? Colors.white : const Color(0xE6FFFFFF));
+        return MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: Semantics(
+            label: gridOn ? '关闭网格提示线' : '开启网格提示线',
+            button: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => showGridLines.value = !gridOn,
+              child: Container(
+                // 与全局返回按钮、隐身开关严格等宽。
+                width: 46,
+                height: kTopBarCaptionHeight,
+                alignment: Alignment.center,
+                color: _hover ? Palette.chatWhiteGlass : Colors.transparent,
+                child: CustomPaint(
+                  size: const Size(16, 16),
+                  painter: _GridGlyphPainter(color: color),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// ＃ 图标：2 条竖线 + 2 条横线，无外框，细线风格与眼睛一致。
+class _GridGlyphPainter extends CustomPainter {
+  const _GridGlyphPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 1.0
+      ..style = PaintingStyle.stroke;
+    const inset = 1.5;
+    final rect = Rect.fromLTWH(
+      inset,
+      inset,
+      size.width - inset * 2,
+      size.height - inset * 2,
+    );
+    for (var i = 1; i < 3; i++) {
+      final x = rect.left + rect.width * i / 3;
+      canvas.drawLine(Offset(x, rect.top), Offset(x, rect.bottom), p);
+      final y = rect.top + rect.height * i / 3;
+      canvas.drawLine(Offset(rect.left, y), Offset(rect.right, y), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GridGlyphPainter oldDelegate) => oldDelegate.color != color;
+}
+
 /// 顶栏隐身开关：隐身态眼睛带斜线，默认态无斜线。
 /// 位置在最小化左侧，沿用原生标题栏按钮的悬停反馈。
 class _StealthButton extends StatefulWidget {
@@ -332,7 +417,9 @@ class _StealthButtonState extends State<_StealthButton> {
               behavior: HitTestBehavior.opaque,
               onTap: widget.onPressed,
               child: Container(
-                width: 40,
+                // 与左上角全局返回按钮（_CaptionAction width: 46）严格等宽，
+                // hover 背景块大小一致。
+                width: 46,
                 height: kTopBarCaptionHeight,
                 alignment: Alignment.center,
                 color: _hover ? Palette.chatWhiteGlass : Colors.transparent,

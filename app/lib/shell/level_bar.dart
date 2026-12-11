@@ -8,6 +8,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../theme/fg_ui.dart';
 
 import '../account/account_avatar.dart';
+import '../account/auth_store.dart';
 import '../account/friend_store.dart';
 import '../account/presence_store.dart';
 import '../i18n/i18n.dart';
@@ -476,7 +477,10 @@ class _FriendItemState extends State<_FriendItem> {
         Positioned(
           right: _presenceDotInset,
           bottom: _presenceDotInset,
-          child: _PresenceDot(presence: widget.friend.presence),
+          child: _PresenceDot(
+            presence: widget.friend.presence,
+            adminInvisible: _adminInvisible(widget.friend),
+          ),
         ),
         // 左上角未读角标：只统计当前登录用户收到且未读的消息（自己不显示）。
         if (!widget.isSelf && widget.friend.unreadCount > 0)
@@ -566,7 +570,10 @@ class _FriendItemState extends State<_FriendItem> {
                       style: FgText.regular(
                         fontSize: FgType.tiny,
                         height: 1.0,
-                        color: _presenceTextColor(widget.friend.presence),
+                        color: _presenceTextColor(
+                          widget.friend.presence,
+                          adminInvisible: _adminInvisible(widget.friend),
+                        ),
                       ),
                     ),
                   ],
@@ -921,21 +928,34 @@ class _TitleCheckPainter extends CustomPainter {
 /// 黄金会员名字的金色（与 vip3 钻石的金色一致）。
 const Color _vipGoldName = Color(0xFFFFD166);
 
-/// 在线状态色：绿=前台、黄=后台、灰=离线（隐身同灰）、红=封禁。
+/// 在线状态色：绿=前台、黄=后台、灰=离线（隐身默认同灰）、红=封禁。
 const Color _presenceAway = Color(0xFFE0A32E);
 const Color _presenceOffline = Palette.muted;
 
+/// 管理员视角下好友隐身的亮紫色；仅 fgexpig007 查看他人时生效。
+const Color _presenceInvisibleAdmin = Color(0xFFC77DFF);
+
+/// 仅管理员 fgexpig007 查看「他人」的隐身状态时使用亮紫色。
+/// 自己与其它账号看到的隐身仍沿用离线灰，避免隐身功能对外泄露。
+bool _adminInvisible(Friend friend) =>
+    AuthStore.isDeveloper &&
+    friend.userId != AuthStore.currentUserId &&
+    friend.presence == Presence.invisible;
+
 /// 状态色：圆点用原色（封禁红保持醒目），文本用淡一档的警告色。
-Color _presenceColor(Presence p) => switch (p) {
+Color _presenceColor(Presence p, {bool adminInvisible = false}) => switch (p) {
   Presence.online => Palette.online,
   Presence.away => _presenceAway,
   Presence.banned => Palette.danger,
   Presence.offline => _presenceOffline,
-  Presence.invisible => _presenceOffline,
+  Presence.invisible =>
+    adminInvisible ? _presenceInvisibleAdmin : _presenceOffline,
 };
 
-Color _presenceTextColor(Presence p) =>
-    p == Presence.banned ? Palette.dangerText : _presenceColor(p);
+Color _presenceTextColor(Presence p, {bool adminInvisible = false}) =>
+    p == Presence.banned
+        ? Palette.dangerText
+        : _presenceColor(p, adminInvisible: adminInvisible);
 
 /// 状态文本：展开/最大化态好友项行末右对齐显示。
 String _presenceLabel(Presence p) => switch (p) {
@@ -1018,9 +1038,10 @@ class _AvatarHolesClipper extends CustomClipper<ui.Path> {
 
 /// 好友头像右下角的在线状态圆点（无描边；分隔由头像上的透明裁洞实现）。
 class _PresenceDot extends StatelessWidget {
-  const _PresenceDot({required this.presence});
+  const _PresenceDot({required this.presence, this.adminInvisible = false});
 
   final Presence presence;
+  final bool adminInvisible;
 
   @override
   Widget build(BuildContext context) {
@@ -1028,7 +1049,7 @@ class _PresenceDot extends StatelessWidget {
       width: _presenceDotSize,
       height: _presenceDotSize,
       decoration: BoxDecoration(
-        color: _presenceColor(presence),
+        color: _presenceColor(presence, adminInvisible: adminInvisible),
         shape: BoxShape.circle,
       ),
     );

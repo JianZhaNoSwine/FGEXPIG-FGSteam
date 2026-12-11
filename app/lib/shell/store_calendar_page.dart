@@ -316,6 +316,10 @@ class _CalendarCardState extends State<_CalendarCard> {
     final leading = first.weekday - 1;
     // 用负 day 让 DateTime 自动回退到上月，作为首行周一的日期。
     final start = DateTime(first.year, first.month, 1 - leading);
+    // businessDay() 是 UTC 零点，格子日期是本地零点；DateTime.== 比较绝对时刻，
+    // 时区不同会恒定不等。转成与格子相同的本地日历日期后再判「今天」。
+    final todayLocal =
+        DateTime(widget.today.year, widget.today.month, widget.today.day);
 
     final rows = <Widget>[];
     for (var r = 0; r < 6; r++) {
@@ -325,7 +329,7 @@ class _CalendarCardState extends State<_CalendarCard> {
         final date = DateTime(start.year, start.month, start.day + index);
         final inMonth = date.year == first.year && date.month == first.month;
         final marked = inMonth && widget.byDay.containsKey(date);
-        final isToday = date == widget.today;
+        final isToday = date == todayLocal;
         final day = date.day;
         final label = Text(
           '$day',

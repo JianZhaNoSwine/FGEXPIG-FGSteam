@@ -4387,6 +4387,48 @@
       "sha256": "6eb5041d5f7ec517dbba01a6f9c6c1ea1fb3a258c7652945ccf91c5485752645"
     },
     {
+      "path": "news/FG_Frozen_Festivities_Fame_Pass_key_art.webp",
+      "url": "/news/FG_Frozen_Festivities_Fame_Pass_key_art.webp",
+      "size": 132580,
+      "sha256": "f52dc1dac795933a72071cbd0b92b3de27179975336c5a880708b4081efa44a3"
+    },
+    {
+      "path": "news/FG_promo_Frosty_Frolics.webp",
+      "url": "/news/FG_promo_Frosty_Frolics.webp",
+      "size": 33692,
+      "sha256": "ef688944456ef4e519a5e88bb92abbf7da55425f4b44479a7afdb8e6016cbbd5"
+    },
+    {
+      "path": "news/FG_promo_Hex-a-Belt_&_Ripe_Tomato_Hat_&_Bonfire_Treat_&_Gator_Snout_&_Gator_Tail.webp",
+      "url": "/news/FG_promo_Hex-a-Belt_%26_Ripe_Tomato_Hat_%26_Bonfire_Treat_%26_Gator_Snout_%26_Gator_Tail.webp",
+      "size": 243422,
+      "sha256": "ccdd70a49d5881fc4a212c1004780e117988041703e202d14014792791a32d91"
+    },
+    {
+      "path": "news/FG_promo_Show_Finale_The_Saturday_Show.webp",
+      "url": "/news/FG_promo_Show_Finale_The_Saturday_Show.webp",
+      "size": 159420,
+      "sha256": "38a36de36b57427fe8f0313e16163c318afb340d2eb16e7e276f19e573a57bbf"
+    },
+    {
+      "path": "news/FG_promo_Snug_Sundae.webp",
+      "url": "/news/FG_promo_Snug_Sundae.webp",
+      "size": 123036,
+      "sha256": "2b3e2654447caa6b618ecd38e5620bada620e3eceec6a49ec220f277590fc262"
+    },
+    {
+      "path": "news/FG_promo_Tip_Toe_Finale.webp",
+      "url": "/news/FG_promo_Tip_Toe_Finale.webp",
+      "size": 133756,
+      "sha256": "5823f8cb393b2be315b5d3e6099b490aec728c7d682722d4ddaf0abc1a279d1f"
+    },
+    {
+      "path": "news/FG_Promo_Winter_Pegwin_Bow.webp",
+      "url": "/news/FG_Promo_Winter_Pegwin_Bow.webp",
+      "size": 103830,
+      "sha256": "e09dcf165b48a7697eab5386fa9fb113bcd3d165276d0a149da777c32dd7b19a"
+    },
+    {
       "path": "profile/miss.webp",
       "url": "/profile/miss.webp",
       "size": 363132,

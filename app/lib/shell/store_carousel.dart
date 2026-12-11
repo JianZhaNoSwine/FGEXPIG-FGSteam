@@ -118,6 +118,9 @@ class _StoreCarouselState extends State<StoreCarousel>
     _fromPos = _pos;
     _toPos = _pos;
     StoreCarouselStore.carouselPosition = _pos;
+    // 指示器激活条宽度由 _eased 决定；控制器初始停在 0 会让首帧窄条与其他
+    // 等宽（看起来「不对」），要等第一次滑动后才变宽。直接置终值，首帧即正常。
+    _slide.value = 1;
     _restartTimer();
   }
 

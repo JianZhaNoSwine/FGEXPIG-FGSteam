@@ -27,14 +27,15 @@ import '../activities/fortune_store.dart';
 import '../activities/map_hot_store.dart';
 import '../activities/map_store.dart';
 import '../activities/map_stats_store.dart';
+import '../activities/news_store.dart';
 import '../activities/schedule_store.dart';
 import '../activities/store_banner_store.dart';
 import '../activities/store_carousel_store.dart';
 import '../activities/trophy_store.dart';
 import '../currency/currency_store.dart';
 import '../develop/develop_menu.dart';
-import '../help/app_updater.dart';
 import '../help/cache_downloader.dart';
+import '../help/update_flow.dart';
 import '../i18n/i18n.dart';
 import '../local_settings.dart';
 import '../net/realtime_client.dart';
@@ -63,6 +64,7 @@ import 'plugin_card.dart';
 import 'community_card.dart';
 import 'top_bar.dart';
 import 'top_capsule_band.dart';
+import 'news_island.dart';
 import 'page_content.dart';
 import 'window_info_bar.dart';
 import 'rail_icon.dart';
@@ -241,6 +243,9 @@ class _AppShellState extends State<AppShell>
     // 地图统计：云端 321_commu_maps 只读；后台接力领取剩余地图并回传结果。
     MapStatsStore.load();
     MapStatsStore.start();
+    // 顶栏灵动岛新闻：云端 542_others_news 只读；后台每 12 小时采集一次。
+    NewsStore.load();
+    NewsStore.start();
     // 热销榜：当日 2 周游玩数快照与名次变更，由服务端每日统一计算。
     MapHotStore.load();
     // 商店横幅：广告表 + 日程优先级，和库存活动数据独立加载。
@@ -251,6 +256,8 @@ class _AppShellState extends State<AppShell>
     AuthStore.state.addListener(_onAuthChanged);
     // 音乐作用域在下拉菜单中改变时立即生效，无需重启或切页。
     LocalSettings.musicGlobal.addListener(_syncMusic);
+    // 广告横幅会在每次进入商店页/回首页时重选；音乐必须跟随当前实际投放的广告。
+    StoreBannerStore.current.addListener(_syncMusic);
     // 启动时用已保存的令牌自动登录（开屏已并行预取，这里不会重复校验）。
     AuthStore.preload().then((_) {
       if (!mounted) return;
@@ -264,13 +271,9 @@ class _AppShellState extends State<AppShell>
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.onFirstFrame?.call();
-      // 首帧后再启动，确保 App 更新下载进度条可见；顺序固定为先 App 后资源。
-      unawaited(AppUpdater.checkAndUpdate().then((_) {
-        // 发现新版时更新器已暂停资源同步并将接管进程，这里绝不再启动资源下载；
-        // 重启后由新一轮首帧流程继续。无更新或更新失败才补跑资源同步。
-        if (AppUpdater.isUpdating) return;
-        unawaited(CacheDownloader.sync());
-      }));
+      // 线性更新流程已在开屏阶段启动（UpdateFlow 幂等）。此处兜底调用，
+      // 覆盖绕过开屏直达主界面的路径；重复调用不会二次检查或下载。
+      UpdateFlow.start();
     });
   }
 
@@ -283,8 +286,8 @@ class _AppShellState extends State<AppShell>
   }
 
   /// 音乐作用域：默认只在库存页播放；「音乐媒体 - 全局」勾选后任意页面
-  /// 都播放当前活动音乐。广告投放期内登录用户的库存页仍由广告音乐劫持，
-  /// 该劫持不因全局作用域扩散到其它页面。访客不受广告影响。
+  /// 都播放当前音乐。广告投放期内登录用户优先播放广告音乐，且跟随音乐
+  /// 作用域：默认仅库存页，全局时扩散到任意页面。访客不受广告影响。
   void _syncMusic() {
     // 主界面在开屏/主菜单背后预构建时也会因为数据到达、切号等走到这里。
     // 这时绝不能抢占主菜单音乐：先停掉活动音乐，等 active 真正为 true 再播。
@@ -294,9 +297,16 @@ class _AppShellState extends State<AppShell>
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !widget.active) return;
+      // 是否处于音乐作用域：默认仅库存页，全局则任意页面。
+      final inScope =
+          _page == AppPage.library || LocalSettings.musicGlobal.value;
+      if (!inScope) {
+        ActivityMusic.stop();
+        return;
+      }
       // 访客权限极小，广告与其无关：只对登录用户做广告音乐劫持。
       final ad = AuthStore.isGuest ? null : StoreBannerStore.activeAd();
-      if (ad != null && _page == AppPage.library) {
+      if (ad != null) {
         ActivityMusic.playAd(ad.code);
         return;
       }
@@ -305,11 +315,7 @@ class _AppShellState extends State<AppShell>
         ActivityMusic.stop();
         return;
       }
-      if (_page == AppPage.library || LocalSettings.musicGlobal.value) {
-        ActivityMusic.play(ids[_activityIndex % ids.length]);
-      } else {
-        ActivityMusic.stop();
-      }
+      ActivityMusic.play(ids[_activityIndex % ids.length]);
     });
   }
 
@@ -356,6 +362,7 @@ class _AppShellState extends State<AppShell>
     ActivityStore.revision.removeListener(_onActivitiesChanged);
     AuthStore.state.removeListener(_onAuthChanged);
     LocalSettings.musicGlobal.removeListener(_syncMusic);
+    StoreBannerStore.current.removeListener(_syncMusic);
     PresenceStore.stop();
     FriendStore.stopPolling();
     RealtimeClient.stop();
@@ -792,6 +799,11 @@ class _AppShellState extends State<AppShell>
     // 圆角导航胶囊只在四个导航页（及其子页）显示；其余页面在相同位置
     // 居中显示大字号主要色的页面标题。
     final showCapsule = AppPage.navPages.contains(_page);
+    // 灵动岛形变胶囊本体：把顶栏导航胶囊交给 NewsIslandOverlay，由它在原位
+    // 形变成新闻卡；非导航页 / 登录页 / 访客不参与。
+    final islandNav = showCapsule && !authPageOpen && !AuthStore.isGuest
+        ? _TopNav(index: _navIndex, onSelected: _selectNav)
+        : null;
 
     // 顶栏在最大化时由 _WindowCanvas 单独贴在窗口最上方；普通窗口里仍属于
     // 固定基准画布的一部分，随画布一起等比缩放。
@@ -950,8 +962,13 @@ class _AppShellState extends State<AppShell>
                   // 选中胶囊为 GlassTabBar.bottom 库默认实现（含自身滑动）。
                   child: TopCapsuleBand(
                     showExtras: showCapsule,
-                    center: showCapsule
-                        ? _TopNav(index: _navIndex, onSelected: _selectNav)
+                    // 导航胶囊本体已交给 NewsIslandOverlay 做形变，原位只留
+                    // 同尺寸占位维持货币条对齐；非导航页仍显示页面标题。
+                    center: islandNav != null
+                        ? const SizedBox(
+                            width: NewsIsland.collapsedWidth,
+                            height: NewsIsland.collapsedHeight,
+                          )
                         : _PageTitle(title: _page.heading),
                   ),
                 ),
@@ -1959,6 +1976,8 @@ class _AppShellState extends State<AppShell>
             valueListenable: CommunityLeaderboardStore.hoverDetail,
             builder: (context, detail, _) => WindowInfoBar(left: detail),
           ),
+        // 顶栏灵动岛：导航胶囊本体在此形变为新闻卡；短线条可展开、点空白关闭。
+        NewsIslandOverlay(navCapsule: islandNav),
         // 应用内通知条：优先级最高，浮在所有控件之上。
         const AppToastOverlay(),
       ],

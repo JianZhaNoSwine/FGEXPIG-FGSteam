@@ -41,6 +41,10 @@ abstract final class LocalSettings {
   /// 最近一次真正弹出运势通知的业务日，用于「每天只弹一次」判定。
   static String fortuneLastToastDay = '';
 
+  /// 最近一次成功抓取 Fandom 新闻的 UTC 时间戳（ISO8601）。
+  /// 用于客户端每 12 小时一次的采集节流，随设置持久化。
+  static String newsLastFetchAt = '';
+
   static File? get _file {
     final dir = Platform.environment['APPDATA'];
     if (dir == null || dir.isEmpty) return null;
@@ -64,6 +68,8 @@ abstract final class LocalSettings {
         stealth.value = decoded['stealth'] == true;
         final day = decoded['fortuneLastToastDay'];
         if (day is String) fortuneLastToastDay = day;
+        final newsAt = decoded['newsLastFetchAt'];
+        if (newsAt is String) newsLastFetchAt = newsAt;
       }
     } catch (_) {
       // 文件损坏时保持默认展开，不影响启动。
@@ -114,6 +120,13 @@ abstract final class LocalSettings {
     _write();
   }
 
+  /// 新闻采集成功后记录时间戳；仅在实际变化时写盘。
+  static void noteNewsFetched(String stamp) {
+    if (stamp.isEmpty || newsLastFetchAt == stamp) return;
+    newsLastFetchAt = stamp;
+    _write();
+  }
+
   /// 一次性写回全部偏好，避免多个 setter 互相覆盖丢字段。
   static void _write() {
     try {
@@ -130,6 +143,7 @@ abstract final class LocalSettings {
           'wallpaperVideo': wallpaperVideo.value,
           'stealth': stealth.value,
           'fortuneLastToastDay': fortuneLastToastDay,
+          'newsLastFetchAt': newsLastFetchAt,
         }),
       );
     } catch (_) {

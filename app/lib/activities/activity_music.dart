@@ -19,10 +19,9 @@ abstract final class ActivityMusic {
     return _playTracked(id, source, '活动音乐');
   }
 
-  /// 广告投放期在库存页劫持活动音乐：优先读本地
-  /// `%APPDATA%\FGSteam\ads\<code>\music.mp3`，兼容旧客户端的
-  /// `resources\ADS\<code>` 本地目录；都未缓存时回退官网。
-  /// 其他页面（含商店页）不调用本方法。
+  /// 广告投放期劫持活动音乐：默认仅库存页；开启「音乐媒体 - 全局」后
+  /// 任意页面都跟随当前广告。优先读本地 `%APPDATA%\FGSteam\ads\<code>\music.mp3`，
+  /// 兼容旧客户端的 `resources\ADS\<code>` 本地目录；都未缓存时回退官网。
   static Future<void> playAd(String code) {
     final local = ActivityCache.existing(StoreAdCatalog.music(code)) ??
         ActivityCache.existing(StoreAdCatalog.musicLegacy(code));

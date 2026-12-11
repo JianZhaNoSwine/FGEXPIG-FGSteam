@@ -143,7 +143,7 @@ abstract final class CacheDownloader {
   static const int parallel = 12;
 
   /// 资源优先级：数字越小越先下载。
-  /// wallpaper > logo = ui > profile = music > resources = ads > emoji
+  /// wallpaper > logo = ui > profile = music > resources = ads = news > emoji
   static const Map<String, int> _folderPriority = <String, int>{
     'wallpaper': 0,
     'logo': 1,
@@ -152,6 +152,7 @@ abstract final class CacheDownloader {
     'music': 2,
     'resources': 3,
     'ads': 3,
+    'news': 3,
     'emoji': 4,
   };
 
@@ -171,6 +172,16 @@ abstract final class CacheDownloader {
   /// App 更新下载/安装期间暂停资源同步。资源下载留到重启后的新一轮启动流程，
   /// 避免两条下载链路争抢带宽，也避免安装覆盖文件时资源仍在写入。
   static bool _suspendedByUpdate = false;
+
+  /// 线性流程门控：阶段一（App 更新检查/安装）结束前为 false。
+  /// 防止登录后的 [requestFullSync] 抢在 App 更新之前启动资源同步，破坏
+  /// 「先 App 后资源」的顺序。由 UpdateFlow 在阶段一结束后调用 [openLinearGate]。
+  static bool _linearGateOpen = false;
+
+  /// 放行资源阶段（由 UpdateFlow 在 App 更新阶段结束后调用）。
+  static void openLinearGate() {
+    _linearGateOpen = true;
+  }
 
   /// 由 AppUpdater 在确认新版后调用。
   static void suspendForAppUpdate() {
@@ -219,8 +230,8 @@ abstract final class CacheDownloader {
   /// 登录态下调用：补下访客阶段跳过的资源。
   /// 已缓存文件不删除、不重下（sha256 命中即跳过），纯增量补齐。
   static void requestFullSync() {
-    if (_suspendedByUpdate) {
-      // 更新期间不补下资源；重启后按登录态重新发起。
+    if (!_linearGateOpen || _suspendedByUpdate) {
+      // App 更新阶段尚未放行：只记录需求，待 UpdateFlow 进入资源阶段后补跑。
       _fullRequested = true;
       return;
     }
@@ -234,7 +245,8 @@ abstract final class CacheDownloader {
   }
 
   static Future<void> sync() async {
-    if (_running || _suspendedByUpdate) return;
+    // 门控未开（App 更新阶段进行中）或已在跑，均不启动资源同步，保证线性。
+    if (_running || !_linearGateOpen || _suspendedByUpdate) return;
     _running = true;
     // 启动时身份可能尚未加载完（main 早于 AuthStore.load），按当时身份定范围；
     // 登录后由 requestFullSync 再跑一轮完整同步补齐。
