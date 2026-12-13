@@ -46,9 +46,11 @@ class PluginHost {
   static const bool hostReady = true;
 
   static void install() {
+    // 处理器可能被开屏页 dispose 时清空；每次调用都重新注册，
+    // 否则插件/活动页的消息会因无处理器而静默丢弃。
+    _channel.setMethodCallHandler(_onNativeCall);
     if (_installed) return;
     _installed = true;
-    _channel.setMethodCallHandler(_onNativeCall);
     _restoreState();
     // The native side owns the real cursor scheme state. A persisted flag may
     // be stale after a restart, so always confirm it before showing the
@@ -85,6 +87,15 @@ class PluginHost {
 
   static String _js(String callback, Object value) =>
       'if(typeof $callback==="function"){$callback(${jsonEncode(value)});}';
+
+  /// 用系统默认浏览器打开链接。原生活动页的投票卡直接调用这里，
+  /// 只放行 http/https，避免把任意 scheme 交给本地程序。
+  static void openExternal(String url) {
+    final uri = Uri.tryParse(url.trim());
+    if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
+      unawaited(_channel.invokeMethod<void>('openUrl', uri.toString()));
+    }
+  }
 
   /// Parse and dispatch a raw protocol message coming from a plugin page.
   static void handle(String message) {

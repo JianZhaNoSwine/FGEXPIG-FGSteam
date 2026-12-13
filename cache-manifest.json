@@ -4117,6 +4117,54 @@
       "sha256": "f7b63e12019b713bb2e3cd373662eb855395301d0bd1b1ff27c28c6f29734e44"
     },
     {
+      "path": "events/FGSteam V4先锋任务.js",
+      "url": "/events/FGSteam%20V4%E5%85%88%E9%94%8B%E4%BB%BB%E5%8A%A1.js",
+      "size": 1016,
+      "sha256": "6e6b25c28a3b1955f00b4cf623cdf1c748b1fb400dc22af452246526c7e64d6c"
+    },
+    {
+      "path": "events/FGSteam V4先锋任务.webp",
+      "url": "/events/FGSteam%20V4%E5%85%88%E9%94%8B%E4%BB%BB%E5%8A%A1.webp",
+      "size": 510308,
+      "sha256": "1d0556e80d1d9cfb9aa4b7aff437c1a94e366a734fe9a349161f77411b8f5e4a"
+    },
+    {
+      "path": "events/冬至补给站.js",
+      "url": "/events/%E5%86%AC%E8%87%B3%E8%A1%A5%E7%BB%99%E7%AB%99.js",
+      "size": 999,
+      "sha256": "2aa05c2683c79b3d0fe6db202ca77a3b33e1b3ab5fb3ef757feb2fc4a278dc1e"
+    },
+    {
+      "path": "events/冬至补给站.webp",
+      "url": "/events/%E5%86%AC%E8%87%B3%E8%A1%A5%E7%BB%99%E7%AB%99.webp",
+      "size": 936634,
+      "sha256": "c15790eff14c1c1b63af2518c831536453134b3608ce8d5b5db49221f540b513"
+    },
+    {
+      "path": "events/圣诞礼物.js",
+      "url": "/events/%E5%9C%A3%E8%AF%9E%E7%A4%BC%E7%89%A9.js",
+      "size": 973,
+      "sha256": "cae7d10b5f09f57b1a7a9fe46427fe6f1647edd5420f706027420652390cfdb0"
+    },
+    {
+      "path": "events/圣诞礼物.webp",
+      "url": "/events/%E5%9C%A3%E8%AF%9E%E7%A4%BC%E7%89%A9.webp",
+      "size": 1328302,
+      "sha256": "79090e5bc1c7b827b626c54ebbef8e9bcc1590cf736a9060da5f0f082ee83ee4"
+    },
+    {
+      "path": "events/金猪鼻奖投票任务.js",
+      "url": "/events/%E9%87%91%E7%8C%AA%E9%BC%BB%E5%A5%96%E6%8A%95%E7%A5%A8%E4%BB%BB%E5%8A%A1.js",
+      "size": 1194,
+      "sha256": "ab597bcc2731d4b3cdbdaf7f85c859b124e508d62f3759eeb38f5e4aade6de91"
+    },
+    {
+      "path": "events/金猪鼻奖投票任务.webp",
+      "url": "/events/%E9%87%91%E7%8C%AA%E9%BC%BB%E5%A5%96%E6%8A%95%E7%A5%A8%E4%BB%BB%E5%8A%A1.webp",
+      "size": 667158,
+      "sha256": "fac90f1726737e02a5edc1994967f6a56a8ba036770f69ffc1a317063967cc33"
+    },
+    {
       "path": "logo/JFES110.webp",
       "url": "/logo/JFES110.webp",
       "size": 128242,
@@ -4427,6 +4475,30 @@
       "url": "/news/FG_Promo_Winter_Pegwin_Bow.webp",
       "size": 103830,
       "sha256": "e09dcf165b48a7697eab5386fa9fb113bcd3d165276d0a149da777c32dd7b19a"
+    },
+    {
+      "path": "news/FGSteam V4先锋任务.webp",
+      "url": "/news/FGSteam%20V4%E5%85%88%E9%94%8B%E4%BB%BB%E5%8A%A1.webp",
+      "size": 510308,
+      "sha256": "1d0556e80d1d9cfb9aa4b7aff437c1a94e366a734fe9a349161f77411b8f5e4a"
+    },
+    {
+      "path": "news/冬至补给站.webp",
+      "url": "/news/%E5%86%AC%E8%87%B3%E8%A1%A5%E7%BB%99%E7%AB%99.webp",
+      "size": 936634,
+      "sha256": "c15790eff14c1c1b63af2518c831536453134b3608ce8d5b5db49221f540b513"
+    },
+    {
+      "path": "news/圣诞礼物.webp",
+      "url": "/news/%E5%9C%A3%E8%AF%9E%E7%A4%BC%E7%89%A9.webp",
+      "size": 1328302,
+      "sha256": "79090e5bc1c7b827b626c54ebbef8e9bcc1590cf736a9060da5f0f082ee83ee4"
+    },
+    {
+      "path": "news/金猪鼻奖投票任务.webp",
+      "url": "/news/%E9%87%91%E7%8C%AA%E9%BC%BB%E5%A5%96%E6%8A%95%E7%A5%A8%E4%BB%BB%E5%8A%A1.webp",
+      "size": 667158,
+      "sha256": "fac90f1726737e02a5edc1994967f6a56a8ba036770f69ffc1a317063967cc33"
     },
     {
       "path": "profile/miss.webp",

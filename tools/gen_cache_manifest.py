@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Generate cache-manifest.json for FGSteam from the live site resources.
 
-Run after any change in the eight media folders or plugins/index.json:
+Run after any change in the media folders (including events) or
+plugins/index.json:
     python tools/gen_cache_manifest.py
 
 The manifest lets the client download only files whose sha256 changed,
@@ -17,6 +18,7 @@ OUT = ROOT / "cache-manifest.json"
 FOLDERS = (
     "ads",
     "emoji",
+    "events",
     "logo",
     "music",
     "news",

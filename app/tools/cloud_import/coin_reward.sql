@@ -1,7 +1,19 @@
--- 猪币奖励系统：签到记录 + 猪币奖励日志 + 特殊活动，全部令牌 RPC 鉴权。
+-- 猪币奖励系统：签到记录 + 猪币奖励日志，全部令牌 RPC 鉴权。
 -- 猪币即 "511_others_balance".coin；普通/青铜/白银/黄金每日签到分别 5/10/12/15 猪币，
--- 签到自动写入日志与签到表，其它任务（评论/首发/评测/特殊活动）由运营手工插入日志发放。
+-- 签到自动写入日志与签到表，其它任务（评论/首发/评测/活动）由运营手工插入日志发放。
+-- 特殊活动（333 表 / 331 special 记录）已移除，统一转入活动中心；
+-- 签到型活动自动发放（544/545 表及相关 RPC）已移除，统一手动发放。
 -- 在 Supabase SQL Editor 执行；多行压成单行，plpgsql 局部变量一律 v_ 前缀。
+
+-- 0. 清理已移除的旧逻辑（幂等，可重复执行）。
+drop function if exists public.event_checkin_claim(text, text, int);
+drop function if exists public.event_checkin_status(text, text);
+drop function if exists public.event_checkin_days(text, text);
+drop table if exists public."545_others_checkin_log";
+drop table if exists public."544_others_checkin_reward";
+drop function if exists public.special_events_list();
+drop table if exists public."333_commu_special";
+delete from public."331_commu_zhubi" where task_type = 'special' or reference like 'special-%';
 
 -- 1. 签到记录：每账号每天一条。
 create table if not exists "332_commu_checkin" (
@@ -27,21 +39,7 @@ create table if not exists "331_commu_zhubi" (
 );
 alter table "331_commu_zhubi" enable row level security;
 
--- 3. 特殊活动：由运营手工维护，display=1 展示。
-create table if not exists "333_commu_special" (
-  id bigserial primary key,
-  title text not null,
-  description text not null default '',
-  status text not null default 'ongoing',
-  start_date date,
-  end_date date,
-  sort_order int not null default 0,
-  display int not null default 1,
-  created_at timestamptz not null default now()
-);
-alter table "333_commu_special" enable row level security;
-
--- 4. 签到：服务端按会员等级定价，写签到表 + 奖励日志 + 加猪币，按日期幂等。
+-- 3. 签到：服务端按会员等级定价，写签到表 + 奖励日志 + 加猪币，按日期幂等。
 -- 同时把 "351_commu_vip".checkin_days 加 1；checkin_month 为上海时区月份，
 -- 跨月时先归零再计 1，不依赖人工计数。
 alter table public."351_commu_vip" add column if not exists checkin_month text not null default '';
@@ -96,7 +94,7 @@ begin
 end $$;
 grant execute on function public.coin_signin(text) to anon, authenticated;
 
--- 5. 我的猪币数据：余额 + 最近签到日期 + 最近奖励日志。
+-- 4. 我的猪币数据：余额 + 最近签到日期 + 最近奖励日志。
 create or replace function public.my_coin_rewards(p_token text)
 returns jsonb language plpgsql security definer
 set search_path = public, extensions as $$
@@ -125,21 +123,5 @@ begin
     'balance', coalesce(v_balance, 0), 'signins', v_signins, 'logs', v_logs);
 end $$;
 grant execute on function public.my_coin_rewards(text) to anon, authenticated;
-
--- 6. 特殊活动列表：运营手工维护，客户端只读展示。
-create or replace function public.special_events_list()
-returns jsonb language plpgsql security definer
-set search_path = public, extensions as $$
-declare v_events jsonb;
-begin
-  select coalesce(jsonb_agg(jsonb_build_object(
-      'id', id, 'title', title, 'description', description, 'status', status,
-      'start_date', start_date, 'end_date', end_date
-    ) order by sort_order asc, id asc), '[]'::jsonb)
-    into v_events
-    from "333_commu_special" where display = 1;
-  return jsonb_build_object('ok', true, 'events', v_events);
-end $$;
-grant execute on function public.special_events_list() to anon, authenticated;
 
 notify pgrst, 'reload schema';

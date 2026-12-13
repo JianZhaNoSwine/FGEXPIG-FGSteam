@@ -8,8 +8,13 @@ import 'package:flutter/widgets.dart';
 /// 本地缓存 `%APPDATA%\FGSteam` 命中时优先读文件；缓存尚未下载完成时临时
 /// 回退官网云端地址，避免整屏空白。启动后由 CacheDownloader 静默补齐缓存。
 abstract final class ActivityCache {
+  /// 仅用于代码级测试的缓存根目录覆盖；生产保持 null。
+  static String? overrideRoot;
+
   /// 本地媒体根目录。
   static String? get root {
+    final override = overrideRoot;
+    if (override != null && override.isNotEmpty) return override;
     final appData = Platform.environment['APPDATA'];
     if (appData == null || appData.isEmpty) return null;
     return '$appData\\FGSteam';

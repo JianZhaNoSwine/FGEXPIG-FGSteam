@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
 import '../account/auth_store.dart';
+import '../activities/activity_asset_store.dart';
 import '../activities/activity_cache.dart';
 import '../activities/activity_catalog.dart';
 import '../shell/wallpaper_video.dart';
@@ -143,13 +144,14 @@ abstract final class CacheDownloader {
   static const int parallel = 12;
 
   /// 资源优先级：数字越小越先下载。
-  /// wallpaper > logo = ui > profile = music > resources = ads = news > emoji
+  /// wallpaper > logo = ui > profile = music > events = resources = ads = news > emoji
   static const Map<String, int> _folderPriority = <String, int>{
     'wallpaper': 0,
     'logo': 1,
     'ui': 1,
     'profile': 2,
     'music': 2,
+    'events': 3,
     'resources': 3,
     'ads': 3,
     'news': 3,
@@ -205,9 +207,10 @@ abstract final class CacheDownloader {
     return root == null ? '' : '$root\\cache-manifest.json';
   }
 
-  /// 访客下载白名单：库存页用到的 logo / music / ui / wallpaper，
-  /// 以及各活动的 icons 与 news.txt。其余目录（ads / emoji / profile、
-  /// resources 下 awards 等详情资源）登录后由 [requestFullSync] 补下。
+  /// 访客下载白名单：库存页用到的 logo / music / ui / wallpaper、
+  /// 活动中心原生配置 events，以及各活动的 icons 与 news.txt。
+  /// 其余目录（ads / emoji / profile、resources 下 awards 等详情资源）
+  /// 登录后由 [requestFullSync] 补下。
   static bool _guestVisible(String path) {
     final parts = path.replaceAll('\\', '/').toLowerCase().split('/');
     if (parts.isEmpty) return false;
@@ -216,6 +219,7 @@ abstract final class CacheDownloader {
       case 'music':
       case 'ui':
       case 'wallpaper':
+      case 'events':
         return true;
       case 'resources':
         // resources/<activity>/icons/<file> 与 resources/<activity>/news.txt
@@ -281,8 +285,10 @@ abstract final class CacheDownloader {
       final ordered = _prioritized(pending);
       final bytesTotal = ordered.fold<int>(0, (sum, f) => sum + _sizeOf(f));
 
+      // 进度条只在真正发生网络下载时才亮出：纯本地指纹命中（无下载）全程
+      // running=false，避免每次打开 App 顶部一闪而过的粉色进度条。
       progress.value = CacheProgress(
-        running: true,
+        running: false,
         done: 0,
         total: ordered.length,
         bytesDone: 0,
@@ -296,6 +302,8 @@ abstract final class CacheDownloader {
       var next = 0;
       var completed = 0;
       var lastPublish = DateTime.fromMillisecondsSinceEpoch(0);
+      // 是否有文件真正走了网络下载。只有它为真才对外发布 running=true。
+      var networkDownloadStarted = false;
 
       void publish({bool force = false}) {
         final now = DateTime.now();
@@ -306,7 +314,7 @@ abstract final class CacheDownloader {
           bytes += value;
         }
         progress.value = CacheProgress(
-          running: true,
+          running: networkDownloadStarted,
           done: completed,
           total: ordered.length,
           bytesDone: bytes,
@@ -335,17 +343,30 @@ abstract final class CacheDownloader {
             // 本地已有同指纹文件时直接复用，不重复下载。
             // 校验过程也上报字节，进度条在本地命中阶段同样会推进。
             var saved = false;
-            if (await _localMatches(file, (n) => report(id, n))) {
+            // 本地指纹命中只是校验，不上报下载字节、不点亮进度条。
+            if (await _localMatches(file, (_) {})) {
               hashes[file.path] = file.sha256;
               saved = true;
-            } else if (await _download(file, (n) => report(id, n))) {
-              hashes[file.path] = file.sha256;
-              saved = true;
+            } else {
+              // 走到这里才真的要联网下载，此刻起进度条才允许出现。
+              if (!networkDownloadStarted) {
+                networkDownloadStarted = true;
+                publish(force: true);
+              }
+              if (await _download(file, (n) => report(id, n))) {
+                hashes[file.path] = file.sha256;
+                saved = true;
+              }
             }
             // 视频壁纸与图片共用 wallpaper 目录；缓存新增/更新后立即通知
             // 正在显示的视频层重新解析，无需切换页面或重启。
             if (saved && _isWallpaperVideo(file.path)) {
               WallpaperVideoSource.invalidate();
+            }
+            // 活动配置/背景图落盘后立即使旧解码结果失效，切活动时直接读新缓存。
+            if (saved) {
+              final eventName = _eventNameFromPath(file.path);
+              if (eventName.isNotEmpty) ActivityAssetStore.invalidate(eventName);
             }
           } catch (_) {
             // 单文件失败不影响其余并发任务，下次启动会重试。
@@ -368,8 +389,9 @@ abstract final class CacheDownloader {
       }
 
       // 收尾时按真实累计值刷新一次，避免定时器取消时停在 99%。
+      // 本轮若全是本地命中，networkDownloadStarted 仍为 false，收尾也不显示。
       progress.value = CacheProgress(
-        running: true,
+        running: networkDownloadStarted,
         done: completed,
         total: ordered.length,
         bytesDone: bytesTotal,
@@ -421,6 +443,16 @@ abstract final class CacheDownloader {
   static bool _isWallpaperVideo(String path) {
     final lower = path.replaceAll('\\', '/').toLowerCase();
     return lower.startsWith('wallpaper/') && lower.endsWith('.mp4');
+  }
+
+  /// `events/<活动名>.js|webp` → 活动名；其余路径返回空串。
+  static String _eventNameFromPath(String path) {
+    final parts = path.replaceAll('\\', '/').split('/');
+    if (parts.length < 2 || parts.first.toLowerCase() != 'events') return '';
+    final file = parts.last;
+    final dot = file.lastIndexOf('.');
+    final name = dot > 0 ? file.substring(0, dot) : file;
+    return Uri.decodeComponent(name);
   }
 
   static bool _isImage(String path) {

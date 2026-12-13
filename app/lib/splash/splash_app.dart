@@ -24,7 +24,6 @@ import '../theme/palette.dart';
 import '../theme/typography.dart';
 import '../net/static_cache.dart';
 import '../shell/app_update_progress_bar.dart';
-import '../shell/cache_progress_bar.dart';
 import '../shell/server_disconnected_overlay.dart';
 
 enum _OpeningPhase { open, video, menu, app }
@@ -443,22 +442,17 @@ class _StartupRootState extends State<StartupRoot>
                 ),
               ),
             ),
-          // 线性更新进度条：开屏图/视频/菜单阶段盖在主界面之上，主界面自身
-          // 那两条被挡住，这里补一对保证下载全程可见。粉色为资源缓存同步、
-          // 绿色为 App 更新更新，App 更新优先显示在最上层。进入主界面后移除
-          // 本层，由 AppShell 内的进度条接管，避免两处重复。
+          // 开屏阶段只保留绿色的 App 更新进度条：更新必须让用户全程可见。
+          // 粉色的资源缓存同步条不在开屏层挂载——资源同步是后台行为，开屏
+          // 期间零星下载曾导致它闪一下；进入主界面后由 AppShell 内那条接管，
+          // 真实的大批量资源下载在主界面照常显示。
           if (!_openingGone)
             const Positioned(
               left: 0,
               right: 0,
               top: 0,
               height: 32,
-              child: Stack(
-                children: [
-                  CacheProgressBar(),
-                  AppUpdateProgressBar(),
-                ],
-              ),
+              child: AppUpdateProgressBar(),
             ),
           // 断网遮罩置于最顶层：开屏、登录与主界面都被同一层覆盖，
           // 恢复连接后由心跳自动撤销。

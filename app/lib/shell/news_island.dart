@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import '../account/auth_store.dart';
 import '../activities/news_store.dart';
 import '../i18n/i18n.dart';
 import '../theme/fg_ui.dart';
@@ -93,6 +96,10 @@ class _NewsIslandOverlayState extends State<NewsIslandOverlay>
   int _dotFrom = 0;
   int _dotTo = 0;
 
+  /// 每次启动只自动展开一次；30 秒兜底收起，用户提前收起则取消。
+  Timer? _autoClose;
+  bool _autoHandled = false;
+
   @override
   void initState() {
     super.initState();
@@ -103,18 +110,51 @@ class _NewsIslandOverlayState extends State<NewsIslandOverlay>
     _pageSlide.value = 1;
     NewsIsland.expanded.addListener(_onExpanded);
     NewsIsland.current.addListener(_onCurrent);
+    NewsStore.items.addListener(_maybeAutoOpen);
+    AuthStore.state.addListener(_maybeAutoOpen);
+    _maybeAutoOpen();
+  }
+
+  @override
+  void didUpdateWidget(covariant NewsIslandOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.navCapsule == null && widget.navCapsule != null) {
+      _maybeAutoOpen();
+    }
   }
 
   @override
   void dispose() {
+    _autoClose?.cancel();
     NewsIsland.expanded.removeListener(_onExpanded);
     NewsIsland.current.removeListener(_onCurrent);
+    NewsStore.items.removeListener(_maybeAutoOpen);
+    AuthStore.state.removeListener(_maybeAutoOpen);
     _morph.dispose();
     _pageSlide.dispose();
     super.dispose();
   }
 
+  /// 有未读最新新闻时启动后自动展开一次，立即标记已读，30 秒未手动收起则收起。
+  void _maybeAutoOpen() {
+    if (!mounted || _autoHandled || widget.navCapsule == null) return;
+    if (AuthStore.isGuest || !NewsStore.isLatestUnread(AuthStore.currentUserId)) {
+      return;
+    }
+    _autoHandled = true;
+    NewsIsland.open();
+    unawaited(NewsStore.markLatestRead());
+    _autoClose?.cancel();
+    _autoClose = Timer(const Duration(seconds: 30), () {
+      if (!mounted) return;
+      if (NewsIsland.expanded.value) NewsIsland.close();
+    });
+  }
+
   void _onExpanded() {
+    if (!NewsIsland.expanded.value && _autoClose?.isActive == true) {
+      _autoClose?.cancel();
+    }
     if (FgMotion.instant) {
       _morph.value = NewsIsland.expanded.value ? 1 : 0;
     } else if (NewsIsland.expanded.value) {

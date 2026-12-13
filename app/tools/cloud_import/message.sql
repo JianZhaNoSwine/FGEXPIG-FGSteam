@@ -194,3 +194,36 @@ select a.user_id,
     where m.recipient = a.user_id
       and m.title = '关于会员权益的补充说明'
  );
+
+-- 2026-12-13 全员通知：一百日大促截止提醒（北京时间 04:00 发放 = 12-12 20:00 UTC）。
+-- created_at 为未来时刻，未到点的邮件不进入列表、不可归档；按标题 + 收件人判重。
+insert into public."541_others_message"
+  (recipient, title, content, gift_stone, gift_coin, created_at)
+select a.user_id,
+       '一百日大促截止提醒',
+       '一百日大促将于3天后结束，届时所有正在促销的项目折扣以及本次大促的优惠码将全部失效，如果你有购物计划未实施，请抓住最后的机会。',
+       null, null, timestamptz '2026-12-13 04:00:00+08'
+  from "011_core_accounts" a
+ where not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = a.user_id
+      and m.title = '一百日大促截止提醒'
+ );
+
+-- 2026-12-13 指定收件人通知：2026年金猪鼻奖称号发放通知（立即发放）。
+-- 收件人为参与全程投票的 8 位玩家；按标题 + 收件人判重，无附件（打开详情即自动已读）。
+insert into public."541_others_message"
+  (recipient, title, content, gift_stone, gift_coin, created_at)
+select v.uid,
+       '2026年金猪鼻奖称号发放通知',
+       '为所有参与FGSteam金猪鼻奖全程投票的玩家补发白银级称号“2026年FGSteam大奖提名委员会”，您可以前往称号选择界面查看你所获得过的称号。',
+       null, null, now()
+  from (values
+    ('fgexpig001'), ('fgexpig004'), ('fgexpig010'), ('fgexpig002'),
+    ('fgexpig011'), ('fgexpig003'), ('fgexpig013'), ('fgexpig007')
+  ) as v(uid)
+ where not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = v.uid
+      and m.title = '2026年金猪鼻奖称号发放通知'
+ );

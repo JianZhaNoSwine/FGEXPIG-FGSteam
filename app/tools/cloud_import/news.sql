@@ -17,7 +17,8 @@ create table if not exists public."542_others_news" (
   rank int not null default 0,
   fetched_at timestamptz not null default now(),
   title_zh text,
-  body_zh text
+  body_zh text,
+  read_by jsonb not null default '[]'::jsonb  -- 已读账户 id 数组；只有最新一则维护
 );
 
 alter table public."542_others_news" enable row level security;
@@ -74,3 +75,41 @@ $$;
 
 revoke all on function public.news_upsert(jsonb) from public;
 grant execute on function public.news_upsert(jsonb) to anon, authenticated;
+
+-- 标记最新一则新闻已读：只写 rank 最小的那一行，旧新闻不维护已读。
+-- 令牌鉴权，数组存账户 id；重复调用幂等。
+create or replace function public.news_mark_read(p_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_user text;
+  v_id text;
+begin
+  select s.user_id into v_user
+    from "013_core_online" s
+   where s.token_hash = encode(digest(p_token, 'sha256'), 'hex')
+     and s.expires_at > now();
+  if v_user is null then
+    return jsonb_build_object('ok', false, 'error', 'unauthorized');
+  end if;
+  select id into v_id
+    from public."542_others_news"
+   order by rank asc, id asc
+   limit 1;
+  if v_id is null then
+    return jsonb_build_object('ok', true, 'id', null);
+  end if;
+  update public."542_others_news"
+     set read_by = case
+       when read_by ? v_user then read_by
+       else read_by || to_jsonb(v_user)
+     end
+   where id = v_id;
+  return jsonb_build_object('ok', true, 'id', v_id);
+end $$;
+
+revoke all on function public.news_mark_read(text) from public;
+grant execute on function public.news_mark_read(text) to anon, authenticated;

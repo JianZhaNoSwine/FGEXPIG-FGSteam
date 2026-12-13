@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart'
     show FileImage, ImageProvider, MemoryImage, NetworkImage;
 
+import '../account/auth_store.dart';
 import '../i18n/i18n.dart';
 import '../local_settings.dart';
 import '../net/api_client.dart';
@@ -22,6 +23,7 @@ class NewsItem {
     required this.fetchedAt,
     this.titleZh = '',
     this.bodyZh = '',
+    this.readBy = const <String>[],
   });
 
   final String id;
@@ -35,6 +37,12 @@ class NewsItem {
   /// 简体中文译文；空串表示尚无译文，显示时回退英文原文。
   final String titleZh;
   final String bodyZh;
+
+  /// 云端 read_by 列：已读该新闻的账户 id；542 只有最新一则维护。
+  final List<String> readBy;
+
+  bool isReadBy(String? userId) =>
+      userId != null && userId.isNotEmpty && readBy.contains(userId);
 
   /// 简中 / 繁中显示中文译文，其余语言显示英文原文。
   /// 译文缺失（未翻译或翻译失败）时统一回退英文，避免中文界面出现空白。
@@ -60,7 +68,6 @@ class _ParsedNews {
 /// 再经 news_translate 翻译成中文，连同原文经 news_upsert RPC 写回云端。
 /// 任何账号打开客户端都可触发采集，upsert 幂等，不会重复堆行。
 abstract final class NewsStore {
-  static const Duration interval = Duration(hours: 12);
   static const String _wikiApi =
       'https://fallguysultimateknockout.fandom.com/api.php';
   static const String _wikiPage =
@@ -77,6 +84,76 @@ abstract final class NewsStore {
   static List<String> _bases = const <String>[];
 
   static List<NewsItem> get news => List<NewsItem>.unmodifiable(items.value);
+
+  /// 542 只有最新一则维护已读；列表按 rank 升序，首项即最新。
+  static NewsItem? get latest {
+    final list = items.value;
+    if (list.isEmpty) return null;
+    var best = list.first;
+    for (final item in list) {
+      if (item.rank < best.rank) best = item;
+    }
+    return best;
+  }
+
+  /// 当前账户是否有未读的最新新闻。
+  static bool isLatestUnread(String? userId) {
+    if (userId == null || userId.isEmpty) return false;
+    final item = latest;
+    return item != null && !item.isReadBy(userId);
+  }
+
+  /// 标记最新一则新闻已读：令牌鉴权 RPC；成功后同步本地列表。
+  static Future<bool> markLatestRead() async {
+    final token = AuthStore.token;
+    final uid = AuthStore.currentUserId;
+    if (token == null || token.isEmpty || uid == null || uid.isEmpty) {
+      return false;
+    }
+    await _ensureConfig();
+    if (_bases.isEmpty || _key.isEmpty) return false;
+    final payload = <String, Object?>{'p_token': token};
+    for (final base in _bases) {
+      final result = await ApiClient.postJson(
+        '$base/rest/v1/rpc/news_mark_read',
+        payload,
+        key: _key,
+      );
+      if (result == null || result['ok'] != true) continue;
+      final target = latest;
+      if (target != null) {
+        final readers = <String>[...target.readBy];
+        if (!readers.contains(uid)) readers.add(uid);
+        final next = <NewsItem>[
+          for (final item in items.value)
+            item.id == target.id
+                ? NewsItem(
+                    id: item.id,
+                    title: item.title,
+                    body: item.body,
+                    imageUrl: item.imageUrl,
+                    sourceUrl: item.sourceUrl,
+                    rank: item.rank,
+                    fetchedAt: item.fetchedAt,
+                    titleZh: item.titleZh,
+                    bodyZh: item.bodyZh,
+                    readBy: List<String>.unmodifiable(readers),
+                  )
+                : item,
+        ];
+        items.value = List<NewsItem>.unmodifiable(next);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  static List<String> _stringList(Object? raw) {
+    if (raw is! List) return const <String>[];
+    return List<String>.unmodifiable(
+      raw.whereType<Object?>().map((value) => '$value'),
+    );
+  }
 
   /// 新闻数据一律只读云端 542_others_news，不再有本地 news.json。
   ///
@@ -139,6 +216,10 @@ abstract final class NewsStore {
   }
 
   /// 启动后台接力；重复调用只生效一次。
+  ///
+  /// 只从云端读取展示，绝不在此触发抓取。抓取（含 LLM 翻译，消耗 token）
+  /// 只允许由北京时间 01:00 / 13:00 的定时器 [_scheduleNext] 自动执行，
+  /// 任何手动或启动补抓入口都已移除。
   static void start() {
     if (_started) return;
     _started = true;
@@ -147,38 +228,36 @@ abstract final class NewsStore {
 
   static Future<void> _begin() async {
     await load();
-    final last = DateTime.tryParse(LocalSettings.newsLastFetchAt);
-    if (last == null || DateTime.now().difference(last) >= interval) {
-      await fetchAndStore();
-    }
     _scheduleNext();
   }
 
-  /// 北京时间（UTC+8）的两个执行时点：01:00 与 13:00，避开高峰期。
-  static const int _beijingOffsetHours = 8;
-  static const List<int> _fetchHoursBeijing = <int>[1, 13];
+  /// 北京时间（UTC+8）的 01:00 / 13:00 对应 UTC 前一日 17:00 / 当日 05:00。
+  /// 全程用 UTC 绝对时刻计算，不能用「数值=北京时、标记=UTC」的 DateTime
+  /// 与本地时区构造的 DateTime 相减——那会错位 8 小时得到负 delay，
+  /// 令 Timer 立即反复触发抓取、持续浪费 LLM token。
+  static const List<int> _fetchHoursUtc = <int>[17, 5];
 
-  /// 距离下一个北京时间 01:00/13:00 的真实时长（用 UTC 换算，不依赖客户端时区）。
+  /// 距离下一个抓取时点的真实时长，恒为正；不依赖客户端时区。
   static Duration _delayToNextSlot() {
-    final beijing = DateTime.now().toUtc().add(
-          const Duration(hours: _beijingOffsetHours),
-        );
+    final now = DateTime.now().toUtc();
     DateTime? next;
-    for (final hour in _fetchHoursBeijing) {
-      var candidate = DateTime(beijing.year, beijing.month, beijing.day, hour);
-      if (!candidate.isAfter(beijing)) {
+    for (final hour in _fetchHoursUtc) {
+      var candidate = DateTime.utc(now.year, now.month, now.day, hour);
+      if (!candidate.isAfter(now)) {
         candidate = candidate.add(const Duration(days: 1));
       }
       if (next == null || candidate.isBefore(next)) next = candidate;
     }
-    return next!.difference(beijing);
+    final delay = next!.difference(now);
+    // 兜底：任何浮点/时钟异常都不允许负延迟触发立即抓取。
+    return delay.isNegative ? const Duration(minutes: 1) : delay;
   }
 
   /// 一次性定时器：到点抓取后重新排下一个时点，避免相对间隔随时区/重启漂移。
   static void _scheduleNext() {
     _timer?.cancel();
     _timer = Timer(_delayToNextSlot(), () {
-      unawaited(fetchAndStore().whenComplete(_scheduleNext));
+      unawaited(_fetchAndStore().whenComplete(_scheduleNext));
     });
   }
 
@@ -190,11 +269,19 @@ abstract final class NewsStore {
   static Future<void> _loadFromCloud() async {
     await _ensureConfig();
     if (_bases.isEmpty) return;
+    // 带 read_by 优先；若云端尚未建该列导致 400，回退到不含该列的查询，
+    // 避免整页新闻因此全空（已读状态降级为空，不影响正文展示）。
     const columns =
+        'id,title,body,image_url,source_url,rank,fetched_at,title_zh,body_zh,read_by';
+    const fallbackColumns =
         'id,title,body,image_url,source_url,rank,fetched_at,title_zh,body_zh';
     for (final base in _bases) {
-      final rows = await ApiClient.getRows(
+      var rows = await ApiClient.getRows(
         '$base/rest/v1/542_others_news?select=$columns&order=rank.asc&limit=50',
+        _key,
+      );
+      rows ??= await ApiClient.getRows(
+        '$base/rest/v1/542_others_news?select=$fallbackColumns&order=rank.asc&limit=50',
         _key,
       );
       if (rows == null) continue;
@@ -215,6 +302,7 @@ abstract final class NewsStore {
                 DateTime.fromMillisecondsSinceEpoch(0),
         titleZh: '${row['title_zh'] ?? ''}',
         bodyZh: '${row['body_zh'] ?? ''}',
+        readBy: _stringList(row['read_by']),
       );
 
   static Future<void> _ensureConfig() async {
@@ -226,7 +314,8 @@ abstract final class NewsStore {
   }
 
   /// 抓取一次并写回云端；成功才刷新本地列表与抓取时间戳。
-  static Future<void> fetchAndStore() async {
+  /// 私有：仅由 [_scheduleNext] 在北京时间 01:00/13:00 触发，禁止手动调用。
+  static Future<void> _fetchAndStore() async {
     if (_working) return;
     _working = true;
     try {

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show kMiddleMouseButton, PointerDownEvent;
 import 'package:flutter/services.dart';
 
 import '../theme/fg_ui.dart';
@@ -18,9 +19,11 @@ import '../account/presence_store.dart';
 import '../account/login_page.dart';
 import '../account/wishlist_store.dart';
 import '../account/message_store.dart';
+import '../activities/activity_asset_store.dart';
 import '../activities/activity_catalog.dart';
 import '../activities/activity_music.dart';
 import '../activities/activity_store.dart';
+import '../activities/event_store.dart';
 import '../activities/community_leaderboard_store.dart';
 import '../activities/dynamic_store.dart';
 import '../activities/fortune_store.dart';
@@ -47,6 +50,7 @@ import '../theme/typography.dart';
 import '../theme/motion.dart';
 import 'activity_backdrop.dart';
 import 'activity_dock.dart';
+import 'activity_page.dart';
 import 'app_update_progress_bar.dart';
 import 'cache_progress_bar.dart';
 import 'app_page.dart';
@@ -66,6 +70,7 @@ import 'top_bar.dart';
 import 'top_capsule_band.dart';
 import 'news_island.dart';
 import 'page_content.dart';
+import 'quick_nav_capsules.dart';
 import 'window_info_bar.dart';
 import 'rail_icon.dart';
 import 'schedule_card.dart';
@@ -231,6 +236,14 @@ class _AppShellState extends State<AppShell>
     if (widget.active) {
       _syncMusic();
     }
+    // 活动中心：后台预热全部活动数据与背景图（已解码），切页时零加载帧。
+    unawaited(
+      EventStore.load().then(
+        (_) => ActivityAssetStore.preload(
+          EventStore.items.value.map((event) => event.name),
+        ),
+      ),
+    );
     // 货币余额：先出本地缓存，再按登录令牌拉真实数据；失败不影响界面。
     CurrencyStore.load();
     DockCollectionStore.load();
@@ -499,6 +512,14 @@ class _AppShellState extends State<AppShell>
     } catch (_) {
       // 原生窗口不可用时保持当前状态。
     }
+  }
+
+  /// 网格提示线：移除顶栏井字按钮后改由 app 空白处单击鼠标中键切换。
+  /// 仍仅管理员可用，避免普通账户误触开发辅助层。
+  void _onMiddleClickGrid(PointerDownEvent event) {
+    if (event.buttons & kMiddleMouseButton == 0) return;
+    if (!AuthStore.isDeveloper) return;
+    showGridLines.value = !showGridLines.value;
   }
 
   // ---- 在线状态：窗口焦点即 app 前后台 ----
@@ -820,7 +841,6 @@ class _AppShellState extends State<AppShell>
               _canBackSubPage(),
           onBack: _goBack,
           onOpenChangelog: () => _openPage(AppPage.changelog),
-          onOpenMessage: () => _openPage(AppPage.message),
           onOpenLogin: () => setState(() => _loginOpen = true),
           onToggleStealth: _toggleStealth,
         ),
@@ -962,6 +982,14 @@ class _AppShellState extends State<AppShell>
                   // 选中胶囊为 GlassTabBar.bottom 库默认实现（含自身滑动）。
                   child: TopCapsuleBand(
                     showExtras: showCapsule,
+                    // 行左侧三枚 2.5×1 格圆角胶囊：邮箱 / 活动 / 宠物。
+                    // 邮箱取代原顶栏 Message 文字入口，后两者暂为空页。
+                    // 与右侧货币同受 showExtras 控制：仅主要导航页出现。
+                    left: QuickNavCapsules(
+                      onOpenMail: () => _openPage(AppPage.message),
+                      onOpenActivity: () => _openPage(AppPage.activity),
+                      onOpenPet: () => _openPage(AppPage.pet),
+                    ),
                     // 导航胶囊本体已交给 NewsIslandOverlay 做形变，原位只留
                     // 同尺寸占位维持货币条对齐；非导航页仍显示页面标题。
                     center: islandNav != null
@@ -969,7 +997,13 @@ class _AppShellState extends State<AppShell>
                             width: NewsIsland.collapsedWidth,
                             height: NewsIsland.collapsedHeight,
                           )
-                        : _PageTitle(title: _page.heading),
+                        : _page == AppPage.activity
+                            ? ValueListenableBuilder<String>(
+                                valueListenable: ActivityPage.title,
+                                builder: (context, title, _) =>
+                                    _PageTitle(title: title),
+                              )
+                            : _PageTitle(title: _page.heading),
                   ),
                 ),
               // 满高度好友卡：仅主要导航页显示（沿用原用户大卡的显示范围）。
@@ -1988,7 +2022,13 @@ class _AppShellState extends State<AppShell>
       maximized: _windowMaximized,
       topBar: topBar,
       background: _background,
-      child: content,
+      // 网格提示线改由空白处单击鼠标中键切换；translucent 保证事件在
+      // 其它控件命中时仍能冒泡到本层，不干扰任何既有点击/拖拽。
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: _onMiddleClickGrid,
+        child: content,
+      ),
     );
   }
 }

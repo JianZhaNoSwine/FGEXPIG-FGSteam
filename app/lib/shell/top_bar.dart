@@ -6,16 +6,13 @@ import 'package:flutter/services.dart';
 import 'package:window_manager/legacy.dart';
 
 import '../account/account_menu.dart';
-import '../account/auth_store.dart';
-import '../account/message_store.dart';
-import '../develop/develop_menu.dart';
 import '../local_settings.dart';
 import '../theme/palette.dart';
 import '../theme/typography.dart';
 
 const double kTopBarHeight = 56;
 
-/// 顶栏里真正属于「标签栏」的高度：返回 / FGSteam / Element / Message
+/// 顶栏里真正属于「标签栏」的高度：返回 / FGSteam / Element
 /// 与窗口按钮所在的那一行。最大化时只有这一行贴顶，下面不再保留空白。
 const double kTopBarCaptionHeight = 32;
 
@@ -30,14 +27,14 @@ void _closeAppWindow() {
 }
 
 
-/// FGSteam / Element / Message 三个顶栏标签格共用的固定宽度。
-/// 三者都固定英文、不参与翻译；更新日志入口独立为 Element 标签。
+/// FGSteam / Element 两个顶栏标签格共用的固定宽度。
+/// 二者都固定英文、不参与翻译；更新日志入口独立为 Element 标签。
 const double kTopLabelWidth = 76;
 
-/// 顶部标题栏：可拖动区域 + 扁平标题栏按钮（返回 / FGSteam /
-/// Element / Message）+ 原生窗口按钮。顶部黑色渐变遮罩由外层画布铺在所有
-/// 控件下方，不在本组件内。账户、显示语言、每日运势、音乐媒体与开发者
-/// 选项收进 FGSteam 下拉；更新日志改由顶栏 Element 标签进入。
+/// 顶部标题栏：可拖动区域 + 扁平标题栏按钮（返回 / FGSteam / Element）
+/// + 原生窗口按钮。顶部黑色渐变遮罩由外层画布铺在所有控件下方，不在本组件内。
+/// 账户、显示语言、每日运势、音乐媒体收进 FGSteam 下拉；更新日志由顶栏
+/// Element 标签进入；邮箱改由胶囊行左侧快捷胶囊进入。
 /// 导航空胶囊与搜索按钮是浮动层，不在此处。
 class TopBar extends StatelessWidget {
   const TopBar({
@@ -47,7 +44,6 @@ class TopBar extends StatelessWidget {
     required this.canBack,
     required this.onBack,
     required this.onOpenChangelog,
-    required this.onOpenMessage,
     required this.onOpenLogin,
     required this.onToggleStealth,
   });
@@ -57,7 +53,6 @@ class TopBar extends StatelessWidget {
   final bool canBack;
   final VoidCallback onBack;
   final VoidCallback onOpenChangelog;
-  final VoidCallback onOpenMessage;
   final VoidCallback onOpenLogin;
   final VoidCallback onToggleStealth;
 
@@ -104,9 +99,8 @@ class TopBar extends StatelessWidget {
                   onOpenLogin: onOpenLogin,
                 ),
                 // 更新日志：顶栏独立标签，固定英文不翻译。
+                // 邮箱入口已移到胶囊行左侧的快捷胶囊，顶栏不再保留 Message。
                 _ElementAction(onTap: onOpenChangelog),
-                // 个人邮箱入口：顶栏文字固定英文，不参与多语言翻译。
-                _MessageAction(onTap: onOpenMessage),
               ],
             ),
           ),
@@ -117,8 +111,7 @@ class TopBar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // 网格提示线按钮：仅 fgexpig007 可见，位于隐身开关左侧。
-                  if (AuthStore.isDeveloper) const _GridToggleButton(),
+                  // 网格提示线按钮已移除，改由 app 空白处单击鼠标中键切换。
                   // 隐身开关位于最小化左侧：隐身态眼睛带斜线，默认态无斜线。
                   _StealthButton(onPressed: onToggleStealth),
                   WindowCaptionButton.minimize(
@@ -192,60 +185,6 @@ class _ElementActionState extends State<_ElementAction> {
   }
 }
 
-/// 顶栏文字按钮「Message」：不参与翻译，样式与相邻扁平按钮一致。
-class _MessageAction extends StatefulWidget {
-  const _MessageAction({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  State<_MessageAction> createState() => _MessageActionState();
-}
-
-class _MessageActionState extends State<_MessageAction> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<List<MailItem>>(
-      valueListenable: MessageStore.items,
-      builder: (context, items, _) {
-        // 未读时整格叠加半透明粉色，视觉效果等同常亮的粉色 hover。
-        final attention = items.any((item) => !item.isRead);
-        // 粉色底上保持白字，避免 hover 的粉色文字与高亮底同色。
-        final color = attention || !_hover
-            ? const Color(0xE6FFFFFF)
-            : Palette.accent;
-        return MouseRegion(
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => setState(() => _hover = true),
-          onExit: (_) => setState(() => _hover = false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: widget.onTap,
-            child: Container(
-              width: kTopLabelWidth,
-              height: 32,
-              alignment: Alignment.center,
-              color: attention
-                  ? Palette.chatPinkGlass
-                  : (_hover ? Palette.chatWhiteGlass : Colors.transparent),
-              child: Text(
-                'Message',
-                translate: false,
-                style: FgText.regular(
-                  fontSize: FgType.small,
-                  color: color,
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
 /// 与右上角窗口按钮一致的扁平标题栏按钮：悬停浅色底、带 Win11 图标。
 class _CaptionAction extends StatefulWidget {
   const _CaptionAction({
@@ -303,87 +242,6 @@ class _CaptionActionState extends State<_CaptionAction> {
       ),
     );
   }
-}
-
-/// 顶栏网格提示线开关（仅 fgexpig007 可见）：井字网格图标，开启时高亮。
-/// 位置在隐身开关左侧，沿用原生标题栏按钮的悬停反馈。
-/// 直接切换全局 showGridLines，取代原 FGSteam 下拉的开发者选项。
-class _GridToggleButton extends StatefulWidget {
-  const _GridToggleButton();
-
-  @override
-  State<_GridToggleButton> createState() => _GridToggleButtonState();
-}
-
-class _GridToggleButtonState extends State<_GridToggleButton> {
-  bool _hover = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: showGridLines,
-      builder: (context, gridOn, _) {
-        final color = gridOn
-            ? Palette.accent
-            : (_hover ? Colors.white : const Color(0xE6FFFFFF));
-        return MouseRegion(
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => setState(() => _hover = true),
-          onExit: (_) => setState(() => _hover = false),
-          child: Semantics(
-            label: gridOn ? '关闭网格提示线' : '开启网格提示线',
-            button: true,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => showGridLines.value = !gridOn,
-              child: Container(
-                // 与全局返回按钮、隐身开关严格等宽。
-                width: 46,
-                height: kTopBarCaptionHeight,
-                alignment: Alignment.center,
-                color: _hover ? Palette.chatWhiteGlass : Colors.transparent,
-                child: CustomPaint(
-                  size: const Size(16, 16),
-                  painter: _GridGlyphPainter(color: color),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// ＃ 图标：2 条竖线 + 2 条横线，无外框，细线风格与眼睛一致。
-class _GridGlyphPainter extends CustomPainter {
-  const _GridGlyphPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = color
-      ..strokeWidth = 1.0
-      ..style = PaintingStyle.stroke;
-    const inset = 1.5;
-    final rect = Rect.fromLTWH(
-      inset,
-      inset,
-      size.width - inset * 2,
-      size.height - inset * 2,
-    );
-    for (var i = 1; i < 3; i++) {
-      final x = rect.left + rect.width * i / 3;
-      canvas.drawLine(Offset(x, rect.top), Offset(x, rect.bottom), p);
-      final y = rect.top + rect.height * i / 3;
-      canvas.drawLine(Offset(rect.left, y), Offset(rect.right, y), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GridGlyphPainter oldDelegate) => oldDelegate.color != color;
 }
 
 /// 顶栏隐身开关：隐身态眼睛带斜线，默认态无斜线。

@@ -127,7 +127,8 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
       _launchCard(),
       _reviewCard(),
       _upgradeCard(),
-      _specialEventCard(),
+      // 原「特殊活动」卡已移除（已转入活动中心），保留空位维持 2×3 网格几何不变。
+      const SizedBox.shrink(),
     ];
     return Padding(
       padding: const EdgeInsets.only(top: FgSpacing.gap),
@@ -468,81 +469,6 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
       ),
     ),
   );
-
-  /// 卡 6：特殊活动进行情况（服务端运营手工维护）。
-  /// 与其他任务卡一致：3 横条，每行为「标题 | 分割线 | +N」；
-  /// 不足 3 条时空行隐藏但仍占位（保持 3 等分高度）。
-  Widget _specialEventCard() =>
-      ValueListenableBuilder<List<Map<String, dynamic>>>(
-        valueListenable: TaskRewardStore.events,
-        builder: (context, events, _) =>
-            ValueListenableBuilder<List<Map<String, dynamic>>>(
-              valueListenable: TaskRewardStore.logs,
-              builder: (context, logs, _) {
-                if (events.isEmpty) {
-                  return const _TaskCard(
-                    title: '特殊活动',
-                    content: _StaticContent('暂无进行中的特殊活动'),
-                  );
-                }
-                final shown = events.take(3).toList();
-                return _TaskCard(
-                  title: '特殊活动',
-                  content: _taskRows([
-                    for (var i = 0; i < 3; i++)
-                      if (i < shown.length)
-                        _specialEventCell(shown[i], logs)
-                      else
-                        // 不足 3 条：隐藏但占位（Expanded 仍分配等高）。
-                        const Opacity(opacity: 0, child: SizedBox.expand()),
-                  ]),
-                );
-              },
-            ),
-      );
-
-  /// 特殊活动奖励是否发放：reference 为 `special-<事件id>` 或
-  /// `special-<事件id>-<用户id>`（后者兼容运营手工插入的带用户名格式）。
-  /// 已发放返回日志中的金额，否则 0。
-  static int _specialRewardAmount(
-    List<Map<String, dynamic>> logs,
-    Object? eventId,
-  ) {
-    final id = '$eventId';
-    for (final row in logs) {
-      if ('${row['type']}' != 'special') continue;
-      final ref = '${row['reference'] ?? ''}';
-      if (ref == 'special-$id' || ref.startsWith('special-$id-')) {
-        final amount = row['amount'];
-        return amount is num ? amount.round() : int.tryParse('$amount') ?? 0;
-      }
-    }
-    return 0;
-  }
-
-  /// 特殊活动未完成时的展示值：运营在 description 中写「赢500猪币」，取猪币前的数字；
-  /// 未写时按 0 展示，不额外造数。
-  static int _expectedSpecialAmount(Map<String, dynamic> event) {
-    final match = RegExp(r'(\d+)\s*猪币')
-        .firstMatch('${event['description'] ?? ''}');
-    return match == null ? 0 : int.tryParse(match.group(1) ?? '') ?? 0;
-  }
-
-  /// 特殊活动行：与其他卡片同款（标题 + 分割线 + +N）。
-  /// 已完成整行主要色 +N，未完成整行次要色 N（无加号）；不区分最新、不显粉色。
-  Widget _specialEventCell(
-    Map<String, dynamic> event,
-    List<Map<String, dynamic>> logs,
-  ) {
-    final amount = _specialRewardAmount(logs, event['id']);
-    final color = amount == 0 ? Palette.muted : Palette.text;
-    return _taskRow(
-      label: _labelOf('${event['title'] ?? ''}'),
-      amount: amount,
-      expected: _expectedSpecialAmount(event),
-      color: color,
-    );
-  }
 
   /// 3 个等高行卡片纵向堆叠：上下间距由外层 _TaskCard 的 1 间距 padding 提供，
   /// 行之间固定 0.2 格，剩余高度由 3 个 Expanded 平分（高自适应）。

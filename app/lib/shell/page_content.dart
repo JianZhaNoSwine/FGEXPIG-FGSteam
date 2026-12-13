@@ -1,6 +1,7 @@
 import '../theme/fg_ui.dart';
 
 import '../help/changelog_footer.dart';
+import 'activity_page.dart';
 import 'mail_page.dart';
 import '../help/periodic_table.dart';
 import '../theme/grid.dart';
@@ -35,6 +36,8 @@ class PageContent extends StatelessWidget {
           );
         } else if (page == AppPage.message) {
           content = const MailPage();
+        } else if (page == AppPage.activity) {
+          content = const ActivityPage();
         } else {
           content = const SizedBox.expand();
         }

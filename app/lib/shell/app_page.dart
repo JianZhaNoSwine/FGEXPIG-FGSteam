@@ -6,6 +6,10 @@ enum AppPage {
   profile('我的', '我的', 'profile', '我的'),
   changelog('日志', '日志', 'changelog', '更新日志'),
   message('邮箱', '邮箱', 'message', '个人邮箱'),
+  // 活动：胶囊文案「活动」，页标题由当前活动名动态渲染（见 ActivityPage.title）。
+  // 宠物：胶囊入口已就位，页面内容暂为空（PageContent 默认空页）。
+  activity('活动', '活动', 'activity', '活动中心'),
+  pet('宠物', '宠物', 'pet', '宠物'),
   downloads('下载', '下载', 'downloads', '下载');
 
   const AppPage(this.title, this.shortLabel, this.rail, this.heading);

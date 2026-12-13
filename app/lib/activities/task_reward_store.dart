@@ -6,7 +6,7 @@ import '../currency/currency_store.dart';
 import '../help/app_time.dart';
 import '../net/api_client.dart';
 
-/// 猪币任务奖励：签到、奖励日志与特殊活动，全部走令牌 RPC。
+/// 猪币任务奖励：签到与奖励日志，全部走令牌 RPC。
 /// 猪币即 511_others_balance.coin，签到发放由服务端按会员等级定价。
 abstract final class TaskRewardStore {
   /// 最近签到：日期 -> 当日获得猪币。
@@ -17,15 +17,10 @@ abstract final class TaskRewardStore {
   static final ValueNotifier<List<Map<String, dynamic>>> logs =
       ValueNotifier<List<Map<String, dynamic>>>(<Map<String, dynamic>>[]);
 
-  /// 进行中的特殊活动（服务端返回原始 jsonb 行）。
-  static final ValueNotifier<List<Map<String, dynamic>>> events =
-      ValueNotifier<List<Map<String, dynamic>>>(<Map<String, dynamic>>[]);
-
   static String? _loadedFor;
 
   /// 启动时 / 切号时拉取；同账号不重复请求。
   static Future<void> load() async {
-    await _loadEvents();
     final uid = AuthStore.currentUserId;
     final token = AuthStore.token;
     if (uid == null || uid.isEmpty || token == null || token.isEmpty) {
@@ -70,12 +65,6 @@ abstract final class TaskRewardStore {
       await CurrencyStore.load();
     }
     return result;
-  }
-
-  static Future<void> _loadEvents() async {
-    final result = await _rpc('special_events_list', <String, Object?>{});
-    if (result == null || result['ok'] != true) return;
-    events.value = _rows(result['events']);
   }
 
   static List<Map<String, dynamic>> _rows(Object? value) {
