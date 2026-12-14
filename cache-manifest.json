@@ -4477,30 +4477,6 @@
       "sha256": "e09dcf165b48a7697eab5386fa9fb113bcd3d165276d0a149da777c32dd7b19a"
     },
     {
-      "path": "news/FGSteam V4先锋任务.webp",
-      "url": "/news/FGSteam%20V4%E5%85%88%E9%94%8B%E4%BB%BB%E5%8A%A1.webp",
-      "size": 510308,
-      "sha256": "1d0556e80d1d9cfb9aa4b7aff437c1a94e366a734fe9a349161f77411b8f5e4a"
-    },
-    {
-      "path": "news/冬至补给站.webp",
-      "url": "/news/%E5%86%AC%E8%87%B3%E8%A1%A5%E7%BB%99%E7%AB%99.webp",
-      "size": 936634,
-      "sha256": "c15790eff14c1c1b63af2518c831536453134b3608ce8d5b5db49221f540b513"
-    },
-    {
-      "path": "news/圣诞礼物.webp",
-      "url": "/news/%E5%9C%A3%E8%AF%9E%E7%A4%BC%E7%89%A9.webp",
-      "size": 1328302,
-      "sha256": "79090e5bc1c7b827b626c54ebbef8e9bcc1590cf736a9060da5f0f082ee83ee4"
-    },
-    {
-      "path": "news/金猪鼻奖投票任务.webp",
-      "url": "/news/%E9%87%91%E7%8C%AA%E9%BC%BB%E5%A5%96%E6%8A%95%E7%A5%A8%E4%BB%BB%E5%8A%A1.webp",
-      "size": 667158,
-      "sha256": "fac90f1726737e02a5edc1994967f6a56a8ba036770f69ffc1a317063967cc33"
-    },
-    {
       "path": "profile/miss.webp",
       "url": "/profile/miss.webp",
       "size": 363132,
@@ -4873,10 +4849,358 @@
       "sha256": "d5d9b334a1bcadcd804240d62b2d5aa5177630f6f2c71ed54f94290ddcae7b47"
     },
     {
+      "path": "resources/JFES120/icons/下等.webp",
+      "url": "/resources/JFES120/icons/%E4%B8%8B%E7%AD%89.webp",
+      "size": 66912,
+      "sha256": "bfce7237e4a88832a270ca3cfafb512e10370e86689b12197c29f8a2a8af4ad0"
+    },
+    {
+      "path": "resources/JFES120/icons/事件归档.webp",
+      "url": "/resources/JFES120/icons/%E4%BA%8B%E4%BB%B6%E5%BD%92%E6%A1%A3.webp",
+      "size": 83552,
+      "sha256": "7e8672766479f343fe878071e2b00a6e3a01a9eac6278cffd2df952b13929e1f"
+    },
+    {
+      "path": "resources/JFES120/icons/奏乐.webp",
+      "url": "/resources/JFES120/icons/%E5%A5%8F%E4%B9%90.webp",
+      "size": 80780,
+      "sha256": "be7417a0ee02ce4c6c120d372d151628f11940a562182d3f921af0448cc456af"
+    },
+    {
+      "path": "resources/JFES120/icons/幸运.webp",
+      "url": "/resources/JFES120/icons/%E5%B9%B8%E8%BF%90.webp",
+      "size": 62182,
+      "sha256": "5304d4797b7dc10369baf9b6cbb3ef0d26250bebe326098caa3579c794de2a65"
+    },
+    {
+      "path": "resources/JFES120/icons/庄园结束.webp",
+      "url": "/resources/JFES120/icons/%E5%BA%84%E5%9B%AD%E7%BB%93%E6%9D%9F.webp",
+      "size": 69074,
+      "sha256": "cf201d806bf167d1f5580b8d4d3e01ba8c792f8ff49ab6460092c847c6adf181"
+    },
+    {
+      "path": "resources/JFES120/icons/拉满了.webp",
+      "url": "/resources/JFES120/icons/%E6%8B%89%E6%BB%A1%E4%BA%86.webp",
+      "size": 61992,
+      "sha256": "8e6feb270b61e02403ea44adde36d883a9ed7822861e2bb414edd529b5cb3d15"
+    },
+    {
+      "path": "resources/JFES120/icons/最终谜题.webp",
+      "url": "/resources/JFES120/icons/%E6%9C%80%E7%BB%88%E8%B0%9C%E9%A2%98.webp",
+      "size": 61188,
+      "sha256": "ab5556da4f5e00872ad02ed39fb045144e7301c3b57f7d3e34d12da69e89feb7"
+    },
+    {
+      "path": "resources/JFES120/icons/林地结束.webp",
+      "url": "/resources/JFES120/icons/%E6%9E%97%E5%9C%B0%E7%BB%93%E6%9D%9F.webp",
+      "size": 85494,
+      "sha256": "a257147dcf843953e1e7aa6523a2d1e8ae2a5dd29b896d75259d0da71827c505"
+    },
+    {
+      "path": "resources/JFES120/icons/盗蛋.webp",
+      "url": "/resources/JFES120/icons/%E7%9B%97%E8%9B%8B.webp",
+      "size": 67008,
+      "sha256": "1dc4dd4548ab2fd0b63b299247101a4fafd8cff063dd2db4776a4c85fa4d63f6"
+    },
+    {
+      "path": "resources/JFES120/icons/种植学.webp",
+      "url": "/resources/JFES120/icons/%E7%A7%8D%E6%A4%8D%E5%AD%A6.webp",
+      "size": 57058,
+      "sha256": "33a70c929a4b02c6187faffe0a0fe80240bcd6162ff29002fcaaa80deb4e946f"
+    },
+    {
+      "path": "resources/JFES120/icons/超乎寻常的压力.webp",
+      "url": "/resources/JFES120/icons/%E8%B6%85%E4%B9%8E%E5%AF%BB%E5%B8%B8%E7%9A%84%E5%8E%8B%E5%8A%9B.webp",
+      "size": 60854,
+      "sha256": "895f96e2643b42c3ce5b7f59e3fd0d5dfbf8fe02bd1969035feb9ce6c06554d1"
+    },
+    {
+      "path": "resources/JFES120/icons/这才只是热身呢.webp",
+      "url": "/resources/JFES120/icons/%E8%BF%99%E6%89%8D%E5%8F%AA%E6%98%AF%E7%83%AD%E8%BA%AB%E5%91%A2.webp",
+      "size": 72952,
+      "sha256": "d62396b22e77e87627dad3349d4c1c66d5b176c1e68e8b02def11aff01cb2446"
+    },
+    {
+      "path": "resources/JFES120/icons/迷雾.webp",
+      "url": "/resources/JFES120/icons/%E8%BF%B7%E9%9B%BE.webp",
+      "size": 35338,
+      "sha256": "f2c4faf86718c6c314562ec7f1d0394d2c77234add737a161d024dfc29a26946"
+    },
+    {
+      "path": "resources/JFES120/icons/选择困难症.webp",
+      "url": "/resources/JFES120/icons/%E9%80%89%E6%8B%A9%E5%9B%B0%E9%9A%BE%E7%97%87.webp",
+      "size": 56936,
+      "sha256": "10ea3e737e85b015e7c7a5bc645e8defea46b85d8be76ccc065cb83beed5715c"
+    },
+    {
+      "path": "resources/JFES120/icons/金牌.webp",
+      "url": "/resources/JFES120/icons/%E9%87%91%E7%89%8C.webp",
+      "size": 72240,
+      "sha256": "975ebf241ef5e1c257a7cf621932070afa32700a239298f7e792aaa2de4caee0"
+    },
+    {
       "path": "resources/JFES120/news.txt",
       "url": "/resources/JFES120/news.txt",
-      "size": 7562,
-      "sha256": "dfe5e867ff2a0b814b1b4ad71be2e2542d54dadd987aa7571b14abf2d1e75a9b"
+      "size": 9323,
+      "sha256": "658d4a781a04aab8f74695d82ae53bc64b7ff7939d84b605ea3fe092a2efc773"
+    },
+    {
+      "path": "resources/JFES120/pictures/1地点.webp",
+      "url": "/resources/JFES120/pictures/1%E5%9C%B0%E7%82%B9.webp",
+      "size": 342064,
+      "sha256": "148c51db2e6d0177c19f96a84f2ce097dd3618579e3e4b78a09e7ca9efa2da17"
+    },
+    {
+      "path": "resources/JFES120/pictures/2人物.webp",
+      "url": "/resources/JFES120/pictures/2%E4%BA%BA%E7%89%A9.webp",
+      "size": 445298,
+      "sha256": "e256eec79c941b8e3e80b2f0abec6ce568fa956083b2b58e1b099fd04fad5326"
+    },
+    {
+      "path": "resources/JFES120/pictures/地图1f.webp",
+      "url": "/resources/JFES120/pictures/%E5%9C%B0%E5%9B%BE1f.webp",
+      "size": 389388,
+      "sha256": "0dcedb398d81eb54ff3103c2a5bf4b1abc35f7a0493f6fd340e41b5074b66741"
+    },
+    {
+      "path": "resources/JFES120/pictures/地图2f.webp",
+      "url": "/resources/JFES120/pictures/%E5%9C%B0%E5%9B%BE2f.webp",
+      "size": 364624,
+      "sha256": "7d1ead3fa980d2965eb09c9cb2e1a923b1bc706f14303a16ab4ccf9474ae3625"
+    },
+    {
+      "path": "resources/JFES120/pictures/地图3f.webp",
+      "url": "/resources/JFES120/pictures/%E5%9C%B0%E5%9B%BE3f.webp",
+      "size": 486280,
+      "sha256": "6ece8b11bc569cf8a28990eb67ae34f68555855b9fb2e97060cdc33d254e5f14"
+    },
+    {
+      "path": "resources/JFES120/pictures/地图林地.webp",
+      "url": "/resources/JFES120/pictures/%E5%9C%B0%E5%9B%BE%E6%9E%97%E5%9C%B0.webp",
+      "size": 492198,
+      "sha256": "6e34e19ee38fd6b7a30a3381c658d9b4dc7148439f7aaecb5aae1d4d49b35362"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件1.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B61.webp",
+      "size": 429368,
+      "sha256": "63cfff05b1151654bc06a734ac6676c41a0eedb7b28f00e640febf785466c789"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件10.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B610.webp",
+      "size": 509856,
+      "sha256": "939ce39184d32aec1da2dffd9fb33cfa68cba0410959cf9bd8de9955355c1e27"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件11.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B611.webp",
+      "size": 2285558,
+      "sha256": "8a6c6287d7c981cd3d3e76799b323496142288f5dd2f6a76293f680ac55d499e"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件12.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B612.webp",
+      "size": 498482,
+      "sha256": "c763b0ef74f7a886cb16ac08995d5ace6c14850cb50fcc2c00a72c860664e0a9"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件13.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B613.webp",
+      "size": 481644,
+      "sha256": "390c6e8d7e8a56fcc586ff9d38fcce59d81bc6f60f0b43dde41d86cab54c4d4d"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件14.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B614.webp",
+      "size": 475686,
+      "sha256": "15a151991a96fde451e26342d162c6284818fe719136695534c8ff99523d8fa2"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件15.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B615.webp",
+      "size": 453686,
+      "sha256": "00b5bc1c0353c9cb7f0ce0f13f704d9f9765b3c41ed54e826ac6728f71d0df5f"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件16.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B616.webp",
+      "size": 474254,
+      "sha256": "f60056273d0daa8c1843d6b035144dbc495a193d56aa0c8b9c3f9939024ce0ec"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件17.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B617.webp",
+      "size": 467400,
+      "sha256": "20ff24d31bff4a1f0b01aba506ae76b0277d95048312674a6ece3043e423df95"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件18.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B618.webp",
+      "size": 471938,
+      "sha256": "6f6dea7bb44ec97334526aef7ae07b2748b9704c611c734a5bcb9d8ec41a87bc"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件19.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B619.webp",
+      "size": 2278012,
+      "sha256": "ee8d01fe2a62ac691535dc428a609d27a573e696c099eb12116e261db2b51661"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件2.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B62.webp",
+      "size": 2306254,
+      "sha256": "dd079c876c3abc460f8b0b71584c35cfd691f6e1af0689e0cfc569c13c5195e1"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件20.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B620.webp",
+      "size": 508948,
+      "sha256": "be9b6d988e491b4894114e5f55b8b47655e3bd17939669b1741e8ccf6e309976"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件21.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B621.webp",
+      "size": 512666,
+      "sha256": "ede6e05130aeda26f80cbdcb76f24464b8aec0fec17156510a92e7bb1e0bc377"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件22.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B622.webp",
+      "size": 464000,
+      "sha256": "228a1a00daa0fb503f80fb663fc2de43804a49ec220bb3dfe76f216c9718905c"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件23.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B623.webp",
+      "size": 2247438,
+      "sha256": "dc2e4a962ae1e895e61231300ea4abfee34295792cffbb6148f75ae834ba364a"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件24.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B624.webp",
+      "size": 465056,
+      "sha256": "7dc614e9a5dffe7c7e78d24790154e79650298340d386799b17254c362e2e918"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件25.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B625.webp",
+      "size": 502556,
+      "sha256": "c7619903126883ccfeeae00ac50a905052c41979a9b1b985e710b848a9aa28fc"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件26.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B626.webp",
+      "size": 534850,
+      "sha256": "87385af1bf2d3f9fb07bb5ef6adb822ca22320d3f1096567204da231b433ab0f"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件27.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B627.webp",
+      "size": 443952,
+      "sha256": "05e76dc0d8f92bc0fb8498f98dc9a5eaeb729b10296823d78105ed4c350d7186"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件28.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B628.webp",
+      "size": 1242714,
+      "sha256": "4d8bc6018b6cf18b730b860b354ed7bc1721560fb3fde4e45f3be3f1132be42d"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件29.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B629.webp",
+      "size": 1232146,
+      "sha256": "39b4223bb17f2ff33ddc71ca6f9565358398eda13c14515621c9a329a88494a7"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件3.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B63.webp",
+      "size": 505548,
+      "sha256": "b4373a5a0a5489946ecb7682ff33e737deb3b9b70ba1e75d7a2673adbbe31724"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件30.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B630.webp",
+      "size": 1195814,
+      "sha256": "aa36ac2b9a14ecb25b197fc32c40a7649b0667bfc97413e630e37aa6b19640ef"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件31.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B631.webp",
+      "size": 1189708,
+      "sha256": "9fea9d5046d0a8c2cd029c10a5ef4e71f54618dd48ae198036431a7191b21e4e"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件32.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B632.webp",
+      "size": 1220258,
+      "sha256": "d58db36bab6eda0d8dccb54ee5354ec1dca55f4fd813dc2e1a07b912ceada350"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件33.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B633.webp",
+      "size": 363686,
+      "sha256": "1e4dd7147f3754f71f8d1f4dab5d9c42a391f0bfd58ee5e4f8a058e4e3e454a9"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件34.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B634.webp",
+      "size": 2333680,
+      "sha256": "c056d066bbca9932a983940c0ad06237c074be984db9e79592faa323d7b109e0"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件35.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B635.webp",
+      "size": 2334030,
+      "sha256": "45b88679f3da9269961b38272a7081752ed5e758cc9b5058756cd5eaddd970b8"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件36.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B636.webp",
+      "size": 2324820,
+      "sha256": "0f4cc5c2a71955da6bce70daa3804e16f9d9990d2148cef1eb6eac76e8774369"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件37.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B637.webp",
+      "size": 360742,
+      "sha256": "d4fc9ea384fefdcbad2b8564204cd335d0fa66862f75114827bc148f1203f3b5"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件4.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B64.webp",
+      "size": 2288364,
+      "sha256": "5ac36310ab30fcb85b58ed0426db82cd590517c18bb8890030d8617e7f1be67e"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件5.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B65.webp",
+      "size": 504934,
+      "sha256": "28c21d320f225b65e49b674b2defed117d53580a01fcdd57d5c5420e32363ee1"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件6.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B66.webp",
+      "size": 461180,
+      "sha256": "4067f42aee0a48ec9e5b2173d3d0e2548920ad8752737a48d27e7da3f22c613b"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件7.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B67.webp",
+      "size": 2302166,
+      "sha256": "3575b2a86155deb2ba9694808b87ce563750f03f49618997844cbae880543521"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件8.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B68.webp",
+      "size": 521472,
+      "sha256": "52215bbdaf211ae0ed0aaee9ef3966b98bac7f4593886ae6c7a12fb824149050"
+    },
+    {
+      "path": "resources/JFES120/pictures/文件9.webp",
+      "url": "/resources/JFES120/pictures/%E6%96%87%E4%BB%B69.webp",
+      "size": 504048,
+      "sha256": "e7eba4a03185697763e449e55c9e53256300f5de578169919c32816bd2b84ee1"
     },
     {
       "path": "resources/JFES120/pictures/旧1予告.webp",
@@ -5923,60 +6247,6 @@
       "sha256": "6bf680372275b4f2e323a5bde47d446869fb6d6e5fca273f932ab75deeb23135"
     },
     {
-      "path": "resources/JFES170/icons/专家丛林.webp",
-      "url": "/resources/JFES170/icons/%E4%B8%93%E5%AE%B6%E4%B8%9B%E6%9E%97.webp",
-      "size": 31876,
-      "sha256": "8d5b664202052071d0c3a3fa23ad9f638c8c94be68ffcce9733eef6daf03a366"
-    },
-    {
-      "path": "resources/JFES170/icons/专家中世纪.webp",
-      "url": "/resources/JFES170/icons/%E4%B8%93%E5%AE%B6%E4%B8%AD%E4%B8%96%E7%BA%AA.webp",
-      "size": 24662,
-      "sha256": "5851f245e87a0b8a7b8fc90248581bb0143667cbc741f1e7734b07dc10e57fc2"
-    },
-    {
-      "path": "resources/JFES170/icons/专家云端.webp",
-      "url": "/resources/JFES170/icons/%E4%B8%93%E5%AE%B6%E4%BA%91%E7%AB%AF.webp",
-      "size": 20806,
-      "sha256": "74f5d846ca068bcb3abd60c7ef5cc9e5912bd89fe6d406279bbadda266c335a0"
-    },
-    {
-      "path": "resources/JFES170/icons/专家冰雪.webp",
-      "url": "/resources/JFES170/icons/%E4%B8%93%E5%AE%B6%E5%86%B0%E9%9B%AA.webp",
-      "size": 25722,
-      "sha256": "16dc08b883d8a38f1cd73a4700869afeff236d944b26032f9fbb9335da0e50f4"
-    },
-    {
-      "path": "resources/JFES170/icons/专家太空.webp",
-      "url": "/resources/JFES170/icons/%E4%B8%93%E5%AE%B6%E5%A4%AA%E7%A9%BA.webp",
-      "size": 25764,
-      "sha256": "a3eb3764ae2a6c6e3c01dbbad1d355b5dea9f06a1c78cb5653b2698aaba49910"
-    },
-    {
-      "path": "resources/JFES170/icons/专家未来.webp",
-      "url": "/resources/JFES170/icons/%E4%B8%93%E5%AE%B6%E6%9C%AA%E6%9D%A5.webp",
-      "size": 26458,
-      "sha256": "ae3af4f0226cfa594d0ef62b084447e79d36d6f0af7463bf9524b5b6dc8e219b"
-    },
-    {
-      "path": "resources/JFES170/icons/专家派对.webp",
-      "url": "/resources/JFES170/icons/%E4%B8%93%E5%AE%B6%E6%B4%BE%E5%AF%B9.webp",
-      "size": 25694,
-      "sha256": "bc47a4cd72bbe6e8da5238497b84e2f9d3e0d861d67d04453af0d9a4ec8075f2"
-    },
-    {
-      "path": "resources/JFES170/icons/专家深海.webp",
-      "url": "/resources/JFES170/icons/%E4%B8%93%E5%AE%B6%E6%B7%B1%E6%B5%B7.webp",
-      "size": 31748,
-      "sha256": "a5cfc5f743ce12b56a585170ef8fe78bb9bfaea563ae268ff923e3dc68c5914a"
-    },
-    {
-      "path": "resources/JFES170/icons/专家运动会.webp",
-      "url": "/resources/JFES170/icons/%E4%B8%93%E5%AE%B6%E8%BF%90%E5%8A%A8%E4%BC%9A.webp",
-      "size": 24502,
-      "sha256": "7e5a3fe39956169547dc79608bd0474195a90f8c1fa831ca651bf9ed48bd615c"
-    },
-    {
       "path": "resources/JFES170/icons/丛林探险Z.webp",
       "url": "/resources/JFES170/icons/%E4%B8%9B%E6%9E%97%E6%8E%A2%E9%99%A9Z.webp",
       "size": 16770,
@@ -6151,66 +6421,6 @@
       "sha256": "1059c3dc7b6502159e0c465c9d821d681e33583ff1582ebde167d05eb8b713bf"
     },
     {
-      "path": "resources/JFES170/icons/极速专家.webp",
-      "url": "/resources/JFES170/icons/%E6%9E%81%E9%80%9F%E4%B8%93%E5%AE%B6.webp",
-      "size": 16286,
-      "sha256": "a550185e348d6b42171133099803d39b0c4383cf179fed8b8e66467d8238ad43"
-    },
-    {
-      "path": "resources/JFES170/icons/极速丛林.webp",
-      "url": "/resources/JFES170/icons/%E6%9E%81%E9%80%9F%E4%B8%9B%E6%9E%97.webp",
-      "size": 27080,
-      "sha256": "ba4069118efd3337332ed097d12b1206c630fbf86fc8f35844ed95622d04eeb3"
-    },
-    {
-      "path": "resources/JFES170/icons/极速中世纪.webp",
-      "url": "/resources/JFES170/icons/%E6%9E%81%E9%80%9F%E4%B8%AD%E4%B8%96%E7%BA%AA.webp",
-      "size": 20008,
-      "sha256": "18732e3202a37f437ec0abb19641ea63e368deff75c78efa7708400062584723"
-    },
-    {
-      "path": "resources/JFES170/icons/极速云端.webp",
-      "url": "/resources/JFES170/icons/%E6%9E%81%E9%80%9F%E4%BA%91%E7%AB%AF.webp",
-      "size": 15930,
-      "sha256": "16f1f35958e84a68a048eee3e4c8781d9b0e155eb66380bb3ebc8841d4f85a97"
-    },
-    {
-      "path": "resources/JFES170/icons/极速冰雪.webp",
-      "url": "/resources/JFES170/icons/%E6%9E%81%E9%80%9F%E5%86%B0%E9%9B%AA.webp",
-      "size": 21676,
-      "sha256": "4f292a92f6e1b62e860bf8656258629b3e203b9ee01e568ac4bb97cbaefba5c2"
-    },
-    {
-      "path": "resources/JFES170/icons/极速太空.webp",
-      "url": "/resources/JFES170/icons/%E6%9E%81%E9%80%9F%E5%A4%AA%E7%A9%BA.webp",
-      "size": 18804,
-      "sha256": "59a8ce18bffee58874985223bfe81bbe4c1b27c4873dc903da61044bc59aef0a"
-    },
-    {
-      "path": "resources/JFES170/icons/极速未来.webp",
-      "url": "/resources/JFES170/icons/%E6%9E%81%E9%80%9F%E6%9C%AA%E6%9D%A5.webp",
-      "size": 22026,
-      "sha256": "ceac75178e71cd1560ccc4622c4c815b7a654e8ac374a33f45754a4d508d0ce9"
-    },
-    {
-      "path": "resources/JFES170/icons/极速派对.webp",
-      "url": "/resources/JFES170/icons/%E6%9E%81%E9%80%9F%E6%B4%BE%E5%AF%B9.webp",
-      "size": 19244,
-      "sha256": "846accfb9b9f6fb8e85a3922519b973160cd589a4450cc9a5dadee5dd59d1ebe"
-    },
-    {
-      "path": "resources/JFES170/icons/极速深海.webp",
-      "url": "/resources/JFES170/icons/%E6%9E%81%E9%80%9F%E6%B7%B1%E6%B5%B7.webp",
-      "size": 25252,
-      "sha256": "2a9daad142dbb36f9611e95a40ddd06f96e88de7881c87660b93d9c4619fce2c"
-    },
-    {
-      "path": "resources/JFES170/icons/极速运动会.webp",
-      "url": "/resources/JFES170/icons/%E6%9E%81%E9%80%9F%E8%BF%90%E5%8A%A8%E4%BC%9A.webp",
-      "size": 19402,
-      "sha256": "6b6f58fe0697a24c0a9097630f18058a0b516e230b54bbd67af611f2bf4a1936"
-    },
-    {
       "path": "resources/JFES170/icons/林间跃动Z.webp",
       "url": "/resources/JFES170/icons/%E6%9E%97%E9%97%B4%E8%B7%83%E5%8A%A8Z.webp",
       "size": 18722,
@@ -6295,66 +6505,6 @@
       "sha256": "5fa657b145ef643a6016e415ba4b9002743c659640c1c8f58ce8e62ea9d71651"
     },
     {
-      "path": "resources/JFES170/icons/绝命专家.webp",
-      "url": "/resources/JFES170/icons/%E7%BB%9D%E5%91%BD%E4%B8%93%E5%AE%B6.webp",
-      "size": 17328,
-      "sha256": "2e9102ae613b5a6d2ddd02b3d52253b837425e00940d7f1b444691d1079f9408"
-    },
-    {
-      "path": "resources/JFES170/icons/绝命丛林.webp",
-      "url": "/resources/JFES170/icons/%E7%BB%9D%E5%91%BD%E4%B8%9B%E6%9E%97.webp",
-      "size": 27304,
-      "sha256": "17e2a5caa33a7e4c6292847884c9a2239556c99824fee8810c10c03551a923ae"
-    },
-    {
-      "path": "resources/JFES170/icons/绝命中世纪.webp",
-      "url": "/resources/JFES170/icons/%E7%BB%9D%E5%91%BD%E4%B8%AD%E4%B8%96%E7%BA%AA.webp",
-      "size": 20308,
-      "sha256": "521f14333aa90156d06243c131aae14b7f8d1a36ef5ebf57f38d0baf5b0e1e5e"
-    },
-    {
-      "path": "resources/JFES170/icons/绝命云端.webp",
-      "url": "/resources/JFES170/icons/%E7%BB%9D%E5%91%BD%E4%BA%91%E7%AB%AF.webp",
-      "size": 16142,
-      "sha256": "21ca49f4f2c0e1392b824af93fbe413cc499aa0e6b01e4f4525d1d9a10771f38"
-    },
-    {
-      "path": "resources/JFES170/icons/绝命冰雪.webp",
-      "url": "/resources/JFES170/icons/%E7%BB%9D%E5%91%BD%E5%86%B0%E9%9B%AA.webp",
-      "size": 21912,
-      "sha256": "30478fb2cfbd125424c45e36ae1cc08fb6a7fab293828c9d86c15c7c48484c1e"
-    },
-    {
-      "path": "resources/JFES170/icons/绝命太空.webp",
-      "url": "/resources/JFES170/icons/%E7%BB%9D%E5%91%BD%E5%A4%AA%E7%A9%BA.webp",
-      "size": 19032,
-      "sha256": "3b1a5f13dedf4dd2c62f85d3adac84b1fcd4aedde5b3da11388f652010d0f0ec"
-    },
-    {
-      "path": "resources/JFES170/icons/绝命未来.webp",
-      "url": "/resources/JFES170/icons/%E7%BB%9D%E5%91%BD%E6%9C%AA%E6%9D%A5.webp",
-      "size": 22230,
-      "sha256": "bfc6e6e6c87445ece93d75bd685aa5d453e44452c997e0ab3f6b545fe21fea53"
-    },
-    {
-      "path": "resources/JFES170/icons/绝命派对.webp",
-      "url": "/resources/JFES170/icons/%E7%BB%9D%E5%91%BD%E6%B4%BE%E5%AF%B9.webp",
-      "size": 19498,
-      "sha256": "d787863c50fee9d5ecabfed03b674d5d081a57b10ec4b0d14096024e513e46ef"
-    },
-    {
-      "path": "resources/JFES170/icons/绝命深海.webp",
-      "url": "/resources/JFES170/icons/%E7%BB%9D%E5%91%BD%E6%B7%B1%E6%B5%B7.webp",
-      "size": 25516,
-      "sha256": "7eb94af02d858513455b2b4436855e8f203badcf3058f570bce00fb3834d0de7"
-    },
-    {
-      "path": "resources/JFES170/icons/绝命运动会.webp",
-      "url": "/resources/JFES170/icons/%E7%BB%9D%E5%91%BD%E8%BF%90%E5%8A%A8%E4%BC%9A.webp",
-      "size": 19660,
-      "sha256": "e2e4684bb3221012f74c1cd9b0fb5b1e9b5ce31120a309e968ffadd42e6a7633"
-    },
-    {
       "path": "resources/JFES170/icons/苔原冲关Z.webp",
       "url": "/resources/JFES170/icons/%E8%8B%94%E5%8E%9F%E5%86%B2%E5%85%B3Z.webp",
       "size": 16478,
@@ -6401,66 +6551,6 @@
       "url": "/resources/JFES170/icons/%E8%BF%BD%E5%85%89%E4%BD%BF%E8%80%85.webp",
       "size": 30822,
       "sha256": "e72827e096e8a90c986f1639c454133db7da65c70efaa1bd20c162f1215cfa2c"
-    },
-    {
-      "path": "resources/JFES170/icons/逆向专家.webp",
-      "url": "/resources/JFES170/icons/%E9%80%86%E5%90%91%E4%B8%93%E5%AE%B6.webp",
-      "size": 17470,
-      "sha256": "1bccc78faf0dee7df43b65d3fa97d3cd75730e1a9c0d866b79b02acd90914793"
-    },
-    {
-      "path": "resources/JFES170/icons/逆向丛林.webp",
-      "url": "/resources/JFES170/icons/%E9%80%86%E5%90%91%E4%B8%9B%E6%9E%97.webp",
-      "size": 27166,
-      "sha256": "1cda81b486377d020fd2d56dc5d5bd6e88e0d9991e260575dfb9caa749047e5b"
-    },
-    {
-      "path": "resources/JFES170/icons/逆向中世纪.webp",
-      "url": "/resources/JFES170/icons/%E9%80%86%E5%90%91%E4%B8%AD%E4%B8%96%E7%BA%AA.webp",
-      "size": 20252,
-      "sha256": "1bcfe0e32564a1580fba9e378d717cddbafb4b99bb3f99ca54816472490c9b96"
-    },
-    {
-      "path": "resources/JFES170/icons/逆向云端.webp",
-      "url": "/resources/JFES170/icons/%E9%80%86%E5%90%91%E4%BA%91%E7%AB%AF.webp",
-      "size": 16126,
-      "sha256": "1870d9675b35d80af7f80cb99e2f077e1ea0ab82d51bb6cad80933a81c66d37a"
-    },
-    {
-      "path": "resources/JFES170/icons/逆向冰雪.webp",
-      "url": "/resources/JFES170/icons/%E9%80%86%E5%90%91%E5%86%B0%E9%9B%AA.webp",
-      "size": 21930,
-      "sha256": "1bd06d39588d403d8df893dae6e4f998a4b62ace049584aabf911ff6fba18314"
-    },
-    {
-      "path": "resources/JFES170/icons/逆向太空.webp",
-      "url": "/resources/JFES170/icons/%E9%80%86%E5%90%91%E5%A4%AA%E7%A9%BA.webp",
-      "size": 19090,
-      "sha256": "cd2f2809e7a6a7409a456b7ffd3be71ec692a70f531366a6dd4ffc7744350d70"
-    },
-    {
-      "path": "resources/JFES170/icons/逆向未来.webp",
-      "url": "/resources/JFES170/icons/%E9%80%86%E5%90%91%E6%9C%AA%E6%9D%A5.webp",
-      "size": 22296,
-      "sha256": "ff243f77fb86c7ca835cb37d10f9e8d9f081f3038f76b9bc9c28cf4d650ed90e"
-    },
-    {
-      "path": "resources/JFES170/icons/逆向派对.webp",
-      "url": "/resources/JFES170/icons/%E9%80%86%E5%90%91%E6%B4%BE%E5%AF%B9.webp",
-      "size": 19492,
-      "sha256": "ae43efe679c34363a877d7dc1fb70dbe97977863e3ef0a36e8cc0b401e7dc848"
-    },
-    {
-      "path": "resources/JFES170/icons/逆向深海.webp",
-      "url": "/resources/JFES170/icons/%E9%80%86%E5%90%91%E6%B7%B1%E6%B5%B7.webp",
-      "size": 25442,
-      "sha256": "94eeb0aef7ac0d4ba1098534cf8f3f74a5e321c9e9d13dd9fcdde74ac82f484b"
-    },
-    {
-      "path": "resources/JFES170/icons/逆向运动会.webp",
-      "url": "/resources/JFES170/icons/%E9%80%86%E5%90%91%E8%BF%90%E5%8A%A8%E4%BC%9A.webp",
-      "size": 19618,
-      "sha256": "87e9ace3786de93423ece2456b030b57065baa5a53adf6d501c4b096534cbf97"
     },
     {
       "path": "resources/JFES170/icons/逆水行舟.webp",
