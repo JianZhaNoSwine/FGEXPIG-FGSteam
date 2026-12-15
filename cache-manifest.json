@@ -4131,8 +4131,8 @@
     {
       "path": "events/冬至补给站.js",
       "url": "/events/%E5%86%AC%E8%87%B3%E8%A1%A5%E7%BB%99%E7%AB%99.js",
-      "size": 999,
-      "sha256": "2aa05c2683c79b3d0fe6db202ca77a3b33e1b3ab5fb3ef757feb2fc4a278dc1e"
+      "size": 1000,
+      "sha256": "12fd7ced0935a317d425906ff218de3d19499b297c9c33cae134a1fe86acafa0"
     },
     {
       "path": "events/冬至补给站.webp",
@@ -4143,8 +4143,8 @@
     {
       "path": "events/圣诞礼物.js",
       "url": "/events/%E5%9C%A3%E8%AF%9E%E7%A4%BC%E7%89%A9.js",
-      "size": 973,
-      "sha256": "cae7d10b5f09f57b1a7a9fe46427fe6f1647edd5420f706027420652390cfdb0"
+      "size": 1012,
+      "sha256": "694cd3209bd3db453376b08c0dba8e833a4daecd9d1272eea6cb512015fc83b4"
     },
     {
       "path": "events/圣诞礼物.webp",
@@ -6850,7 +6850,7 @@
       "path": "resources/JFES180/news.txt",
       "url": "/resources/JFES180/news.txt",
       "size": 62486,
-      "sha256": "12ff2b3f62ee3034d21ffd718659b9aa719fe844ade58e1533c07763ac407b4e"
+      "sha256": "c47f5e18a1f8f6537914201250f506ead15bdd68225e404ef3b9b7aaeb2fb3a6"
     },
     {
       "path": "resources/JFES180/pictures/10dlc2.webp",
@@ -7675,6 +7675,12 @@
       "sha256": "3c0f4f3603d835c0e4b9f07429f0d749d7274fad3666b3b69ccfa599c680592e"
     },
     {
+      "path": "ui/buqian.webp",
+      "url": "/ui/buqian.webp",
+      "size": 474256,
+      "sha256": "d415fe16c59c6ff8141ca2d2459188ab1381736585907700dea641a14e1a8749"
+    },
+    {
       "path": "ui/C0.mp3",
       "url": "/ui/C0.mp3",
       "size": 523200,
@@ -7795,6 +7801,24 @@
       "sha256": "8b2c4e9d5ec71186e38cf796b71d026c10736d0e5fa21659d778ddcea32398e6"
     },
     {
+      "path": "ui/m1.webp",
+      "url": "/ui/m1.webp",
+      "size": 652836,
+      "sha256": "cd0760a96b970deb524518a48e316663586f37f2f29fee93583c15dff405e227"
+    },
+    {
+      "path": "ui/m2.webp",
+      "url": "/ui/m2.webp",
+      "size": 571414,
+      "sha256": "47c16155f476a0e2f0903aa23e2b60158db033147503e4854dc7aeac23af7dbf"
+    },
+    {
+      "path": "ui/m3.webp",
+      "url": "/ui/m3.webp",
+      "size": 598480,
+      "sha256": "876044a14ee197a7c3860ee2de4ec996c62013243b60f135291be4f326133cb4"
+    },
+    {
       "path": "ui/ss.webp",
       "url": "/ui/ss.webp",
       "size": 19220,
@@ -7893,20 +7917,20 @@
     {
       "path": "ui/zhubi.webp",
       "url": "/ui/zhubi.webp",
-      "size": 881064,
-      "sha256": "26d826a4b143f0ccebae4744bc40cde4aefda6d729a537b788ab0de74c4e6f14"
+      "size": 658722,
+      "sha256": "b8e0156f91da56f1a223c29fadfa6afc4cd646bb210106ea1cf0582dd88a43d4"
+    },
+    {
+      "path": "ui/zhupian.webp",
+      "url": "/ui/zhupian.webp",
+      "size": 470436,
+      "sha256": "7d9271e655a4cc09dc4d6916cae44d0e4e8e157b5a69e79efba3f5f640f445b1"
     },
     {
       "path": "ui/zhushi.webp",
       "url": "/ui/zhushi.webp",
       "size": 562540,
       "sha256": "269623d7bbb11039027ab5674e59fc46a8e10a3ee4e5c7dcc6b5542289801852"
-    },
-    {
-      "path": "ui/zhuyuan.webp",
-      "url": "/ui/zhuyuan.webp",
-      "size": 691030,
-      "sha256": "2600035bf9e74ed0e17b015cb1635344f8fc7678d67a0b2edc0d1af5e98fa3f2"
     },
     {
       "path": "wallpaper/JFES110.mp4",

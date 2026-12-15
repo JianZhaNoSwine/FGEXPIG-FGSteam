@@ -163,6 +163,12 @@ class _FgMarqueeTextState extends State<_FgMarqueeText>
   double _moveDuration = 0;
   bool _overflow = false;
 
+  /// 文本度量缓存：单行跑马灯每次 build 都要 layout 一次 TextPainter，
+  /// 顶栏/列表里大量单行文本会重复同一份度量。内容与样式不变时直接复用，
+  /// 避免每帧两次文本排版（度量 + 绘制）造成掉帧。
+  ({String text, TextStyle? style, StrutStyle? strutStyle, TextAlign align, TextDirection direction, Locale? locale, TextScaler scaler})? _measureKey;
+  TextPainter? _measurePainter;
+
   @override
   void dispose() {
     _ticker?.dispose();
@@ -203,19 +209,34 @@ class _FgMarqueeTextState extends State<_FgMarqueeText>
   }
 
   TextPainter _measure(BuildContext context) {
+    final scaler =
+        widget.textScaler ??
+        MediaQuery.maybeTextScalerOf(context) ??
+        TextScaler.noScaling;
+    final key = (
+      text: widget.text,
+      style: widget.style,
+      strutStyle: widget.strutStyle,
+      align: widget.textAlign ?? TextAlign.start,
+      direction: widget.textDirection ?? TextDirection.ltr,
+      locale: widget.locale,
+      scaler: scaler,
+    );
+    final cached = _measurePainter;
+    if (cached != null && _measureKey == key) return cached;
+
     final painter = TextPainter(
       text: TextSpan(text: widget.text, style: widget.style),
       strutStyle: widget.strutStyle,
-      textAlign: widget.textAlign ?? TextAlign.start,
-      textDirection: widget.textDirection ?? TextDirection.ltr,
-      locale: widget.locale,
-      textScaler:
-          widget.textScaler ??
-          MediaQuery.maybeTextScalerOf(context) ??
-          TextScaler.noScaling,
+      textAlign: key.align,
+      textDirection: key.direction,
+      locale: key.locale,
+      textScaler: scaler,
     );
     // 不设 maxWidth 测出完整单行宽度（旧版 layout_no_wrap）。
     painter.layout();
+    _measurePainter = painter;
+    _measureKey = key;
     return painter;
   }
 

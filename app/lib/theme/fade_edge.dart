@@ -30,6 +30,27 @@ LinearGradient fgEdgeFadeGradient({
   );
 }
 
+/// 顶栏 6 胶囊的端部虚化起点：从全圆角端数 2.5 格 / 总宽 3.5 格，余下 1 格淡出。
+const double fgCapsuleFadeStart = 2.5 / 3.5;
+
+/// 顶栏胶囊底板渐变（用户设定：从全圆角往小圆角数 2.5 格后开始虚化胶囊）。
+///
+/// [fadeAtEnd]=true：右端虚化（左侧 3 枚按钮，左全圆角 / 右 5px 小圆角）；
+/// false：左端虚化（右侧 3 枚货币胶囊，右全圆角 / 左 5px 小圆角）。
+/// 直接给玻璃底板的 BoxDecoration 上色，不套 ShaderMask，避免 BackdropFilter
+/// 被遮罩层截断导致采样退化；图标与文本仍完整清晰，只虚化胶囊本身。
+LinearGradient fgCapsuleFadeGradient({
+  required Color color,
+  required bool fadeAtEnd,
+}) {
+  return LinearGradient(
+    begin: fadeAtEnd ? Alignment.centerLeft : Alignment.centerRight,
+    end: fadeAtEnd ? Alignment.centerRight : Alignment.centerLeft,
+    colors: [color, color, color.withValues(alpha: 0)],
+    stops: [0.0, fgCapsuleFadeStart, 1.0],
+  );
+}
+
 /// 统一的滚动边缘遮罩：把渐变两端各外扩 [_overscan] 像素再裁回原边界。
 ///
 /// 外扩只为把透明端点移出可见区、避开 150% DPR 下的半像素缝；视觉优先，
@@ -264,9 +285,14 @@ class FgFadeEdges extends StatefulWidget {
     this.fadeTop = true,
     this.fadeBottom = true,
     this.extent = 0.14,
+    this.direction = Axis.vertical,
   });
 
   final Widget child;
+
+  /// 滚动方向：vertical 时 fadeTop/fadeBottom 对应上/下，
+  /// horizontal 时对应左/右（沿用同一套渐变定义与补间）。
+  final Axis direction;
 
   /// 上边界是否有隐藏内容需要渐隐。false 时该侧完全不虚化。
   final bool fadeTop;
@@ -343,6 +369,7 @@ class _FgFadeEdgesState extends State<FgFadeEdges>
         // 透明端点放在遮罩外扩区里（仅 1px），可见边界 alpha 约 1%，
         // 保持昨天完全虚化到透明的视觉，不牺牲强度去掩盖半像素缝。
         return FgEdgeFadeMask(
+          direction: widget.direction,
           leadingStop: topStop,
           trailingStop: bottomStop,
           leadingFade: _topAnim.value > 0,
@@ -366,6 +393,7 @@ class FgScrollFade extends StatefulWidget {
     this.extent = 0.14,
     this.controller,
     this.enabled = true,
+    this.direction = Axis.vertical,
   });
 
   /// 接收 ScrollController 构建滚动视图。
@@ -379,6 +407,9 @@ class FgScrollFade extends StatefulWidget {
   /// 是否启用上下渐隐。固定不滚、内容恰好占满视口的页面传 false，
   /// 避免浮点误差让 extentAfter>1 误触发底部虚化（如个人日历页）。
   final bool enabled;
+
+  /// 滚动方向：传给 FgFadeEdges 决定渐隐落在上/下还是左/右。
+  final Axis direction;
 
   @override
   State<FgScrollFade> createState() => _FgScrollFadeState();
@@ -461,6 +492,7 @@ class _FgScrollFadeState extends State<FgScrollFade> {
       fadeTop: f.top,
       fadeBottom: f.bottom,
       extent: widget.extent,
+      direction: widget.direction,
       child: widget.builder(_controller),
     );
   }

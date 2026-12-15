@@ -24,6 +24,8 @@ class FgSteamApp extends StatelessWidget {
           lang.contains('-') ? lang.split('-').last : null,
         ),
         scrollBehavior: const FgScrollBehavior(),
+        // 放弃系统无障碍字号：无论 Windows 文本大小调到多少，应用固定 100%。
+        builder: fgFixedTextScale,
         theme: ThemeData(
           useMaterial3: true,
           brightness: Brightness.dark,

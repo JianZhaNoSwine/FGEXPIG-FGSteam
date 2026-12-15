@@ -7,6 +7,7 @@ import '../activities/store_carousel_store.dart';
 import '../help/app_time.dart';
 import '../i18n/i18n.dart';
 import '../theme/design_svg_icon.dart';
+import '../theme/fade_edge.dart';
 import '../theme/fg_ui.dart';
 import '../theme/grid.dart';
 import '../theme/motion.dart';
@@ -351,21 +352,31 @@ class _CommunityCardState extends State<CommunityCard> {
                     Expanded(
                       child: FgFadeSwitch(
                         switchKey: _selectedPage,
-                        child: _selectedPage == CommunityCard.pageLabels.first
-                            ? CommunityHomePage(controller: _homeScroll)
-                            : _selectedPage == '排行榜'
-                            // 不能写成 const：父级重建时 const 实例相同，
-                            // updateChild 会直接跳过更新，页面会停留在旧语言。
-                            ? CommunityLeaderboardPage()
-                            : _selectedPage == CommunityCard.membershipPage
-                            ? CommunityMembershipPage()
-                            : _selectedPage == CommunityCard.pigPurchasePage
-                            ? CommunityCurrencyPage()
-                            : _selectedPage == CommunityCard.taskPage
-                            ? CommunityTaskPage()
-                            : _selectedPage == CommunityCard.addPage
-                            ? CommunityTicketPage()
-                            : const SizedBox.expand(),
+                        // 与商店愿望单/购物车一致：子页外面套一层不虚化的
+                        // FgFadeEdges（始终保留 ShaderMask 层）。没有这层时，
+                        // 工单页的 AdaptiveGlass 单选圆点/提交按钮直接暴露在
+                        // FgFadeSwitch 的 Opacity 下，BackdropFilter 采样会把
+                        // 玻璃由正常逐渐采暗；补层后采样与商店两页完全同构。
+                        // fadeTop/fadeBottom 恒 false，视觉上不产生任何边缘虚化。
+                        child: FgFadeEdges(
+                          fadeTop: false,
+                          fadeBottom: false,
+                          child: _selectedPage == CommunityCard.pageLabels.first
+                              ? CommunityHomePage(controller: _homeScroll)
+                              : _selectedPage == '排行榜'
+                              // 不能写成 const：父级重建时 const 实例相同，
+                              // updateChild 会直接跳过更新，页面会停留在旧语言。
+                              ? CommunityLeaderboardPage()
+                              : _selectedPage == CommunityCard.membershipPage
+                              ? CommunityMembershipPage()
+                              : _selectedPage == CommunityCard.pigPurchasePage
+                              ? CommunityCurrencyPage()
+                              : _selectedPage == CommunityCard.taskPage
+                              ? CommunityTaskPage()
+                              : _selectedPage == CommunityCard.addPage
+                              ? CommunityTicketPage()
+                              : const SizedBox.expand(),
+                        ),
                       ),
                     ),
                   ],

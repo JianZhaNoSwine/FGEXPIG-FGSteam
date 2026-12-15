@@ -338,6 +338,8 @@ class _StartupRootState extends State<StartupRoot>
   Widget build(BuildContext context) {
     final opening = MaterialApp(
       debugShowCheckedModeBanner: false,
+      // 开屏与主界面共用同一套固定字号策略（100%，忽略系统文本缩放）。
+      builder: fgFixedTextScale,
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: Colors.black,

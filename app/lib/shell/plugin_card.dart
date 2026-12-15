@@ -1235,7 +1235,7 @@ class _PluginActionButton extends StatelessWidget {
               : primary
               ? Palette.accent
               : const Color(0x66FFFFFF),
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(FgRadius.small),
         ),
         child: Center(
           child: Text(

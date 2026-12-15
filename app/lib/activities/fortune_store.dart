@@ -100,7 +100,7 @@ abstract final class FortuneStore {
   static void showToast() {
     if (_toastShown) return;
     final dayKey = AppTime.dayKey();
-    // 「减少通知出现频率」：同一业务日只弹首次打开的那一次。
+    // 「减少运势通知频率」：同一业务日只弹首次打开的那一次。
     if (LocalSettings.fortuneOncePerDay.value &&
         LocalSettings.fortuneLastToastDay == dayKey) {
       return;

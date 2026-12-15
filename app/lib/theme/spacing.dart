@@ -6,3 +6,9 @@ abstract final class FgSpacing {
   /// 默认间距：0.5 格。
   static const double gap = 16;
 }
+
+/// 统一小圆角（用户设定 2026-12-15）：价签、顶栏 6 胶囊内侧、
+/// 社区首页 4 按钮、任务条、插件按钮等一律 5px。
+abstract final class FgRadius {
+  static const double small = 5;
+}

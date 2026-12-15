@@ -14,7 +14,7 @@ class DynamicItem {
     required this.sortTime,
   });
 
-  /// 旧 231_library_posts.id：与任务奖励 reference 保持一致。
+  /// 旧 231_library_posts.id：仅作历史编号；331 任务奖励按帖子真实显示标题匹配。
   final int postId;
 
   /// 左侧序号徽标编号：post_key（如 hotspot-15）的数字 + 1，
@@ -88,11 +88,13 @@ abstract final class DynamicStore {
     );
   }
 
-  /// 读取全站最新 limit 帖。
-  static Future<void> loadLatest(int limit) async {
+  /// 读取全站最新帖；[limit] 为空时加载全部（任务页展开态不设显示上限）。
+  static Future<void> loadLatest([int? limit]) async {
     await NewsBundleStore.load();
+    final posts = NewsBundleStore.latest();
     final list = <DynamicItem>[
-      for (final post in NewsBundleStore.latest().take(limit)) _convert(post),
+      for (final post in limit == null ? posts : posts.take(limit))
+        _convert(post),
     ];
     latestItems.value = list;
   }

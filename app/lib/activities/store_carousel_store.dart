@@ -55,8 +55,8 @@ class StoreProduct {
   /// 数据库 sort_order：个人日历给「已公告」（无具体日期）活动按数据库升序用。
   final int sortOrder;
 
-  /// DLC 条目对应的 shop_items.id（本体为 null）。任务页首发奖励按
-  /// reference=launch-dlc-<商品id> 精确匹配。
+  /// DLC 条目对应的 shop_items.id（本体为 null）。331 任务奖励按卡片上
+  /// 的真实显示名匹配，此 id 仅保留作历史标识。
   final int? shopItemId;
 
   /// 缩略图 GlobalKey 的唯一标识。同一活动的游戏与 DLC 会同时出现在搜索

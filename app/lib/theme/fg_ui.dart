@@ -8,6 +8,19 @@ export 'package:material_ui/material_ui.dart' hide Text;
 export 'fg_text_widget.dart' show Text;
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart'
+    show BuildContext, MediaQuery, SizedBox, TextScaler, Widget;
+
+/// MaterialApp.builder 共用：忽略系统辅助功能文本缩放，固定 100%。
+///
+/// 用户设定 2026-12-15：放弃无障碍字号适配。Windows 把文本调到 200% 时，
+/// 应用内仍按设计稿 100% 渲染，固定网格容器不会被文字撑破。
+Widget fgFixedTextScale(BuildContext context, Widget? child) {
+  return MediaQuery(
+    data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+    child: child ?? const SizedBox.shrink(),
+  );
+}
 
 /// 返回 RenderBox 在屏幕（Overlay）坐标系中的真实矩形。
 ///

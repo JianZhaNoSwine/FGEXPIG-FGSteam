@@ -340,7 +340,7 @@ class StorePriceTag extends StatelessWidget {
         height: tagHeight,
         decoration: BoxDecoration(
           color: Palette.chatWhiteGlass,
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(FgRadius.small),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -399,8 +399,8 @@ class StorePriceTag extends StatelessWidget {
                 ? const Color(0xFF979799)
                 : Palette.chatWhiteGlass,
             borderRadius: cardOverlay
-                ? const BorderRadius.horizontal(left: Radius.circular(5))
-                : BorderRadius.circular(5),
+                ? const BorderRadius.horizontal(left: Radius.circular(FgRadius.small))
+                : BorderRadius.circular(FgRadius.small),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -413,7 +413,7 @@ class StorePriceTag extends StatelessWidget {
                 decoration: const BoxDecoration(
                   color: Color(0xFF5F800F),
                   borderRadius: BorderRadius.horizontal(
-                    left: Radius.circular(5),
+                    left: Radius.circular(FgRadius.small),
                   ),
                 ),
                 child: Center(
@@ -468,7 +468,7 @@ class StorePriceTag extends StatelessWidget {
         height: tagHeight,
         decoration: BoxDecoration(
           color: Palette.chatWhiteGlass,
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(FgRadius.small),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -480,7 +480,7 @@ class StorePriceTag extends StatelessWidget {
               ),
               decoration: const BoxDecoration(
                 color: Color(0xFF5F800F),
-                borderRadius: BorderRadius.horizontal(left: Radius.circular(5)),
+                borderRadius: BorderRadius.horizontal(left: Radius.circular(FgRadius.small)),
               ),
               child: Center(
                 child: Text(
@@ -531,7 +531,7 @@ class StorePriceTag extends StatelessWidget {
       height: tagHeight,
       decoration: BoxDecoration(
         color: Palette.chatWhiteGlass,
-        borderRadius: BorderRadius.circular(5),
+        borderRadius: BorderRadius.circular(FgRadius.small),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

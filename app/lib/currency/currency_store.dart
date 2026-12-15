@@ -7,8 +7,8 @@ import '../account/auth_store.dart';
 import 'currency.dart';
 import '../net/api_client.dart';
 
-/// 货币余额：一行一个用户（云端 511_others_balance 宽表：user_id / coin / yuan / stone）；
-/// 顶栏展示 coin + stone。
+/// 货币余额：一行一个用户（云端 511_others_balance 宽表：user_id / coin / zhupian / yuan / stone）；
+/// 顶栏展示 coin + zhupian + stone。
 ///
 /// 读取链路：本地缓存（秒开）→ 云端 `my_currency`（按登录令牌取自己那行）→
 /// 失败保留缓存。全部是真实数据，不做任何示例/假数据。

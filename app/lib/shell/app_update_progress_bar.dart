@@ -20,10 +20,30 @@ class _AppUpdateProgressBarState extends State<AppUpdateProgressBar>
   late final AnimationController _scan = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1200),
-  )..repeat();
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    AppUpdater.progress.addListener(_syncScan);
+    _syncScan();
+  }
+
+  /// 只在「正在下载且总大小未知」时跑扫描动画。
+  /// 原先构造即 repeat()，空闲状态也以 60fps 重绘透明进度条。
+  void _syncScan() {
+    final state = AppUpdater.progress.value;
+    final need = state.running && state.total <= 0;
+    if (need && !_scan.isAnimating) {
+      _scan.repeat();
+    } else if (!need && _scan.isAnimating) {
+      _scan.stop();
+    }
+  }
 
   @override
   void dispose() {
+    AppUpdater.progress.removeListener(_syncScan);
     _scan.dispose();
     super.dispose();
   }

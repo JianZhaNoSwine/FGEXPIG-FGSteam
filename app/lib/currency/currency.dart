@@ -2,8 +2,8 @@ import 'dart:io';
 
 import '../theme/fg_ui.dart';
 
-/// 站内货币：猪币（coin）与结算用的猪石（stone）。猪元（yuan）保留枚举兼容旧数据，
-/// 但不再出现在顶栏与余额展示中。
+/// 站内货币：猪币（coin）、猪片（zhupian）与结算用的猪石（stone）。
+/// 猪元（yuan）保留枚举兼容旧数据，但不再出现在顶栏与余额展示中。
 ///
 /// `code` 是对外的稳定标识（数据库 511_others_balance.currency 字段），
 /// 改名/换图标都不动它。
@@ -14,6 +14,13 @@ enum Currency {
     glyph: '币',
     tint: Color(0xFFFFC24B),
     fileStems: ['zhubi', '猪币'],
+  ),
+  zhupian(
+    code: 'zhupian',
+    label: '猪片',
+    glyph: '片',
+    tint: Color(0xFFCE93D8),
+    fileStems: ['zhupian', '猪片'],
   ),
   yuan(
     code: 'yuan',
@@ -28,6 +35,15 @@ enum Currency {
     glyph: '石',
     tint: Color(0xFF55D66A),
     fileStems: ['zhushi', '猪石'],
+  ),
+  /// 补签卡：仅在任务/邮件附件里作图标展示（buqian.webp），
+  /// 不是 511 余额列，故不加入 [all]、不进顶栏。
+  makeupCard(
+    code: 'makeup_card',
+    label: '补签卡',
+    glyph: '补',
+    tint: Color(0xFF3BE86E),
+    fileStems: ['buqian', '补签卡'],
   );
 
   const Currency({
@@ -53,8 +69,13 @@ enum Currency {
   /// 图标文件名主干（不含扩展名）的候选，按优先级排列。
   final List<String> fileStems;
 
-  /// 顶栏固定展示顺序：猪币在前，猪石替代原猪元的位置。
-  static const List<Currency> all = [Currency.coin, Currency.stone];
+  /// 顶栏固定展示顺序：猪币、猪片、猪石。
+  /// 补签卡（makeupCard）只在任务/邮件附件里作图标展示，不进顶栏、不进余额表。
+  static const List<Currency> all = [
+    Currency.coin,
+    Currency.zhupian,
+    Currency.stone,
+  ];
 }
 
 /// UI 资产的落盘位置与查找规则。
@@ -80,6 +101,18 @@ abstract final class CurrencyAssets {
 
   /// 支持的扩展名。
   static const List<String> extensions = ['webp', 'png'];
+
+  /// 按文件名主干解析 ui 目录下的图片（缓存 → 官网 → 根目录）。
+  /// 顶栏左侧快捷按钮的 m1/m2/m3 图标也走这条通用规则。
+  static String? resolveStem(String stem) {
+    for (final dir in searchDirs) {
+      for (final ext in extensions) {
+        final path = '$dir\\$stem.$ext';
+        if (File(path).existsSync()) return path;
+      }
+    }
+    return null;
+  }
 
   /// 解析出某个货币图标的实际路径；全部缺失返回 null，调用方用绘制占位兜底。
   static String? resolve(Currency currency) {

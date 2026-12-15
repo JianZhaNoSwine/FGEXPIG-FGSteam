@@ -7,7 +7,8 @@ import '../theme/fg_ui.dart';
 import '../theme/palette.dart';
 import '../theme/typography.dart';
 
-/// FGSteam 下拉「每日运势」「视频媒体」与「音乐媒体」二级面板。
+/// FGSteam 下拉「个性设置」二级面板。
+/// 由原「每日运势」「影音媒体」合并而来，共 4 项独立勾选；
 /// 与「显示语言」「开发者选项」共用同一套玻璃、尺寸与勾选样式。
 const LiquidGlassSettings _menuGlass = LiquidGlassSettings(
   glassColor: Color(0x33FFFFFF),
@@ -23,32 +24,21 @@ const LiquidGlassSettings _menuGlass = LiquidGlassSettings(
 
 const double _checkWidth = 16;
 
-List<String> _fortuneLabels() => <String>[
-      I18n.tr('减少通知出现频率'),
-      I18n.tr('禁用通知音效'),
+List<String> _personalizationLabels() => <String>[
+      I18n.tr('减少运势通知频率'),
+      I18n.tr('禁用运势通知音效'),
+      I18n.tr('启用动态视频壁纸'),
+      I18n.tr('启用全局音乐播放'),
     ];
 
-List<String> _videoLabels() => <String>[
-      I18n.tr('默认'),
-      I18n.tr('动态'),
-    ];
+double get personalizationSubmenuWidth =>
+    FgMenuSpec.widthFor(_personalizationLabels(), trailingWidth: _checkWidth);
+double get settingsSubmenuHeight => FgMenuSpec.heightFor(4);
 
-List<String> _musicLabels() => <String>[
-      I18n.tr('默认'),
-      I18n.tr('全局'),
-    ];
-
-double get fortuneSubmenuWidth =>
-    FgMenuSpec.widthFor(_fortuneLabels(), trailingWidth: _checkWidth);
-double get videoSubmenuWidth =>
-    FgMenuSpec.widthFor(_videoLabels(), trailingWidth: _checkWidth);
-double get musicSubmenuWidth =>
-    FgMenuSpec.widthFor(_musicLabels(), trailingWidth: _checkWidth);
-double get settingsSubmenuHeight => FgMenuSpec.heightFor(2);
-
-/// 「每日运势」二级面板：两项独立勾选。
-class FortuneSubmenu extends StatelessWidget {
-  const FortuneSubmenu({super.key});
+/// 「个性设置」二级面板：4 项独立勾选。
+/// 前两项控制运势通知，后两项控制动态视频壁纸与全局音乐播放。
+class PersonalizationSubmenu extends StatelessWidget {
+  const PersonalizationSubmenu({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -58,82 +48,38 @@ class FortuneSubmenu extends StatelessWidget {
         valueListenable: LocalSettings.fortuneOncePerDay,
         builder: (context, oncePerDay, _) => ValueListenableBuilder<bool>(
           valueListenable: LocalSettings.fortuneSilent,
-          builder: (context, silent, _) => _panel(
-            width: fortuneSubmenuWidth,
-            children: <Widget>[
-              _CheckItem(
-                label: I18n.tr('减少通知出现频率'),
-                selected: oncePerDay,
-                onTap: () =>
-                    LocalSettings.setFortuneOncePerDay(!oncePerDay),
+          builder: (context, silent, _) => ValueListenableBuilder<bool>(
+            valueListenable: LocalSettings.wallpaperVideo,
+            builder: (context, video, _) => ValueListenableBuilder<bool>(
+              valueListenable: LocalSettings.musicGlobal,
+              builder: (context, global, _) => _panel(
+                width: personalizationSubmenuWidth,
+                children: <Widget>[
+                  _CheckItem(
+                    label: I18n.tr('减少运势通知频率'),
+                    selected: oncePerDay,
+                    onTap: () =>
+                        LocalSettings.setFortuneOncePerDay(!oncePerDay),
+                  ),
+                  _CheckItem(
+                    label: I18n.tr('禁用运势通知音效'),
+                    selected: silent,
+                    onTap: () => LocalSettings.setFortuneSilent(!silent),
+                  ),
+                  _CheckItem(
+                    label: I18n.tr('启用动态视频壁纸'),
+                    selected: video,
+                    onTap: () => LocalSettings.setWallpaperVideo(!video),
+                  ),
+                  _CheckItem(
+                    label: I18n.tr('启用全局音乐播放'),
+                    selected: global,
+                    onTap: () => LocalSettings.setMusicGlobal(!global),
+                  ),
+                ],
               ),
-              _CheckItem(
-                label: I18n.tr('禁用通知音效'),
-                selected: silent,
-                onTap: () => LocalSettings.setFortuneSilent(!silent),
-              ),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 「视频媒体」二级面板：默认 / 动态互斥，默认使用静态图片壁纸。
-class VideoSubmenu extends StatelessWidget {
-  const VideoSubmenu({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<String>(
-      valueListenable: I18n.locale,
-      builder: (context, _, __) => ValueListenableBuilder<bool>(
-        valueListenable: LocalSettings.wallpaperVideo,
-        builder: (context, video, _) => _panel(
-          width: videoSubmenuWidth,
-          children: <Widget>[
-            _CheckItem(
-              label: I18n.tr('默认'),
-              selected: !video,
-              onTap: () => LocalSettings.setWallpaperVideo(false),
-            ),
-            _CheckItem(
-              label: I18n.tr('动态'),
-              selected: video,
-              onTap: () => LocalSettings.setWallpaperVideo(true),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// 「音乐媒体」二级面板：默认 / 全局互斥，始终有且仅有一项勾选。
-class MusicSubmenu extends StatelessWidget {
-  const MusicSubmenu({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<String>(
-      valueListenable: I18n.locale,
-      builder: (context, _, __) => ValueListenableBuilder<bool>(
-        valueListenable: LocalSettings.musicGlobal,
-        builder: (context, global, _) => _panel(
-          width: musicSubmenuWidth,
-          children: <Widget>[
-            _CheckItem(
-              label: I18n.tr('默认'),
-              selected: !global,
-              onTap: () => LocalSettings.setMusicGlobal(false),
-            ),
-            _CheckItem(
-              label: I18n.tr('全局'),
-              selected: global,
-              onTap: () => LocalSettings.setMusicGlobal(true),
-            ),
-          ],
         ),
       ),
     );

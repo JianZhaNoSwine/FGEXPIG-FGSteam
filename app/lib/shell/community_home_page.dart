@@ -9,6 +9,10 @@ import 'package:flutter/gestures.dart';
 import '../activities/activity_cache.dart';
 import '../activities/store_carousel_store.dart';
 import '../help/app_time.dart';
+import '../help/menu_animation.dart';
+import '../i18n/i18n.dart';
+import '../net/api_client.dart';
+import '../net/static_cache.dart';
 import '../theme/fade_edge.dart';
 import '../theme/fg_ui.dart';
 import '../theme/grid.dart';
@@ -17,8 +21,6 @@ import '../theme/palette.dart';
 import '../theme/scroll_behavior.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
-import '../net/api_client.dart';
-import '../net/static_cache.dart';
 
 /// 社区首页的一张图片资源。
 ///
@@ -35,6 +37,7 @@ class CommunityPicture {
     required this.file,
     required this.width,
     required this.height,
+    required this.sortOrder,
   });
 
   final String activityId;
@@ -45,6 +48,10 @@ class CommunityPicture {
   final File file;
   final int width;
   final int height;
+
+  /// 311_commu_resources.sort_order（数据库自 0 起）。宣发/成绩/规则按降序、
+  /// 其它分类按升序展示；本地回退时用发现顺序的索引代替。
+  final int sortOrder;
 
   double get ratio => width > 0 && height > 0 ? width / height : 16 / 9;
 }
@@ -73,7 +80,8 @@ abstract final class CommunityPictureStore {
   static String _signature = '';
   static Future<Map<String, List<Map<String, String>>>>? _orderFuture;
 
-  /// 数据库图片顺序：311_commu_resources 按 sort_order 顺序写入（普通在前、星标在后）。
+  /// 数据库图片顺序：311_commu_resources 按 sort_order 自 0 起升序读取，
+  /// 每条同时携带原始 sort_order 供上层按分类决定正序/逆序展示。
   /// 全表一次请求、进程内复用；失败时回退本地 list.js / 文件名顺序。
   static Future<Map<String, List<Map<String, String>>>> _resourceOrder() =>
       _orderFuture ??= _fetchResourceOrder();
@@ -89,7 +97,7 @@ abstract final class CommunityPictureStore {
         final rows = await _getRows(
           '$base/rest/v1/311_commu_resources'
           '?select=activity_id,file,title,category,sort_order'
-          '&order=activity_id.asc,sort_order.desc',
+          '&order=activity_id.asc,sort_order.asc',
           key,
         );
         if (rows == null) continue;
@@ -102,6 +110,7 @@ abstract final class CommunityPictureStore {
             'file': file,
             'title': '${row['title'] ?? ''}',
             'category': '${row['category'] ?? ''}',
+            'sort_order': '${row['sort_order'] ?? 0}',
           });
         }
         return result;
@@ -157,6 +166,7 @@ abstract final class CommunityPictureStore {
             file: File(row['path']!),
             width: row['width']!,
             height: row['height']!,
+            sortOrder: row['sortOrder'] as int? ?? 0,
           ),
       ];
       _signature = signature;
@@ -373,7 +383,7 @@ List<Map<String, dynamic>> _scanPictures(Map<String, dynamic> args) {
     final id = product['id'] as String;
     final dir = Directory('$root\\resources\\$id\\pictures');
     if (!dir.existsSync()) continue;
-    void add(File file, String title, String category) {
+    void add(File file, String title, String category, int sortOrder) {
       final size = CommunityPictureStore._dimensions(file);
       loaded.add({
         'activityId': id,
@@ -384,12 +394,14 @@ List<Map<String, dynamic>> _scanPictures(Map<String, dynamic> args) {
         'path': file.path,
         'width': size?.$1 ?? 16,
         'height': size?.$2 ?? 9,
+        'sortOrder': sortOrder,
       });
     }
 
     final dbRows = order[id];
     if (dbRows != null && dbRows.isNotEmpty) {
-      // 数据库按 sort_order 逆序返回（整体反转），直接依次展示；file 只用于定位本地图片。
+      // 数据库按 sort_order 升序返回；file 只用于定位本地图片，
+      // 原始 sort_order 交给上层按分类决定正序/逆序展示。
       for (final entry in dbRows) {
         final file = CommunityPictureStore._resolvePicture(dir, entry['file'] ?? '');
         if (file == null) continue;
@@ -399,6 +411,7 @@ List<Map<String, dynamic>> _scanPictures(Map<String, dynamic> args) {
           file,
           title.isNotEmpty ? title : CommunityPictureStore._stem(entry['file'] ?? ''),
           category.isEmpty ? '宣传文件' : category,
+          int.tryParse(entry['sort_order'] ?? '') ?? 0,
         );
       }
       continue;
@@ -408,14 +421,16 @@ List<Map<String, dynamic>> _scanPictures(Map<String, dynamic> args) {
       id,
     );
     if (list.isNotEmpty) {
-      // 云端不可用时退回本地 list.js，同样按记录逆序展示。
-      for (final entry in list.reversed) {
+      // 云端不可用时退回本地 list.js：记录顺序即 sort_order。
+      for (var i = 0; i < list.length; i++) {
+        final entry = list[i];
         final file = CommunityPictureStore._resolvePicture(dir, entry.file);
         if (file == null) continue;
         add(
           file,
           entry.title.isNotEmpty ? entry.title : CommunityPictureStore._stem(entry.file),
           entry.category.isEmpty ? '宣传文件' : entry.category,
+          i,
         );
       }
       continue;
@@ -432,12 +447,14 @@ List<Map<String, dynamic>> _scanPictures(Map<String, dynamic> args) {
               CommunityPictureStore._name(b.path),
             ),
           );
-    // 无 list.js 时按文件名自然排序后同样逆序，保持展示顺序一致。
-    for (final file in files.reversed) {
+    // 无 list.js 时按文件名自然排序，索引即 sort_order。
+    for (var i = 0; i < files.length; i++) {
+      final file = files[i];
       add(
         file,
         CommunityPictureStore._stem(CommunityPictureStore._name(file.path)),
         '宣传文件',
+        i,
       );
     }
   }
@@ -477,80 +494,181 @@ class _DateRange {
   }
 }
 
-/// 社区首页：带分割线的 1 格间距把内容分成 1/1/2 三列。
-/// 第一列半年日期区间、第二列由新至旧的活动、第三列图片查看器（底部预览条）。
+/// 图片查看器的缩放/平移状态；用独立 notifier，只重建图片区而非整页。
+class _ViewTransform {
+  const _ViewTransform(this.scale, this.offset);
+
+  final double scale;
+  final Offset offset;
+}
+
+/// 资源分类固定展示顺序；未列入的分类按名称首字母接在后面。
+const List<String> _kCategoryOrder = <String>[
+  '宣发',
+  '地图',
+  '规则',
+  '成绩',
+  '文件',
+  '提名',
+  '获奖',
+  '对比',
+  '开发',
+];
+
+/// 这几个分类的资源在网格中逆序展示，其余按数据库 sort_order 顺序展示。
+const Set<String> _kReverseCategories = <String>{'宣发', '成绩', '规则'};
+
+/// 当前数据里「其它分类」的拼音首字母，用于首字母顺序排序。
+const Map<String, String> _kCategoryInitials = <String, String>{
+  '船票': 'C',
+  '地铁卡': 'D',
+  '驱逐令': 'Q',
+  '通缉令': 'T',
+};
+
+/// 社区首页：上方图片网格（点击后在图片区内一镜到底放大查看），
+/// 底部居中排列四个圆角胶囊——半年日期区间 / 活动 / 分类 / 资源名。
+/// 前三个可点开上拉选择框。
 class CommunityHomePage extends StatefulWidget {
   const CommunityHomePage({super.key, required this.controller});
 
   static Future<void> loadPictures() => CommunityPictureStore.load();
 
-  /// 重复点社区胶囊时重置三列的选择、缩放与滚动位置。
+  /// 重复点社区胶囊时重置选择、缩放与滚动位置。
   static final ValueNotifier<int> resetRevision = ValueNotifier<int>(0);
 
   static void reset() => resetRevision.value++;
 
-  /// 外层持有并负责释放；用作第一列列表的控制器。
+  /// 外层持有并负责释放；保留以兼容外壳调用。
   final FgScrollController controller;
 
   @override
   State<CommunityHomePage> createState() => _CommunityHomePageState();
 }
 
-class _CommunityHomePageState extends State<CommunityHomePage> {
-  final FgScrollController _activityScroll = FgScrollController();
-  final FgScrollController _stripScroll = FgScrollController();
+class _CommunityHomePageState extends State<CommunityHomePage>
+    with TickerProviderStateMixin {
+  final FgScrollController _gridScroll = FgScrollController();
+  final GlobalKey _stageKey = GlobalKey();
+  final Map<int, GlobalKey> _tileKeys = <int, GlobalKey>{};
 
   String? _rangeKey;
   String? _activityId;
-  int _imageIndex = 0;
+  String? _category;
+  int? _fullscreenIndex;
 
-  double _scale = 1;
-  Offset _offset = Offset.zero;
+  /// 打开放大时的网格索引与滚动位置，用于关闭时精确返回原位。
+  int? _openedIndex;
+  double _openedScrollOffset = 0;
+
+  final ValueNotifier<_ViewTransform> _transform =
+      ValueNotifier<_ViewTransform>(const _ViewTransform(1, Offset.zero));
+
+  /// 缩放补间：滚轮与双击都走带过程的插值，不是瞬间跳变。
+  late final AnimationController _zoomCtrl = AnimationController(
+    vsync: this,
+    duration: FgMotion.of(220),
+  );
+  double _scaleFrom = 1;
+  double _scaleTo = 1;
+  Offset _offsetFrom = Offset.zero;
+  Offset _offsetTo = Offset.zero;
+
+  /// 左右滑动切图：横向位移驱动图片平滑滑出/滑入。
+  final ValueNotifier<double> _slideX = ValueNotifier<double>(0);
+  late final AnimationController _switchCtrl = AnimationController(
+    vsync: this,
+    duration: FgMotion.of(240),
+  );
+  double _slideFrom = 0;
+  double _slideTo = 0;
+  int? _pendingIndex;
+  double _slideDir = 0;
+  bool _switchApplied = false;
+  double _slideWidth = 0;
+
+  /// 一镜到底：网格缩略图 ↔ 图片区的同一张图，用 Overlay 补间矩形。
+  AnimationController? _flightCtrl;
+  OverlayEntry? _flightEntry;
+  OverlayEntry? _selectorEntry;
+
   Offset _dragOrigin = Offset.zero;
   Offset _dragOffsetOrigin = Offset.zero;
-  double _swipeDx = 0;
+  bool? _dragHorizontal;
 
-  /// iPad 相册式缩略图：高度统一 2 格，宽度按各图自身比例，极限 1:2 ~ 2:1；
-  /// 超出该区间的图片按原比例裁切，横屏取中间、竖屏取最上边。
-  static const double _thumbHeight = FgGrid.cell * 2;
-  static const double _thumbGap = FgGrid.cell / 4;
-  static const double _thumbOuterPad = FgGrid.cell / 2;
-  static const double _zoomMax = 6;
-  static const double _thumbRadius = 6;
-
-  static double _thumbWidthFor(CommunityPicture picture) =>
-      (_thumbHeight * picture.ratio.clamp(0.5, 2.0)).toDouble();
-
-  Timer? _stripPressTimer;
-  bool _stripDragging = false;
+  /// 上拉选择框固定底色：取玻璃采样大卡片背景后呈现的颜色（项目既定的
+  /// 不透明卡片色），而非大卡片底色本身；不实时采样底下内容，避免变暗。
+  static const Color _selectorSurface = Palette.cardSolid;
+  static const double _tileSide = FgGrid.cell * 4;
+  static const double _tileRadius = 6;
 
   @override
   void initState() {
     super.initState();
     CommunityHomePage.resetRevision.addListener(_reset);
+    _zoomCtrl.addListener(() {
+      final t = Curves.easeOutCubic.transform(_zoomCtrl.value);
+      _transform.value = _ViewTransform(
+        _scaleFrom + (_scaleTo - _scaleFrom) * t,
+        Offset.lerp(_offsetFrom, _offsetTo, t)!,
+      );
+    });
+    // 切图滑动补间：阶段一滑出当前图，阶段二从反方向滑入下一张。
+    _switchCtrl.addListener(() {
+      final t = Curves.easeOutCubic.transform(_switchCtrl.value);
+      _slideX.value = _slideFrom + (_slideTo - _slideFrom) * t;
+    });
+    _switchCtrl.addStatusListener((status) {
+      if (status != AnimationStatus.completed) return;
+      if (!_switchApplied && _pendingIndex != null) {
+        _switchApplied = true;
+        final next = _pendingIndex!;
+        setState(() {
+          _fullscreenIndex = next;
+          _transform.value = const _ViewTransform(1, Offset.zero);
+        });
+        _slideX.value = -_slideDir * _slideWidth;
+        _slideFrom = _slideX.value;
+        _slideTo = 0;
+        _switchCtrl.forward(from: 0);
+      } else {
+        _pendingIndex = null;
+        _switchApplied = false;
+      }
+    });
   }
 
   @override
   void dispose() {
-    _stripPressTimer?.cancel();
     CommunityHomePage.resetRevision.removeListener(_reset);
-    _activityScroll.dispose();
-    _stripScroll.dispose();
+    _removeFlight();
+    _removeSelector();
+    _zoomCtrl.dispose();
+    _switchCtrl.dispose();
+    _slideX.dispose();
+    _gridScroll.dispose();
     super.dispose();
   }
 
   void _reset() {
     if (!mounted) return;
+    _removeFlight();
+    _removeSelector();
+    _zoomCtrl.reset();
+    _switchCtrl.reset();
+    _slideX.value = 0;
+    _pendingIndex = null;
+    _switchApplied = false;
     setState(() {
       _rangeKey = null;
       _activityId = null;
-      _imageIndex = 0;
-      _scale = 1;
-      _offset = Offset.zero;
+      _category = null;
+      _fullscreenIndex = null;
+      _openedIndex = null;
+      _transform.value = const _ViewTransform(1, Offset.zero);
     });
     widget.controller.resetToOffset(0);
-    _activityScroll.resetToOffset(0);
-    _stripScroll.resetToOffset(0);
+    _gridScroll.resetToOffset(0);
   }
 
   void _selectRange(String key) {
@@ -558,58 +676,32 @@ class _CommunityHomePageState extends State<CommunityHomePage> {
     setState(() {
       _rangeKey = key;
       _activityId = null;
-      _imageIndex = 0;
-      _scale = 1;
-      _offset = Offset.zero;
+      _category = null;
+      _fullscreenIndex = null;
+      _transform.value = const _ViewTransform(1, Offset.zero);
     });
-    _activityScroll.resetToOffset(0);
-    _stripScroll.resetToOffset(0);
+    _gridScroll.resetToOffset(0);
   }
 
   void _selectActivity(String id) {
     if (_activityId == id) return;
     setState(() {
       _activityId = id;
-      _imageIndex = 0;
-      _scale = 1;
-      _offset = Offset.zero;
+      _category = null;
+      _fullscreenIndex = null;
+      _transform.value = const _ViewTransform(1, Offset.zero);
     });
-    // 切换活动时缩略图预览条进度归零；用 resetToOffset 避免布局恢复把旧进度带回。
-    _stripScroll.resetToOffset(0);
+    _gridScroll.resetToOffset(0);
   }
 
-  void _selectImage(int index, List<CommunityPicture> images) {
+  void _selectCategory(String category) {
+    if (_category == category) return;
     setState(() {
-      _imageIndex = index;
-      _scale = 1;
-      _offset = Offset.zero;
+      _category = category;
+      _fullscreenIndex = null;
+      _transform.value = const _ViewTransform(1, Offset.zero);
     });
-    _scrollStripTo(index, images);
-  }
-
-  void _endStripDrag() {
-    _stripPressTimer?.cancel();
-    _stripPressTimer = null;
-    if (_stripDragging) setState(() => _stripDragging = false);
-  }
-
-  void _scrollStripTo(int index, List<CommunityPicture> images) {
-    if (!_stripScroll.hasClients || images.isEmpty) return;
-    final viewport = _stripScroll.position.viewportDimension;
-    final itemExtent = _thumbWidthFor(images[index]) + _thumbGap;
-    var offset = 0.0;
-    for (var i = 0; i < index; i++) {
-      offset += _thumbWidthFor(images[i]) + _thumbGap;
-    }
-    final target = offset + itemExtent / 2 - viewport / 2;
-    _stripScroll.animateTo(
-      target.clamp(
-        _stripScroll.position.minScrollExtent,
-        _stripScroll.position.maxScrollExtent,
-      ).toDouble(),
-      duration: FgMotion.of(260),
-      curve: Curves.easeOutCubic,
-    );
+    _gridScroll.resetToOffset(0);
   }
 
   @override
@@ -617,16 +709,19 @@ class _CommunityHomePageState extends State<CommunityHomePage> {
     return ValueListenableBuilder<List<CommunityPicture>>(
       valueListenable: CommunityPictureStore.items,
       builder: (context, pictures, _) {
-        // 活动、日期区间全部来自本地图片资源，不依赖商店云端商品数据。
+        final emptyBar = SizedBox(height: FgGrid.cell);
+        if (pictures.isEmpty) {
+          return Column(
+            children: [Expanded(child: _empty()), emptyBar],
+          );
+        }
         final activities = _activitiesOf(pictures);
         final ranges = _buildRanges(activities);
         if (ranges.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.only(top: FgSpacing.gap),
-            child: _empty(),
+          return Column(
+            children: [Expanded(child: _empty()), emptyBar],
           );
         }
-        // 默认选中下一个未发行活动（含其所在半年区间）。
         final next = _nextUnreleased(activities);
         final preferredRangeKey =
             _rangeKey ?? (next == null ? null : _rangeKeyOf(_dateOf(next)!));
@@ -637,10 +732,8 @@ class _CommunityHomePageState extends State<CommunityHomePage> {
         final inRange =
             activities.where((item) => range.contains(_dateOf(item))).toList();
         if (inRange.isEmpty) {
-          return _columns(
-            left: _rangeList(ranges, range.key),
-            middle: _empty(),
-            right: const SizedBox.expand(),
+          return Column(
+            children: [Expanded(child: _empty()), emptyBar],
           );
         }
         final preferredActivityId = _activityId ??
@@ -651,87 +744,50 @@ class _CommunityHomePageState extends State<CommunityHomePage> {
           (item) => item.id == preferredActivityId,
           orElse: () => inRange.first,
         );
-        final images =
+        final activityPictures =
             pictures.where((item) => item.activityId == activity.id).toList();
-        final index = images.isEmpty
-            ? 0
-            : _imageIndex.clamp(0, images.length - 1);
-        return _columns(
-          left: _rangeList(ranges, range.key),
-          middle: _activityList(inRange, activity.id),
-          right: _viewer(images, index),
+        final categories = _categoriesOf(activityPictures);
+        if (categories.isEmpty) {
+          return Column(
+            children: [Expanded(child: _empty()), emptyBar],
+          );
+        }
+        final category = categories.contains(_category)
+            ? _category!
+            : categories.first;
+        final visible = _picturesOf(activityPictures, category);
+        final fullIndex = _fullscreenIndex != null &&
+                _fullscreenIndex! < visible.length
+            ? _fullscreenIndex
+            : null;
+        final picture = fullIndex == null ? null : visible[fullIndex];
+
+        return Column(
+          children: [
+            Expanded(
+              child: SizedBox.expand(
+                key: _stageKey,
+                child: picture == null
+                    ? _grid(visible)
+                    : _fullscreen(visible, fullIndex!),
+              ),
+            ),
+            _capsuleRow(
+              ranges: ranges,
+              range: range,
+              activities: inRange,
+              activity: activity,
+              categories: categories,
+              category: category,
+              // 网格态显示次要色占位「未选中文件」；放大后才显示当前图片名。
+              resourceName: picture?.title ?? '未选中文件',
+              resourceMuted: picture == null,
+            ),
+          ],
         );
       },
     );
   }
-
-  /// 1/1/2：第 1、2 列等宽（各占内容区 1/4），第 3 列占剩余；
-  /// 分割线本身不占间距，只是一条 1px 线，第 2/3 列之间的线
-  /// 强制落在内容区中线，与日历页两列之间的分割线同一位置。
-  ///
-  /// 分割线移除后的左右间距已并入每一行自身的左右内边距（各 0.5 格）；
-  /// 卡片最左边额外留 0.5 格，右侧仍抵消外层 CommunityCard 的 padding，
-  /// hover/选中底色铺满整行直达分割线。
-  static const Widget _divider = VerticalDivider(
-    width: 1,
-    thickness: 1,
-    color: Color(0x38FFFFFF),
-  );
-
-  Widget _columns({
-    required Widget left,
-    required Widget middle,
-    required Widget right,
-  }) => Padding(
-    padding: const EdgeInsets.only(top: FgSpacing.gap),
-    child: LayoutBuilder(
-      builder: (context, constraints) {
-        // 卡片最左边留 0.5 格间距：三列整体右移，右侧仍顶到卡片边缘。
-        final total =
-            constraints.maxWidth + FgSpacing.gap * 2 - FgGrid.cell / 2;
-        // 第 2/3 列分割线强制落在卡片内容区中线：与日历页两列分割线
-        // （left=(W-cell)/2、width=cell，细线在 W/2）完全同一位置。
-        // 第 1/2 列仍等宽，各占 W/4；右侧列吃掉多出的右边缘补正。
-        final narrow = constraints.maxWidth / 4;
-        final leftWidth = narrow;
-        final middleWidth = narrow;
-        final rightWidth = total - leftWidth - middleWidth;
-        return Transform.translate(
-          offset: const Offset(-FgSpacing.gap + FgGrid.cell / 2, 0),
-          child: SizedBox(
-            width: total,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(width: leftWidth, child: left),
-                    SizedBox(width: middleWidth, child: middle),
-                    SizedBox(width: rightWidth, child: right),
-                  ],
-                ),
-                Positioned(
-                  left: narrow - 0.5,
-                  top: 0,
-                  bottom: 0,
-                  width: 1,
-                  child: _divider,
-                ),
-                Positioned(
-                  left: narrow * 2 - 0.5,
-                  top: 0,
-                  bottom: 0,
-                  width: 1,
-                  child: _divider,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    ),
-  );
 
   /// 与「暂无购物车商品」完全同款：显式可见高度 + Center，单行小字号次要色。
   Widget _empty() => LayoutBuilder(
@@ -750,8 +806,6 @@ class _CommunityHomePageState extends State<CommunityHomePage> {
     ),
   );
 
-  /// 从本地图片派生活动列表：同一活动取首张图的名称与发行日期，按发行日期
-  /// 由新至旧排列，无日期的排最后。
   List<_CommunityActivity> _activitiesOf(List<CommunityPicture> pictures) {
     final byId = <String, _CommunityActivity>{};
     for (final picture in pictures) {
@@ -800,8 +854,8 @@ class _CommunityHomePageState extends State<CommunityHomePage> {
           ? DateTime.utc(date.year, 8, 1)
           : DateTime.utc(date.month == 1 ? date.year : date.year + 1, 2, 1);
       final label = firstHalf
-          ? '${date.year}/2~${date.year}/7'
-          : '${start.year}/8~${end.year}/1';
+          ? '${_twoDigitYear(date.year)}/2~${_twoDigitYear(date.year)}/7'
+          : '${_twoDigitYear(start.year)}/8~${_twoDigitYear(end.year)}/1';
       final key = '${start.year}-${start.month}';
       buckets.putIfAbsent(
         key,
@@ -819,7 +873,10 @@ class _CommunityHomePageState extends State<CommunityHomePage> {
 
   DateTime? _dateOf(_CommunityActivity product) => product.releaseDate;
 
-  /// 下一个未发行活动：发行日期晚于当前时间且最近的一个。
+  /// 日期区间年份统一两位显示：2026 → 26、2027 → 27。
+  static String _twoDigitYear(int year) =>
+      (year % 100).toString().padLeft(2, '0');
+
   _CommunityActivity? _nextUnreleased(List<_CommunityActivity> products) {
     final now = AppTime.businessDay();
     _CommunityActivity? next;
@@ -835,7 +892,6 @@ class _CommunityHomePageState extends State<CommunityHomePage> {
     return next;
   }
 
-  /// 与 [_buildRanges] 同一套半年区间键。
   String _rangeKeyOf(DateTime date) {
     final firstHalf = date.month >= 2 && date.month <= 7;
     final start = firstHalf
@@ -844,253 +900,247 @@ class _CommunityHomePageState extends State<CommunityHomePage> {
     return '${start.year}-${start.month}';
   }
 
-  Widget _rangeList(List<_DateRange> ranges, String selected) => _columnList(
-    controller: widget.controller,
-    children: [
-      for (final range in ranges)
-        _ListRow(
-          label: range.label,
-          selected: range.key == selected,
-          onTap: () => _selectRange(range.key),
-        ),
-    ],
-  );
-
-  Widget _activityList(List<_CommunityActivity> activities, String selected) =>
-      _columnList(
-        controller: _activityScroll,
-        children: [
-          for (final activity in activities)
-            _ListRow(
-              label: activity.name,
-              selected: activity.id == selected,
-              onTap: () => _selectActivity(activity.id),
-            ),
-        ],
-      );
-
-  Widget _columnList({
-    required FgScrollController controller,
-    required List<Widget> children,
-  }) => FgScrollFade(
-    controller: controller,
-    builder: (scrollController) => SingleChildScrollView(
-      controller: scrollController,
-      physics: const FgScrollPhysics(),
-      // 行的 hover 底色要越过列边界吃进分割线所在的间距，
-      // ScrollView 默认的硬裁切会把这部分切掉。
-      clipBehavior: Clip.none,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
-    ),
-  );
-
-  Widget _viewer(List<CommunityPicture> images, int index) {
-    if (images.isEmpty) {
-      // 与购物车空态一致：占满整列可见高度，不再为预览条预留空间。
-      return _empty();
+  List<String> _categoriesOf(List<CommunityPicture> pictures) {
+    final set = <String>{};
+    for (final picture in pictures) {
+      if (picture.category.isNotEmpty) set.add(picture.category);
     }
-    final picture = images[index];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // 第 1 行居中资源名：固定 1 格高并垂直居中，小字号主要色、关闭跑马灯。
-        SizedBox(
-          height: FgGrid.cell,
+    final result = set.toList();
+    result.sort((a, b) {
+      final ia = _kCategoryOrder.indexOf(a);
+      final ib = _kCategoryOrder.indexOf(b);
+      if (ia >= 0 && ib >= 0) return ia.compareTo(ib);
+      if (ia >= 0) return -1;
+      if (ib >= 0) return 1;
+      return (_kCategoryInitials[a] ?? a).compareTo(
+        _kCategoryInitials[b] ?? b,
+      );
+    });
+    return result;
+  }
+
+  /// 宣发/成绩/规则按 sort_order 逆序，其余顺序；数据库自 0 起为顺序。
+  List<CommunityPicture> _picturesOf(
+    List<CommunityPicture> pictures,
+    String category,
+  ) {
+    final result =
+        pictures.where((item) => item.category == category).toList();
+    final reverse = _kReverseCategories.contains(category);
+    result.sort((a, b) => reverse
+        ? b.sortOrder.compareTo(a.sortOrder)
+        : a.sortOrder.compareTo(b.sortOrder));
+    return result;
+  }
+
+  Widget _grid(List<CommunityPicture> pictures) {
+    if (pictures.isEmpty) return _empty();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final gap = FgSpacing.gap;
+        var columns =
+            ((constraints.maxWidth + gap) / (_tileSide + gap)).floor();
+        if (columns < 1) columns = 1;
+        final gridWidth = columns * _tileSide + (columns - 1) * gap;
+        // 上下 1 间距放在滚动区之外：滚动区内部的 padding 会被滚动虚化遮罩
+        // 一起裁掉，导致第一/末行贴边；放在外面则始终保留完整间距。
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: FgSpacing.gap),
           child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                picture.title,
-                maxLines: 1,
-                marquee: false,
-                textAlign: TextAlign.center,
-                style: FgText.regular(fontSize: FgType.small, color: Palette.text),
+            child: FgScrollFade(
+              controller: _gridScroll,
+              builder: (scrollController) => SizedBox(
+                width: gridWidth,
+                child: GridView.builder(
+                  controller: scrollController,
+                  physics: const FgScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisSpacing: gap,
+                    crossAxisSpacing: gap,
+                    childAspectRatio: 1,
+                  ),
+                  itemCount: pictures.length,
+                  itemBuilder: (context, i) => _tile(i, pictures[i]),
+                ),
               ),
             ),
           ),
+        );
+      },
+    );
+  }
+
+  Widget _tile(int index, CommunityPicture picture) {
+    final key = _tileKeys.putIfAbsent(index, () => GlobalKey());
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _openImage(index, picture),
+        child: Container(
+          key: key,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(_tileRadius),
+            image: DecorationImage(
+              image: FileImage(picture.file),
+              fit: BoxFit.cover,
+            ),
+          ),
         ),
-        SizedBox(height: FgGrid.cell * 0.2),
-        Expanded(
-          // 主图左右各留 0.5 格间距；缩放/拖动区域同步收进内边距内。
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: FgGrid.cell / 2),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final area = Size(constraints.maxWidth, constraints.maxHeight);
-                return ClipRect(
-                child: Listener(
-                  onPointerSignal: (event) {
-                    if (event is PointerScrollEvent) {
-                      _zoomAt(
-                        event.localPosition,
-                        area,
-                        event.scrollDelta.dy,
-                        picture,
-                      );
-                    }
-                  },
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onPanStart: (details) {
-                      _dragOrigin = details.globalPosition;
-                      _dragOffsetOrigin = _offset;
-                      _swipeDx = 0;
-                    },
-                    onPanUpdate: (details) {
-                      if (_scale > 1.01) {
-                        final delta = details.globalPosition - _dragOrigin;
-                        setState(
-                          () => _offset = _clampOffset(
-                            _dragOffsetOrigin + delta,
-                            area,
-                            picture,
-                          ),
-                        );
-                      } else {
-                        _swipeDx = details.globalPosition.dx - _dragOrigin.dx;
-                      }
-                    },
-                    onPanEnd: (_) {
-                      if (_scale <= 1.01 && _swipeDx.abs() > FgGrid.cell * 2) {
-                        _selectImage(
-                          (_swipeDx < 0 ? index + 1 : index - 1)
-                              .clamp(0, images.length - 1),
-                          images,
-                        );
-                      }
-                      _swipeDx = 0;
-                    },
-                    onDoubleTap: () {
-                      // 放大时让图片宽度正好匹配图片区宽度；已放大则还原。
-                      final sourceWidth = picture.width > 0
-                          ? picture.width.toDouble()
-                          : area.width;
-                      final sourceHeight = picture.height > 0
-                          ? picture.height.toDouble()
-                          : area.height;
-                      final fit = math.min(
-                        area.width / sourceWidth,
-                        area.height / sourceHeight,
-                      );
-                      final naturalWidth = sourceWidth * fit;
-                      final naturalHeight = sourceHeight * fit;
-                      final widthFitScale = naturalWidth > 0
-                          ? area.width / naturalWidth
-                          : 1.0;
-                      setState(() {
-                        if (_scale > 1.01) {
-                          _scale = 1;
-                          _offset = Offset.zero;
-                        } else {
-                          _scale = widthFitScale.clamp(1.0, _zoomMax).toDouble();
-                          // 放大后从顶部开始显示：把图片上溢出的部分平移下来。
-                          final scaledHeight = naturalHeight * _scale;
-                          _offset = Offset(
-                            0,
-                            math.max(0.0, (scaledHeight - area.height) / 2),
-                          );
-                        }
-                      });
-                    },
-                    child: Transform.translate(
-                      offset: _offset,
+      ),
+    );
+  }
+
+  Widget _fullscreen(List<CommunityPicture> pictures, int index) {
+    final picture = pictures[index];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 上下各保留 1 间距：上与网格上边距一致，下与底部圆角卡片相隔 1 间距。
+        // 手势坐标均相对该图片区。
+        final area = Size(
+          constraints.maxWidth,
+          constraints.maxHeight - FgSpacing.gap * 2,
+        );
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: FgSpacing.gap),
+          child: ClipRect(
+            child: Listener(
+              onPointerSignal: (event) {
+                if (event is PointerScrollEvent) {
+                  _zoomAt(
+                    event.localPosition,
+                    area,
+                    event.scrollDelta.dy,
+                    picture,
+                  );
+                }
+              },
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanStart: (details) {
+                  _dragOrigin = details.globalPosition;
+                  _dragOffsetOrigin = _transform.value.offset;
+                  _dragHorizontal = null;
+                },
+                onPanUpdate: (details) {
+                  final delta = details.globalPosition - _dragOrigin;
+                  // 首次超过阈值时锁定方向：横向切图，纵向平移（仅放大态）。
+                  _dragHorizontal ??= delta.dx.abs() > delta.dy.abs();
+                  if (_dragHorizontal!) {
+                    _slideX.value = delta.dx;
+                    return;
+                  }
+                  if (_transform.value.scale <= 1.01) return;
+                  _setTransform(
+                    _transform.value.scale,
+                    _clampOffset(_dragOffsetOrigin + delta, area, picture),
+                  );
+                },
+                onPanEnd: (details) {
+                  if (_dragHorizontal == true) {
+                    _finishSlide(area.width, pictures.length, index);
+                  }
+                  _dragHorizontal = null;
+                },
+                onPanCancel: () {
+                  if (_dragHorizontal == true) _snapSlideBack();
+                  _dragHorizontal = null;
+                },
+                onDoubleTap: () => _toggleZoom(area, picture),
+                onTap: () => _closeImage(index, picture),
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _slideX,
+                  builder: (context, slide, _) => ValueListenableBuilder<_ViewTransform>(
+                    valueListenable: _transform,
+                    builder: (context, transform, _) => Transform.translate(
+                      offset: transform.offset + Offset(slide, 0),
                       child: Transform.scale(
-                        scale: _scale,
-                        child: SizedBox(
-                          width: area.width,
-                          height: area.height,
-                          child: Image.file(
-                            picture.file,
-                            fit: BoxFit.contain,
-                            gaplessPlayback: true,
+                        scale: transform.scale,
+                        // 不透明底色兜住 contain 的留白：放大/缩小时边缘不会出现
+                        // 白边或竖线，与一镜到底遮罩同为社区大卡片底色。
+                        child: ColoredBox(
+                          color: const Color(0xFF464649),
+                          child: SizedBox(
+                            width: area.width,
+                            height: area.height,
+                            child: Image.file(
+                              picture.file,
+                              fit: BoxFit.contain,
+                              gaplessPlayback: true,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-                );
-              },
-            ),
-          ),
-        ),
-        const SizedBox(height: FgSpacing.gap),
-        // 缩略图栏总高 2 格、宽度按各自比例；左右间距放在滚动区外侧，
-        // 滚动时不会跟着内容滑走。
-        SizedBox(
-          height: _thumbHeight,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: _thumbOuterPad,
-            ),
-            child: Listener(
-              onPointerSignal: (event) {
-                if (event is! PointerScrollEvent ||
-                    !_stripScroll.hasClients) {
-                  return;
-                }
-                final delta = event.scrollDelta.dy != 0
-                    ? event.scrollDelta.dy
-                    : event.scrollDelta.dx;
-                if (delta == 0) return;
-                final position = _stripScroll.position;
-                _stripScroll.animateTo(
-                  (position.pixels + delta).clamp(
-                    position.minScrollExtent,
-                    position.maxScrollExtent,
-                  ).toDouble(),
-                  duration: FgScrollController.wheelDuration,
-                  curve: FgScrollController.wheelCurve,
-                );
-              },
-              onPointerDown: (_) {
-                _stripPressTimer?.cancel();
-                _stripPressTimer = Timer(
-                  const Duration(milliseconds: 280),
-                  () {
-                    if (!mounted) return;
-                    setState(() => _stripDragging = true);
-                  },
-                );
-              },
-              onPointerMove: (event) {
-                if (!_stripDragging || !_stripScroll.hasClients) return;
-                final position = _stripScroll.position;
-                _stripScroll.jumpTo(
-                  (position.pixels - event.delta.dx).clamp(
-                    position.minScrollExtent,
-                    position.maxScrollExtent,
-                  ).toDouble(),
-                );
-              },
-              onPointerUp: (_) => _endStripDrag(),
-              onPointerCancel: (_) => _endStripDrag(),
-              child: _StripFade(
-                controller: _stripScroll,
-                child: ListView.builder(
-                  controller: _stripScroll,
-                  physics: const FgScrollPhysics(),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: images.length,
-                  itemBuilder: (context, i) => Center(
-                    child: _ThumbTile(
-                      picture: images[i],
-                      selected: i == index,
-                      onTap: () {
-                        if (!_stripDragging) _selectImage(i, images);
-                      },
-                    ),
-                  ),
-                ),
               ),
             ),
           ),
-        ),
-      ],
+        );
+      },
     );
+  }
+
+  /// 滑动结束：超过阈值则切换到上一张/下一张，否则回弹。
+  void _finishSlide(double width, int count, int index) {
+    final dx = _slideX.value;
+    final threshold = width * 0.18;
+    if (dx.abs() > threshold && count > 1) {
+      final toNext = dx < 0;
+      final target = index + (toNext ? 1 : -1);
+      if (target >= 0 && target < count) {
+        _startSwitch(target: target, dir: toNext ? -1 : 1, width: width);
+        return;
+      }
+    }
+    _snapSlideBack();
+  }
+
+  /// 阶段一：当前图沿滑动方向滑出，触及边界时由状态监听切到新图并滑入。
+  void _startSwitch({
+    required int target,
+    required double dir,
+    required double width,
+  }) {
+    _pendingIndex = target;
+    _slideDir = dir;
+    _slideWidth = width;
+    _switchApplied = false;
+    _slideFrom = _slideX.value;
+    _slideTo = dir * width;
+    _switchCtrl.forward(from: 0);
+  }
+
+  /// 未达切换阈值：平滑回到原位。
+  void _snapSlideBack() {
+    _pendingIndex = null;
+    _switchApplied = false;
+    _slideFrom = _slideX.value;
+    _slideTo = 0;
+    if (FgMotion.instant) {
+      _slideX.value = 0;
+      return;
+    }
+    _switchCtrl.forward(from: 0);
+  }
+
+  void _setTransform(double scale, Offset offset) =>
+      _transform.value = _ViewTransform(scale, offset);
+
+  void _animateTransform(double scale, Offset offset) {
+    if (FgMotion.instant) {
+      _setTransform(scale, offset);
+      return;
+    }
+    final current = _transform.value;
+    _scaleFrom = current.scale;
+    _offsetFrom = current.offset;
+    _scaleTo = scale;
+    _offsetTo = offset;
+    _zoomCtrl.forward(from: 0);
   }
 
   void _zoomAt(
@@ -1101,39 +1151,564 @@ class _CommunityHomePageState extends State<CommunityHomePage> {
   ) {
     if (area.width <= 0 || area.height <= 0) return;
     final factor = deltaY > 0 ? 0.9 : 1.1;
-    final next = (_scale * factor).clamp(1.0, _zoomMax).toDouble();
-    if ((next - _scale).abs() < 0.0001) return;
-    final center = Offset(area.width / 2, area.height / 2);
-    final pointer = local - center;
-    final ratio = next / _scale;
-    final nextOffset = pointer + (_offset - pointer) * ratio;
-    setState(() {
-      _scale = next;
-      _offset = _clampOffset(nextOffset, area, picture);
-    });
+    final next =
+        (_transform.value.scale * factor).clamp(1.0, _maxScale(area, picture));
+    if ((next - _transform.value.scale).abs() < 0.0001) return;
+    final pointer = local - Offset(area.width / 2, area.height / 2);
+    final ratio = next / _transform.value.scale;
+    final target = pointer + (_transform.value.offset - pointer) * ratio;
+    _animateTransform(
+      next,
+      _clampOffset(target, area, picture, scale: next),
+    );
   }
 
-  Offset _clampOffset(Offset offset, Size area, CommunityPicture picture) {
+  void _toggleZoom(Size area, CommunityPicture picture) {
+    final current = _transform.value.scale;
+    if (current > 1.01) {
+      _animateTransform(1, Offset.zero);
+      return;
+    }
+    final fit = math.min(
+      area.width / (picture.width > 0 ? picture.width : area.width),
+      area.height / (picture.height > 0 ? picture.height : area.height),
+    );
+    final naturalHeight =
+        (picture.height > 0 ? picture.height : area.height) * fit;
+    final scale = _maxScale(area, picture);
+    _animateTransform(
+      scale,
+      Offset(0, math.max(0.0, (naturalHeight * scale - area.height) / 2)),
+    );
+  }
+
+  /// 最大放大倍数：恰好让图片宽度等于图片区宽度。
+  /// 此时横向已无可平移空间，左右滑动手势专用于切换图片，不会冲突。
+  double _maxScale(Size area, CommunityPicture picture) {
+    if (area.width <= 0) return 1;
+    final contain = _containRect(
+      Rect.fromLTWH(0, 0, area.width, area.height),
+      picture,
+    );
+    if (contain.width <= 0) return 1;
+    return math.max(1.0, area.width / contain.width);
+  }
+
+  /// [scale] 传入本轮缩放的目标值，避免连续滚轮时用旧值算边界导致越界。
+  Offset _clampOffset(
+    Offset offset,
+    Size area,
+    CommunityPicture picture, {
+    double? scale,
+  }) {
     if (area.width <= 0 || area.height <= 0) return Offset.zero;
+    final factor = scale ?? _transform.value.scale;
     final sourceWidth = picture.width > 0 ? picture.width.toDouble() : area.width;
     final sourceHeight =
         picture.height > 0 ? picture.height.toDouble() : area.height;
     final fit = math.min(area.width / sourceWidth, area.height / sourceHeight);
-    final scaledWidth = sourceWidth * fit * _scale;
-    final scaledHeight = sourceHeight * fit * _scale;
-    final maxX = math.max(0.0, (scaledWidth - area.width) / 2);
-    final maxY = math.max(0.0, (scaledHeight - area.height) / 2);
+    final maxX = math.max(0.0, (sourceWidth * fit * factor - area.width) / 2);
+    final maxY = math.max(0.0, (sourceHeight * fit * factor - area.height) / 2);
     return Offset(
       offset.dx.clamp(-maxX, maxX),
       offset.dy.clamp(-maxY, maxY),
     );
   }
+
+  Rect? _rectOf(GlobalKey key) {
+    final render = key.currentContext?.findRenderObject();
+    if (render is! RenderBox || !render.hasSize) return null;
+    return globalBoxRect(render);
+  }
+
+  /// 图片区：舞台上下各留出 1 间距——上与网格上边距一致，下与底部圆角卡片相隔 1 间距。
+  /// 一镜到底终点与全屏绘制区共用此矩形，保证末帧位置完全重合。
+  Rect _imageArea(Rect stage) => Rect.fromLTWH(
+        stage.left,
+        stage.top + FgSpacing.gap,
+        stage.width,
+        stage.height - FgSpacing.gap * 2,
+      );
+
+  /// contain 后图片在图片区内的真实矩形（全局 Overlay 坐标），
+  /// 作为一镜到底的终点，使动画末帧（cover）与查看态（contain）画面完全重合。
+  Rect _containRect(Rect area, CommunityPicture picture) {
+    final ratio = picture.width > 0 && picture.height > 0
+        ? picture.width / picture.height
+        : 16 / 9;
+    var width = area.width;
+    var height = width / ratio;
+    if (height > area.height) {
+      height = area.height;
+      width = height * ratio;
+    }
+    return Rect.fromCenter(
+      center: area.center,
+      width: width,
+      height: height,
+    );
+  }
+
+  /// 网格列数：与 _grid 的 LayoutBuilder 完全同款，供关闭时定位所在行。
+  int _gridColumns(double width) {
+    final gap = FgSpacing.gap;
+    var columns = ((width + gap) / (_tileSide + gap)).floor();
+    if (columns < 1) columns = 1;
+    return columns;
+  }
+
+  /// 让第 index 项所在行在滚动视口内垂直居中时的滚动偏移。
+  /// 网格 padding 已移到滚动区外，视口内第 row 行顶部即 row*(边长+间距)。
+  double _rowCenterOffset(int index, double stageWidth, double stageHeight) {
+    final columns = _gridColumns(stageWidth);
+    final row = index ~/ columns;
+    final rowTop = row * (_tileSide + FgSpacing.gap);
+    final viewport = stageHeight - FgSpacing.gap * 2;
+    return rowTop + _tileSide / 2 - viewport / 2;
+  }
+
+  void _openImage(int index, CommunityPicture picture) {
+    // 记录进入放大态前的索引与滚动位置，关闭时据此返回原位。
+    _openedIndex = index;
+    _openedScrollOffset = _gridScroll.currentOffset;
+    final from = _rectOf(_tileKeys.putIfAbsent(index, () => GlobalKey()));
+    final stage = _rectOf(_stageKey);
+    if (from == null || stage == null || from.isEmpty || stage.isEmpty) {
+      setState(() => _fullscreenIndex = index);
+      return;
+    }
+    _runFlight(
+      image: FileImage(picture.file),
+      from: from,
+      to: _containRect(_imageArea(stage), picture),
+      stage: stage,
+      opening: true,
+      onEnd: () {
+        if (!mounted) return;
+        _switchCtrl.reset();
+        _slideX.value = 0;
+        _pendingIndex = null;
+        _switchApplied = false;
+        setState(() {
+          _fullscreenIndex = index;
+          _transform.value = const _ViewTransform(1, Offset.zero);
+        });
+      },
+    );
+  }
+
+  void _closeImage(int index, CommunityPicture picture) {
+    final stage = _rectOf(_stageKey);
+    if (stage == null || stage.isEmpty) {
+      setState(() => _fullscreenIndex = null);
+      return;
+    }
+    final from = _containRect(_imageArea(stage), picture);
+    _removeFlight();
+    // 先用与查看态末帧一致的静态画面接住，避免先闪回网格。
+    _flightEntry = _insertFlight(
+      image: FileImage(picture.file),
+      from: from,
+      to: from,
+      stage: stage,
+      opening: false,
+      animation: const AlwaysStoppedAnimation<double>(0),
+    );
+
+    // 离开放大态前先把网格定位好：
+    // - 未左右滑动：回到打开时的原滚动位置；
+    // - 滑动到其它图片：把该图片所在行滚动到垂直居中，飞行终点才可见。
+    final targetIndex = _openedIndex ?? index;
+    final double offset = index == targetIndex
+        ? _openedScrollOffset
+        : _rowCenterOffset(index, stage.width, stage.height);
+    setState(() => _fullscreenIndex = null);
+    // 必须等网格重新挂载、ScrollPosition 附着后再定位；随后再等一帧读取
+    // 目标卡片的屏幕矩形，保证一镜到底末帧落在实际可见位置。
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _gridScroll.resetToOffset(offset);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final target =
+            _rectOf(_tileKeys.putIfAbsent(index, () => GlobalKey()));
+        _removeFlight();
+        if (target == null || target.isEmpty) return;
+        _runFlight(
+          image: FileImage(picture.file),
+          from: from,
+          to: target,
+          stage: stage,
+          opening: false,
+          onEnd: () {},
+        );
+      });
+    });
+  }
+
+  void _runFlight({
+    required ImageProvider image,
+    required Rect from,
+    required Rect to,
+    required Rect stage,
+    required bool opening,
+    required VoidCallback onEnd,
+  }) {
+    _removeFlight();
+    final controller = AnimationController(
+      vsync: this,
+      duration: FgMotion.of(420),
+    );
+    _flightCtrl = controller;
+    _flightEntry = _insertFlight(
+      image: image,
+      from: from,
+      to: to,
+      stage: stage,
+      opening: opening,
+      animation: CurvedAnimation(
+        parent: controller,
+        curve: Curves.easeInOutCubic,
+      ),
+    );
+    controller.forward().then((_) {
+      onEnd();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _removeFlight();
+      });
+    });
+  }
+
+  OverlayEntry _insertFlight({
+    required ImageProvider image,
+    required Rect from,
+    required Rect to,
+    required Rect stage,
+    required bool opening,
+    required Animation<double> animation,
+  }) {
+    final entry = OverlayEntry(
+      builder: (context) => Positioned.fill(
+        child: Container(
+          color: Colors.transparent,
+          child: AbsorbPointer(
+            child: AnimatedBuilder(
+              animation: animation,
+              builder: (context, _) {
+                final t = animation.value;
+                final rect = Rect.lerp(from, to, t)!;
+                // geometry：0=缩略图态，1=大图态。打开 0→1，关闭 1→0。
+                final geometry = opening ? t : 1 - t;
+                // 圆角→直角平滑过渡：缩略图 _tileRadius 圆角，大图为直角。
+                final radius = _tileRadius * (1 - geometry);
+                // 被点卡片的原位矩形：打开为起点，关闭为终点。
+                final thumbRect = opening ? from : to;
+                // 原位遮罩在前 12% 行程内快速到位：移动一开始就看不到原位置的
+                // 卡片，位移才看得出来；关闭时对称地在最后 12% 才淡出。
+                final originMask = Curves.easeOut.transform(
+                  (geometry / 0.12).clamp(0.0, 1.0),
+                );
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // 整块图片区遮罩（不含底部价签）：随行程平滑淡入淡出，
+                    // 其余图片同步淡出/淡入。颜色取社区大卡片背景。
+                    // 向外扩 1px 覆盖边界半像素缝，避免最右侧残留竖线。
+                    Positioned.fromRect(
+                      rect: stage.inflate(1),
+                      child: Opacity(
+                        opacity: geometry,
+                        child: const ColoredBox(color: Color(0xFF464649)),
+                      ),
+                    ),
+                    // 原位遮罩：覆盖被点卡片，快速隐去，体现"卡片飞走"。
+                    // 同样外扩 1px 并沿用卡片圆角，盖住缩略图的白色边框。
+                    Positioned.fromRect(
+                      rect: thumbRect.inflate(1),
+                      child: Opacity(
+                        opacity: originMask,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(_tileRadius),
+                          child: const ColoredBox(color: Color(0xFF464649)),
+                        ),
+                      ),
+                    ),
+                    Positioned.fromRect(
+                      rect: rect,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(radius),
+                        child: Image(
+                          image: image,
+                          fit: BoxFit.cover,
+                          gaplessPlayback: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    Overlay.of(context).insert(entry);
+    return entry;
+  }
+
+  void _removeFlight() {
+    _flightEntry?.remove();
+    _flightEntry = null;
+    _flightCtrl?.dispose();
+    _flightCtrl = null;
+  }
+
+  void _removeSelector() {
+    _selectorEntry?.remove();
+    _selectorEntry = null;
+  }
+
+  /// 底部四价签：底对齐、水平居中；占位 1 格，圆角矩形本体 0.8 格。
+  /// 每个价签按当前语言实测宽度自适应，最长不超过大卡片宽度的 1/3。
+  Widget _capsuleRow({
+    required List<_DateRange> ranges,
+    required _DateRange range,
+    required List<_CommunityActivity> activities,
+    required _CommunityActivity activity,
+    required List<String> categories,
+    required String category,
+    required String resourceName,
+    required bool resourceMuted,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 大卡片宽度取本页可用宽度（社区大卡片内容区），单个价签上限 1/3。
+        final maxWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth / 3
+            : _tileSide / 3;
+        return SizedBox(
+          height: FgGrid.cell,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _Capsule(
+                label: range.label,
+                enabled: true,
+                maxWidth: maxWidth,
+                onTap: (anchor) {
+                  final labels = [for (final item in ranges) item.label];
+                  _showSelector(
+                    anchor: anchor,
+                    labels: labels,
+                    selected: range.label,
+                    onSelected: (i) => _selectRange(ranges[i].key),
+                  );
+                },
+              ),
+              const SizedBox(width: FgGrid.cell * 0.2),
+              _Capsule(
+                label: activity.name,
+                enabled: true,
+                maxWidth: maxWidth,
+                onTap: (anchor) {
+                  final labels = [for (final item in activities) item.name];
+                  _showSelector(
+                    anchor: anchor,
+                    labels: labels,
+                    selected: activity.name,
+                    onSelected: (i) => _selectActivity(activities[i].id),
+                  );
+                },
+              ),
+              const SizedBox(width: FgGrid.cell * 0.2),
+              _Capsule(
+                label: category,
+                enabled: categories.isNotEmpty,
+                maxWidth: maxWidth,
+                onTap: (anchor) {
+                  _showSelector(
+                    anchor: anchor,
+                    labels: categories,
+                    selected: category,
+                    onSelected: (i) => _selectCategory(categories[i]),
+                  );
+                },
+              ),
+              const SizedBox(width: FgGrid.cell * 0.2),
+              _Capsule(
+                label: resourceName,
+                enabled: false,
+                muted: resourceMuted,
+                maxWidth: maxWidth,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showSelector({
+    required RenderBox anchor,
+    required List<String> labels,
+    required String selected,
+    required ValueChanged<int> onSelected,
+  }) {
+    if (labels.isEmpty) return;
+    _removeSelector();
+    final screen = MediaQuery.of(context).size;
+    final anchorRect = globalBoxRect(anchor);
+    final width = FgMenuSpec.widthFor(labels);
+    final height = FgMenuSpec.heightFor(labels.length);
+    final left = (anchorRect.center.dx - width / 2).clamp(
+      8.0,
+      (screen.width - width - 8).clamp(8.0, screen.width - 8.0),
+    );
+    final top = (anchorRect.top - height - FgSpacing.gap / 2).clamp(
+      8.0,
+      (screen.height - height - 8).clamp(8.0, screen.height - 8.0),
+    );
+    final entry = OverlayEntry(
+      builder: (context) => Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: (_) => _removeSelector(),
+            ),
+          ),
+          Positioned(
+            left: left,
+            top: top,
+            child: MenuPopAnimation(
+              direction: MenuPopDirection.bottomUp,
+              // 固定底色取玻璃采样大卡片背景后呈现的颜色，不实时采样，避免变暗。
+              child: Container(
+                decoration: BoxDecoration(
+                  color: _selectorSurface,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: SizedBox(
+                  width: width,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: FgMenuSpec.verticalGap,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var i = 0; i < labels.length; i++)
+                          _MenuRow(
+                            label: labels[i],
+                            selected: labels[i] == selected,
+                            onTap: () {
+                              _removeSelector();
+                              onSelected(i);
+                            },
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    _selectorEntry = entry;
+    Overlay.of(context, rootOverlay: true).insert(entry);
+  }
 }
 
-/// 第一/二列的整行项：与好友选中项同色的底色铺满整列。
-/// 列边界正好落在分割线中线上，底色直达分割线且不会被裁切。
-class _ListRow extends StatefulWidget {
-  const _ListRow({
+/// 底部价签式圆角矩形：占位 1 格、本体 0.8 格、圆角 5，宽度按当前语言实测
+/// 文本自适应，最长 [maxWidth]（大卡片宽度的 1/3）；超出省略，悬停可滚动。
+class _Capsule extends StatefulWidget {
+  const _Capsule({
+    required this.label,
+    required this.enabled,
+    required this.maxWidth,
+    this.muted = false,
+    this.onTap,
+  });
+
+  final String label;
+  final bool enabled;
+  final double maxWidth;
+  final bool muted;
+  final ValueChanged<RenderBox>? onTap;
+
+  /// 按实际渲染语言测量文本宽度；与 Text 内部 I18n.tr + FgText.spaced 一致。
+  static double widthFor(String label) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: FgText.spaced(I18n.tr(label)),
+        style: FgText.regular(fontSize: FgType.small),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    // 左右各 0.5 间距（8px），与商店价签 StorePriceTag 完全一致。
+    return painter.width + FgSpacing.gap;
+  }
+
+  @override
+  State<_Capsule> createState() => _CapsuleState();
+}
+
+class _CapsuleState extends State<_Capsule> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final enabled = widget.enabled && widget.onTap != null;
+    return MouseRegion(
+      cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      onEnter: enabled ? (_) => setState(() => _hover = true) : null,
+      onExit: enabled ? (_) => setState(() => _hover = false) : null,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: enabled
+            ? () {
+                final render = context.findRenderObject();
+                if (render is RenderBox) widget.onTap!(render);
+              }
+            : null,
+        // 价签同款圆角矩形：固定半透明底色，不做实时背景采样。
+        child: AnimatedContainer(
+          duration: FgMotion.of(160),
+          width: math.min(_Capsule.widthFor(widget.label), widget.maxWidth),
+          height: FgGrid.cell * 0.8,
+          decoration: BoxDecoration(
+            color: _hover ? const Color(0x50FFFFFF) : Palette.chatWhiteGlass,
+            borderRadius: BorderRadius.circular(FgRadius.small),
+          ),
+          alignment: Alignment.center,
+          child: Padding(
+            // 与商店价签同款左右留白：0.5 间距，不再用半格。
+            padding: const EdgeInsets.symmetric(
+              horizontal: FgSpacing.gap * 0.5,
+            ),
+            child: Text(
+              widget.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: FgText.regular(
+                fontSize: FgType.small,
+                color: widget.muted ? Palette.muted : Palette.text,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 上拉选择框的一行：与项目其它下拉菜单同规格。
+class _MenuRow extends StatefulWidget {
+  const _MenuRow({
     required this.label,
     required this.selected,
     required this.onTap,
@@ -1144,10 +1719,10 @@ class _ListRow extends StatefulWidget {
   final VoidCallback onTap;
 
   @override
-  State<_ListRow> createState() => _ListRowState();
+  State<_MenuRow> createState() => _MenuRowState();
 }
 
-class _ListRowState extends State<_ListRow> {
+class _MenuRowState extends State<_MenuRow> {
   bool _hover = false;
 
   @override
@@ -1160,195 +1735,22 @@ class _ListRowState extends State<_ListRow> {
       onTap: widget.onTap,
       child: AnimatedContainer(
         duration: FgMotion.of(160),
-        curve: Curves.easeOutCubic,
-        // 与好友选中项同色：淡白玻璃；hover 与选中共用。
+        height: FgMenuSpec.itemHeight,
+        padding: const EdgeInsets.symmetric(
+          horizontal: FgMenuSpec.horizontalPad,
+        ),
         color: widget.selected || _hover
             ? Palette.chatWhiteGlass
             : Colors.transparent,
-        height: FgGrid.cell,
-        child: Padding(
-          // 分割线移除后的左右间距并入已有内边距：每侧 0.5 格。
-          padding: const EdgeInsets.symmetric(horizontal: FgGrid.cell / 2),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              widget.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: FgText.regular(
-                fontSize: FgType.small,
-                color: Palette.text,
-              ),
-            ),
-          ),
+        alignment: Alignment.centerLeft,
+        child: Text(
+          widget.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          marquee: false,
+          style: FgText.regular(fontSize: FgType.small, color: Palette.text),
         ),
       ),
     ),
-  );
-}
-
-class _ThumbTile extends StatelessWidget {
-  const _ThumbTile({
-    required this.picture,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final CommunityPicture picture;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    // 高统一 2 格，宽随源图比例变化，极限 1:2 ~ 2:1；
-    // 源图比例超出区间时裁切：横屏超宽取中间，竖屏超高取最上边。
-    final width = _CommunityHomePageState._thumbWidthFor(picture);
-    const height = _CommunityHomePageState._thumbHeight;
-    const radius = Radius.circular(_CommunityHomePageState._thumbRadius);
-    final alignment = picture.ratio < 1 ? Alignment.topCenter : Alignment.center;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.only(
-            right: _CommunityHomePageState._thumbGap,
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Container(
-                width: width,
-                height: height,
-                clipBehavior: Clip.antiAlias,
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.all(radius),
-                ),
-                child: Image.file(
-                  picture.file,
-                  fit: BoxFit.cover,
-                  alignment: alignment,
-                  // 缩略图只按显示宽度解码，避免大图占满图片缓存拖慢整机。
-                  cacheWidth: 320,
-                  gaplessPlayback: true,
-                ),
-              ),
-              // 选中框沿图片内边缘描边，与图片同尺寸同圆角，不占外部空间。
-              if (selected)
-                IgnorePointer(
-                  child: Container(
-                    width: width,
-                    height: height,
-                    decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.all(radius),
-                      border: Border.all(color: Palette.accent, width: 2),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 缩略图条的左右滚动虚化：只在对应侧还有隐藏内容时渐隐，
-/// 与全局 [FgFadeEdges] 同一套 280ms 补间规则，方向改为水平。
-class _StripFade extends StatefulWidget {
-  const _StripFade({required this.controller, required this.child});
-
-  final ScrollController controller;
-  final Widget child;
-
-  @override
-  State<_StripFade> createState() => _StripFadeState();
-}
-
-class _StripFadeState extends State<_StripFade> with TickerProviderStateMixin {
-  static const Duration _duration = Duration(milliseconds: 280);
-  static const double _extent = 0.14;
-
-  late final AnimationController _leftCtrl = AnimationController(
-    vsync: this,
-    duration: _duration,
-  );
-  late final AnimationController _rightCtrl = AnimationController(
-    vsync: this,
-    duration: _duration,
-  );
-  late final Animation<double> _leftAnim = CurvedAnimation(
-    parent: _leftCtrl,
-    curve: Curves.easeOutCubic,
-  );
-  late final Animation<double> _rightAnim = CurvedAnimation(
-    parent: _rightCtrl,
-    curve: Curves.easeOutCubic,
-  );
-
-  bool _fadeLeft = false;
-  bool _fadeRight = false;
-
-  void _update() {
-    if (!widget.controller.hasClients) return;
-    final position = widget.controller.position;
-    final left = position.extentBefore > 1;
-    final right = position.extentAfter > 1;
-    if (left != _fadeLeft) {
-      setState(() => _fadeLeft = left);
-      left ? _leftCtrl.forward() : _leftCtrl.reverse();
-    }
-    if (right != _fadeRight) {
-      setState(() => _fadeRight = right);
-      right ? _rightCtrl.forward() : _rightCtrl.reverse();
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.addListener(_update);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _update();
-    });
-  }
-
-  @override
-  void didUpdateWidget(covariant _StripFade oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != widget.controller) {
-      oldWidget.controller.removeListener(_update);
-      widget.controller.addListener(_update);
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _update();
-    });
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_update);
-    _leftCtrl.dispose();
-    _rightCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: Listenable.merge([_leftAnim, _rightAnim]),
-    builder: (context, child) {
-      final leftStop = _extent * _leftAnim.value;
-      final rightStop = _extent * _rightAnim.value;
-      return FgEdgeFadeMask(
-        // 与全局滚动虚化共用同一套遮罩/外扩逻辑，保证左右/上下强度一致。
-        direction: Axis.horizontal,
-        leadingStop: leftStop,
-        trailingStop: rightStop,
-        leadingFade: _leftAnim.value > 0,
-        trailingFade: _rightAnim.value > 0,
-        child: child!,
-      );
-    },
-    child: widget.child,
   );
 }

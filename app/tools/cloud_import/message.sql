@@ -1,5 +1,6 @@
 -- 个人邮箱：自编号、收件人、邮件标题、邮件内容、附赠猪石、附赠猪币、
--- 是否已读（同时代表已归档）、时间戳。附赠猪币/猪石为 NULL 代表该邮件不赠送。
+-- 附赠猪片、附赠补签卡、是否已读（同时代表已归档）、时间戳。
+-- 附赠项（猪石/猪币/猪片/补签卡）为 NULL 代表该邮件不赠送该项。
 -- 客户端用登录令牌调用 message_list / message_archive；有无附件都是同一个
 -- 「已读/领取」按钮，服务端按 is_read 幂等并在首次归档时发放附件。
 -- 服务端按 sessions 解析收件人，不给 anon 直接读写表权限。
@@ -12,11 +13,16 @@ create table if not exists public."541_others_message" (
   content text not null default '',                           -- 第四列：邮件内容
   gift_stone bigint,                                          -- 第五列：附赠猪石（NULL=不送）
   gift_coin bigint,                                           -- 第六列：附赠猪币（NULL=不送）
-  is_read boolean not null default false,                     -- 第七列：是否已读/已归档
-  created_at timestamptz not null default now()               -- 第八列：时间戳（兼发放时刻）
+  gift_makeup_card bigint,                                    -- 附赠补签卡（NULL=不送）
+  gift_zhupian bigint,                                        -- 附赠猪片（NULL=不送）
+  is_read boolean not null default false,                     -- 是否已读/已归档
+  created_at timestamptz not null default now()               -- 时间戳（兼发放时刻）
 );
 -- 旧版双列状态已废弃：服务端与客户端统一只看 is_read。
 alter table public."541_others_message" drop column if exists is_claimed;
+-- 已上线的库补齐两列（可空、默认 NULL，不写 0）。
+alter table public."541_others_message" add column if not exists gift_makeup_card bigint;
+alter table public."541_others_message" add column if not exists gift_zhupian bigint;
 alter table public."541_others_message" enable row level security;
 
 -- 读取当前登录用户的邮件列表（按编号倒序，最新在前）。
@@ -40,6 +46,7 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object(
     'id', id, 'title', title, 'content', content,
     'gift_stone', gift_stone, 'gift_coin', gift_coin,
+    'gift_zhupian', gift_zhupian, 'gift_makeup_card', gift_makeup_card,
     'is_read', is_read, 'created_at', created_at
   ) order by id desc), '[]'::jsonb)
     into v_items
@@ -65,6 +72,8 @@ declare
   v_user text;
   v_stone bigint;
   v_coin bigint;
+  v_zhupian bigint;
+  v_makeup_card bigint;
   v_read boolean;
 begin
   select s.user_id into v_user
@@ -74,7 +83,8 @@ begin
   if v_user is null then
     return jsonb_build_object('ok', false, 'error', 'unauthorized');
   end if;
-  select gift_stone, gift_coin, is_read into v_stone, v_coin, v_read
+  select gift_stone, gift_coin, gift_zhupian, gift_makeup_card, is_read
+    into v_stone, v_coin, v_zhupian, v_makeup_card, v_read
     from public."541_others_message"
    where id = p_id and recipient = v_user and created_at <= now() for update;
   if not found then
@@ -92,6 +102,14 @@ begin
   end if;
   if v_coin is not null and v_coin > 0 then
     update "511_others_balance" set coin = coin + v_coin, updated_at = now()
+      where user_id = v_user;
+  end if;
+  if v_zhupian is not null and v_zhupian > 0 then
+    update "511_others_balance" set zhupian = zhupian + v_zhupian, updated_at = now()
+      where user_id = v_user;
+  end if;
+  if v_makeup_card is not null and v_makeup_card > 0 then
+    update "511_others_balance" set makeup_card = makeup_card + v_makeup_card, updated_at = now()
       where user_id = v_user;
   end if;
   return jsonb_build_object('ok', true);

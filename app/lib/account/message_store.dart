@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../activities/task_reward_store.dart';
 import '../currency/currency_store.dart';
 import '../help/app_time.dart';
 import '../shell/app_toast.dart';
@@ -9,7 +10,7 @@ import 'auth_store.dart';
 import '../net/api_client.dart';
 
 /// 一封个人邮件：字段与 541_others_message 一一对应。
-/// giftStone / giftCoin 为 null 代表该邮件不赠送对应货币。
+/// 各 gift 为 null 代表该邮件不赠送对应项。
 class MailItem {
   const MailItem({
     required this.id,
@@ -18,6 +19,8 @@ class MailItem {
     required this.createdAt,
     this.giftStone,
     this.giftCoin,
+    this.giftZhupian,
+    this.giftMakeupCard,
     this.isRead = false,
   });
 
@@ -27,12 +30,16 @@ class MailItem {
   final DateTime createdAt;
   final int? giftStone;
   final int? giftCoin;
+  final int? giftZhupian;
+  final int? giftMakeupCard;
   final bool isRead;
 
   /// 是否带附件。带附件时显示附件行与「领取」按钮；无附件时打开详情即自动已读。
   bool get hasAttachment =>
       (giftStone != null && giftStone! > 0) ||
-      (giftCoin != null && giftCoin! > 0);
+      (giftCoin != null && giftCoin! > 0) ||
+      (giftZhupian != null && giftZhupian! > 0) ||
+      (giftMakeupCard != null && giftMakeupCard! > 0);
 }
 
 /// 当前登录用户的个人邮箱。令牌 RPC message_list / message_archive；
@@ -72,6 +79,8 @@ abstract final class MessageStore {
                     DateTime.fromMillisecondsSinceEpoch(0),
             giftStone: _nullableInt(row['gift_stone']),
             giftCoin: _nullableInt(row['gift_coin']),
+            giftZhupian: _nullableInt(row['gift_zhupian']),
+            giftMakeupCard: _nullableInt(row['gift_makeup_card']),
             isRead: row['is_read'] == true,
           ),
         );
@@ -112,12 +121,16 @@ abstract final class MessageStore {
         createdAt: old.createdAt,
         giftStone: old.giftStone,
         giftCoin: old.giftCoin,
+        giftZhupian: old.giftZhupian,
+        giftMakeupCard: old.giftMakeupCard,
         isRead: true,
       );
       items.value = List<MailItem>.unmodifiable(next);
     }
     if (hasAttachment) {
       unawaited(CurrencyStore.load());
+      // 附件可能含补签卡，同步刷新任务页显示的补签卡余额。
+      unawaited(TaskRewardStore.load());
       // 标题为「奖励已领取」，正文是邮件标题（云端数据，不参与翻译）。
       AppToasts.show(
         '奖励已领取',

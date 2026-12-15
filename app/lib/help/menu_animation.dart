@@ -48,7 +48,8 @@ abstract final class FgMenuSpec {
 ///
 /// 一级菜单：从上往下。
 /// 二级及以上：从左往右；右侧空间不足时从右往左。
-enum MenuPopDirection { topDown, leftToRight, rightToLeft }
+/// 底部选择框：从下往上（社区首页胶囊）。
+enum MenuPopDirection { topDown, leftToRight, rightToLeft, bottomUp }
 
 /// 根据子菜单锚点与可用宽度，决定二级及以上的弹出方向。
 /// 右侧空间足够时从左往右，不足时从右往左。
@@ -104,6 +105,8 @@ class _MenuPopAnimationState extends State<MenuPopAnimation>
         return const Offset(-0.25, 0);
       case MenuPopDirection.rightToLeft:
         return const Offset(0.25, 0);
+      case MenuPopDirection.bottomUp:
+        return const Offset(0, 0.35);
     }
   }
 

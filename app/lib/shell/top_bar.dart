@@ -33,7 +33,7 @@ const double kTopLabelWidth = 76;
 
 /// 顶部标题栏：可拖动区域 + 扁平标题栏按钮（返回 / FGSteam / Element）
 /// + 原生窗口按钮。顶部黑色渐变遮罩由外层画布铺在所有控件下方，不在本组件内。
-/// 账户、显示语言、每日运势、音乐媒体收进 FGSteam 下拉；更新日志由顶栏
+/// 账户、显示语言、个性设置收进 FGSteam 下拉；更新日志由顶栏
 /// Element 标签进入；邮箱改由胶囊行左侧快捷胶囊进入。
 /// 导航空胶囊与搜索按钮是浮动层，不在此处。
 class TopBar extends StatelessWidget {
@@ -92,7 +92,7 @@ class TopBar extends StatelessWidget {
                   muted: !canBack,
                   onPressed: canBack ? onBack : null,
                 ),
-                // FGSteam：下拉菜单，含账户、显示语言、每日运势、音乐媒体；
+                // FGSteam：下拉菜单，含账户、显示语言、个性设置；
                 // 开发者选项仅 fgexpig007 可见（二级网格线开关）。
                 AccountMenu(
                   width: kTopLabelWidth,

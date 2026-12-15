@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:ui' show ImageFilter;
 
+import '../theme/fade_edge.dart';
 import '../theme/fg_ui.dart';
 
 import '../currency/currency.dart';
@@ -7,38 +9,56 @@ import '../currency/currency_store.dart';
 import '../theme/grid.dart';
 import '../theme/palette.dart';
 import '../theme/rolling_number.dart';
+import '../theme/spacing.dart';
 import '../theme/typography.dart';
 import 'glass_button.dart';
 
-/// 顶栏右侧的货币指示：猪币、猪元各一枚。
+/// 顶栏右侧三枚货币胶囊：猪币、猪片、猪石。
 ///
+/// 与左侧 3 枚快捷胶囊镜像：3.5 格 × 1 格，内侧（左）5px 小圆角、外侧全圆角，左图标右文本。
 /// 网格规范（用户设定）：
-/// - 每枚是 3.5×0.75 格的圆角胶囊（112×24），液态玻璃（带模糊）；
-/// - 图标 1×1 格（32×32），中心点落在圆角矩形左边框的中点；
-/// - 数量文本右对齐，距右边界 0.5 格，小字号，带千分位；
-/// - 间距 0.5 格，指的是「前一枚的右边界」到「后一枚图标的左边界」；
-/// - 整组距所在胶囊行右边界 0.5 格；垂直方向与顶部导航胶囊对齐。
+/// - 图标占位框固定 1×1 格、从左边界往内贴满，实际图标居中渲染：
+///   猪片 0.7 格，猪币/猪石 0.8 格；
+/// - 小字号数量在图标右侧剩余空间内水平居中，垂直居中，带千分位；
+/// - 胶囊内左右间距 0.2 格；内侧（左）5px 小圆角；
+/// - 胶囊之间 0.5 格间距；整组距所在胶囊行右边界 0.5 格。
 class CurrencyBar extends StatelessWidget {
   const CurrencyBar({super.key});
 
-  /// 单枚圆角胶囊：3.5 格 × 0.75 格。
+  /// 单枚胶囊：3.5 格宽 × 1 格高，与左侧快捷胶囊一致。
   static const double chipWidth = FgGrid.cell * 3.5;
-  static const double chipHeight = FgGrid.cell * 0.75;
+  static const double chipHeight = FgGrid.cell;
 
-  /// 货币图标：1 格见方。
-  static const double iconSize = FgGrid.cell;
-
-  /// 胶囊圆角半径：高 24 的一半，标准胶囊。
+  /// 全圆角胶囊半径：高 32 的一半。
   static const double radius = chipHeight / 2;
 
-  /// 两枚之间的净空：前一枚右边界 → 后一枚图标左边界。
-  static const double iconGap = FgGrid.half;
+  /// 图标尺寸（视觉微调）：猪片 0.7 格，猪币/猪石 0.8 格。
+  static const double coinIconSize = FgGrid.cell * 0.8;
+  static const double zhupianIconSize = FgGrid.cell * 0.7;
+  static const double stoneIconSize = FgGrid.cell * 0.8;
+
+  /// 图标占位框：固定 1×1 格，从内侧边界往内贴满，实际图标按各自尺寸居中渲染。
+  static const double iconSlot = FgGrid.cell;
+
+  /// 胶囊内左右间距：0.2 格。
+  static const double innerPad = FgGrid.cell * 0.2;
+
+  /// 内侧小圆角：全局统一 5px。
+  static const double innerRadius = FgRadius.small;
+
+  /// 按货币取图标尺寸。
+  static double iconSizeOf(Currency currency) => switch (currency) {
+    Currency.zhupian => zhupianIconSize,
+    Currency.coin => coinIconSize,
+    Currency.stone => stoneIconSize,
+    _ => coinIconSize,
+  };
+
+  /// 胶囊之间的间距：0.5 格。
+  static const double chipGap = FgGrid.half;
 
   /// 距窗口右边界的边距：0.5 格。
   static const double edgeInset = FgGrid.half;
-
-  /// Row 里两枚的实际间隔：净空 + 图标压在左边界外的半个宽度。
-  static const double chipsGap = iconGap + iconSize / 2;
 
   /// 与顶部导航胶囊对齐用的高度带：胶囊顶在 1 格处、高 1.5 格。
   static const double bandTop = FgGrid.cell;
@@ -53,7 +73,7 @@ class CurrencyBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < Currency.all.length; i++) ...[
-              if (i > 0) const SizedBox(width: chipsGap),
+              if (i > 0) const SizedBox(width: CurrencyBar.chipGap),
               _CurrencyChip(
                 currency: Currency.all[i],
                 amount: values[Currency.all[i]] ?? 0,
@@ -66,7 +86,7 @@ class CurrencyBar extends StatelessWidget {
   }
 }
 
-/// 单枚货币：底板 + 右对齐数量 + 压左边框的图标。
+/// 单枚货币胶囊：全圆角玻璃底板 + 左侧居中数量 + 贴右图标。
 class _CurrencyChip extends StatelessWidget {
   const _CurrencyChip({required this.currency, required this.amount});
 
@@ -75,32 +95,58 @@ class _CurrencyChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final iconSize = CurrencyBar.iconSizeOf(currency);
     return SizedBox(
       width: CurrencyBar.chipWidth,
       height: CurrencyBar.chipHeight,
       child: Stack(
-        // 图标要越过边框一半，不能裁切。
         clipBehavior: Clip.none,
         children: [
-          // 底板：半胶囊玻璃，左侧直角、右侧圆角（与经验条内侧对称）。
+          // 胶囊底板：左侧直角、右侧圆角（与左侧按钮镜像）。
           Positioned.fill(
-            child: FgHalfCapsuleGlass(
-              roundLeft: false,
-              radius: CurrencyBar.radius,
-              child: const SizedBox.expand(),
+            child: ClipRRect(
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(CurrencyBar.innerRadius),
+                bottomLeft: Radius.circular(CurrencyBar.innerRadius),
+                topRight: Radius.circular(CurrencyBar.radius),
+                bottomRight: Radius.circular(CurrencyBar.radius),
+              ),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(
+                  sigmaX: kChipGlassSettings.blur,
+                  sigmaY: kChipGlassSettings.blur,
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    // 右侧货币胶囊镜像：右全圆角 → 左小圆角，最后 1 格虚化。
+                    gradient: fgCapsuleFadeGradient(
+                      color: kChipGlassSettings.glassColor,
+                      fadeAtEnd: false,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
-          // 数量：左边让开图标压在框内的半个宽度，右边距 0.5 格。
+          // 图标：1×1 格占位框从左边界往内贴满，实际图标按各自尺寸居中。
           Positioned(
-            left: CurrencyBar.iconSize / 2,
-            right: CurrencyBar.edgeInset,
+            left: 0,
+            top: (CurrencyBar.chipHeight - CurrencyBar.iconSlot) / 2,
+            width: CurrencyBar.iconSlot,
+            height: CurrencyBar.iconSlot,
+            child: Center(
+              child: CurrencyIcon(currency: currency, size: iconSize),
+            ),
+          ),
+          // 数量：图标占位框右侧剩余空间内水平居中，垂直居中，小字号。
+          Positioned(
+            left: CurrencyBar.innerPad + CurrencyBar.iconSlot,
+            right: CurrencyBar.innerPad,
             top: 0,
             bottom: 0,
-            child: Align(
-              alignment: Alignment.centerRight,
+            child: Center(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                alignment: Alignment.centerRight,
                 child: FgRollingNumber(
                   text: formatAmount(amount),
                   style: FgText.regular(
@@ -112,14 +158,6 @@ class _CurrencyChip extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-          // 图标：水平中心落在左边框上，垂直居中。
-          Positioned(
-            left: -CurrencyBar.iconSize / 2,
-            top: (CurrencyBar.chipHeight - CurrencyBar.iconSize) / 2,
-            width: CurrencyBar.iconSize,
-            height: CurrencyBar.iconSize,
-            child: CurrencyIcon(currency: currency, size: CurrencyBar.iconSize),
           ),
         ],
       ),

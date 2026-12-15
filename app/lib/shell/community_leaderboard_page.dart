@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../activities/community_leaderboard_store.dart';
 import '../activities/map_stats_store.dart';
 import '../i18n/i18n.dart';
@@ -15,7 +17,7 @@ class CommunityLeaderboardPage extends StatefulWidget {
   const CommunityLeaderboardPage({super.key});
 
   static const double radius = 12;
-  static const double _headerHeight = FgGrid.cell * 1.5;
+  static const double _headerHeight = FgGrid.cell;
   static const double _rowHeight = FgGrid.cell;
 
   @override
@@ -50,23 +52,24 @@ const _green = Color(0x993BE86E);
 const _yellow = Color(0x99FFD54F);
 const _blue = Color(0x9987CEEB);
 
+/// 颜色按粉→黄→绿→蓝排列：沿色相环从暖到冷单向递进，相邻段过渡最平滑。
 /// 地图流行榜四项分数：游玩数/10、净点赞/10、点赞率×1000、赞踩比×100（封顶 1000）。
 const _mapSegments = <_SegmentSpec>[
   _SegmentSpec('playsScore', _pink),
-  _SegmentSpec('netLikesScore', _green),
-  _SegmentSpec('likeRateScore', _yellow),
+  _SegmentSpec('netLikesScore', _yellow),
+  _SegmentSpec('likeRateScore', _green),
   _SegmentSpec('likeRatioScore', _blue),
 ];
 const _commentSegments = <_SegmentSpec>[
   _SegmentSpec('zhScore', _pink),
-  _SegmentSpec('enScore', _green),
-  _SegmentSpec('punctScore', _yellow),
+  _SegmentSpec('enScore', _yellow),
+  _SegmentSpec('punctScore', _green),
   _SegmentSpec('stickerScore', _blue),
 ];
 const _wealthSegments = <_SegmentSpec>[
   _SegmentSpec('stockScore', _pink),
-  _SegmentSpec('worthScore', _green),
-  _SegmentSpec('coinScore', _yellow),
+  _SegmentSpec('worthScore', _yellow),
+  _SegmentSpec('coinScore', _green),
   _SegmentSpec('stoneScore', _blue),
 ];
 
@@ -161,6 +164,7 @@ class _CommunityLeaderboardPageState extends State<CommunityLeaderboardPage> {
         '库存数：${(s['stock'] ?? 0).toStringAsFixed(2)}，'
         '身价数：${(s['worth'] ?? 0).round()}，'
         '猪币数：${_commas(s['coin'] ?? 0)}，'
+        '猪片数：${_commas(s['zhupian'] ?? 0)}，'
         '猪石数：${_commas(s['stone'] ?? 0)}',
       );
     }
@@ -366,6 +370,7 @@ class _Card extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // 标题占 1 格高，文本垂直居中；与柱形图之间留 1 间距。
                 SizedBox(
                   height: CommunityLeaderboardPage._headerHeight,
                   child: Center(
@@ -378,6 +383,7 @@ class _Card extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: FgSpacing.gap),
                 Expanded(child: child),
               ],
             ),
@@ -446,11 +452,100 @@ class _LeaderRow extends StatelessWidget {
                   }
                   if (used < 10) return const SizedBox.shrink();
 
-                  // 消除浮点累计误差，保证最后一块正好贴住整体右边界。
-                  widths[widths.length - 1] = used -
-                      widths
-                          .take(widths.length - 1)
-                          .fold<double>(0, (sum, width) => sum + width);
+                  // 段宽规整，保证每段都能呈现可见的渐变：
+                  //  1) 极短段（<minVisible 像素）直接忽略，不参与拼接；
+                  //  2) 太短段补足到 targetMin，缺口从最宽的段依次挤占，
+                  //     总宽 used 不变，条长仍随总积分单调递减。
+                  const minVisible = 3.0; // 极短阈值（像素）
+                  const minWorkable = 14.0; // 每段至少这么宽才看得出渐变
+                  const minBlend = 3.0; // 过渡带半宽下限（像素）
+
+                  for (var i = 0; i < widths.length; i++) {
+                    if (widths[i] < minVisible) widths[i] = 0;
+                  }
+                  used = widths.fold<double>(
+                    0,
+                    (previous, width) => previous + width,
+                  );
+                  if (used < 10) return const SizedBox.shrink();
+                  final active = <int>[
+                    for (var i = 0; i < widths.length; i++)
+                      if (widths[i] > 0) i,
+                  ];
+                  if (active.isEmpty) return const SizedBox.shrink();
+
+                  // 空间足够时补足到 minWorkable；不足则整体下调到 used/n，
+                  // 保证所有段都放得下（n*targetMin <= used）。
+                  final targetMin = math.min(minWorkable, used / active.length);
+                  for (final i in active) {
+                    if (widths[i] < targetMin) widths[i] = targetMin;
+                  }
+                  // 补足后若超出 used，从最宽的段依次扣回（不低于 targetMin）。
+                  var excess =
+                      active.fold<double>(0, (sum, i) => sum + widths[i]) -
+                      used;
+                  while (excess > 1e-6) {
+                    var donor = -1;
+                    for (final i in active) {
+                      if (widths[i] <= targetMin + 1e-6) continue;
+                      if (donor < 0 || widths[i] > widths[donor]) donor = i;
+                    }
+                    if (donor < 0) break;
+                    final take = math.min(excess, widths[donor] - targetMin);
+                    widths[donor] -= take;
+                    excess -= take;
+                  }
+
+                  // 消除浮点累计误差：最后一个有效段正好贴住整体右边界。
+                  final lastActive = active.last;
+                  widths[lastActive] = used -
+                      active
+                          .take(active.length - 1)
+                          .fold<double>(0, (sum, i) => sum + widths[i]);
+
+                  // 拼接处用渐变过渡：把整条作为一个 LinearGradient，
+                  // 每段按其 share 占一个色带；每两段交界处插入一段过渡区间，
+                  // 让相邻颜色平滑衔接，而不是硬切边。首尾保留完整纯色。
+                  final stops = <double>[];
+                  final colors = <Color>[];
+                  double acc = 0;
+                  var lastIndex = -1; // 上一个有效（宽度>0）段的索引。
+                  for (final i in active) {
+                    final w = widths[i];
+                    final start = acc / used;
+                    final color = segments[i].color;
+
+                    if (lastIndex < 0) {
+                      // 第一段：从条头起就是纯色。
+                      colors.add(color);
+                      stops.add(start);
+                    } else {
+                      // 过渡带半宽：相邻较小段的 25%，并夹到
+                      // [minBlend, 较小段*35%]，保证既可见又不吞掉纯色核心。
+                      final adj = math.min(widths[lastIndex], w);
+                      final blend = math.min(
+                        math.max(adj * 0.25, minBlend),
+                        adj * 0.35,
+                      );
+                      final blendStart = ((acc - blend) / used)
+                          .clamp(0.0, 1.0)
+                          .toDouble();
+                      final blendEnd =
+                          ((acc + blend) / used).clamp(0.0, 1.0).toDouble();
+                      // 上一段保持纯色到过渡起点，再渐变到本段颜色。
+                      colors.add(segments[lastIndex].color);
+                      stops.add(blendStart);
+                      colors.add(color);
+                      stops.add(blendEnd);
+                    }
+                    acc += w;
+                    lastIndex = i;
+                  }
+                  // 最后一段延伸到条尾保持纯色。
+                  if (lastIndex >= 0) {
+                    colors.add(segments[lastIndex].color);
+                    stops.add(1.0);
+                  }
 
                   // Positioned 给的是紧约束：SizedBox 直接放进来会被撑满，
                   // 圆角裁在透明区、右端仍是直角；Align 才会传松约束给子级。
@@ -463,16 +558,18 @@ class _LeaderRow extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(4),
                         clipBehavior: Clip.antiAlias,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < widths.length; i++)
-                              SizedBox(
-                                width: widths[i],
-                                child: ColoredBox(color: segments[i].color),
+                        child: colors.isEmpty
+                            ? const SizedBox.shrink()
+                            : DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                    colors: colors,
+                                    stops: stops,
+                                  ),
+                                ),
                               ),
-                          ],
-                        ),
                       ),
                     ),
                   );

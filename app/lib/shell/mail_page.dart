@@ -366,10 +366,23 @@ class _MailPageState extends State<MailPage> {
       );
     }
 
+    // 附件显示顺序：猪币 → 猪片 → 猪石 → 补签卡。
     final coin = item.giftCoin ?? 0;
+    final zhupian = item.giftZhupian ?? 0;
     final stone = item.giftStone ?? 0;
-    if (coin > 0) add(Currency.coin, coin);
-    if (stone > 0) add(Currency.stone, stone);
+    final makeupCard = item.giftMakeupCard ?? 0;
+    if (coin > 0) {
+      add(Currency.coin, coin);
+    }
+    if (zhupian > 0) {
+      add(Currency.zhupian, zhupian);
+    }
+    if (stone > 0) {
+      add(Currency.stone, stone);
+    }
+    if (makeupCard > 0) {
+      add(Currency.makeupCard, makeupCard);
+    }
     return result;
   }
 }

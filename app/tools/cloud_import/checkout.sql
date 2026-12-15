@@ -108,8 +108,9 @@ grant execute on function public.yuan_leaderboard() to anon, authenticated;
 
 -- 4.2 富豪资产榜：按库存实际价值、称号身价、猪币、猪石四项积分降序。
 -- fgexpig007 是开发者账号，不参与本榜。
--- 只返回公开资料与真实数量；积分 = round(库存猪元*100) + 称号等级总和*100 + coin + stone，
--- 仅用于内部排序，不向客户端暴露为展示数值以外的信息。
+-- 只返回公开资料与真实数量；积分 = round(库存猪元*100) + 称号等级总和*100 + coin*0.5 + stone，
+-- 猪片（zhupian）只随行返回供显示、不计积分；积分仅用于内部排序。
+-- 1 猪币 = 0.5 分（用户设定 2026-12-15），score 为 numeric，可为 .5。
 create or replace function public.wealth_leaderboard()
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
@@ -122,6 +123,7 @@ begin
            coalesce(l.stock_yuan, 0) as stock_yuan,
            coalesce(t.title_level, 0) as title_level,
            coalesce(b.coin, 0) as coin,
+           coalesce(b.zhupian, 0) as zhupian,
            coalesce(b.stone, 0) as stone
       from "011_core_accounts" a
       left join lateral (
@@ -144,7 +146,7 @@ begin
     select base.*,
            (round(base.stock_yuan * 100)::bigint
             + base.title_level * 100
-            + base.coin
+            + base.coin * 0.5
             + base.stone) as score
       from base
   )
@@ -156,6 +158,7 @@ begin
       'stock_yuan', s.stock_yuan,
       'title_level', s.title_level,
       'coin', s.coin,
+      'zhupian', s.zhupian,
       'stone', s.stone,
       'score', s.score
     ) order by s.score desc, s.nickname asc
