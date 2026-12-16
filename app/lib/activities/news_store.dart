@@ -38,7 +38,7 @@ class NewsItem {
   final String titleZh;
   final String bodyZh;
 
-  /// 云端 read_by 列：已读该新闻的账户 id；542 只有最新一则维护。
+  /// 云端 read_by 列：已读该新闻的账户 id；每则新闻各自维护已读人员。
   final List<String> readBy;
 
   bool isReadBy(String? userId) =>
@@ -85,26 +85,28 @@ abstract final class NewsStore {
 
   static List<NewsItem> get news => List<NewsItem>.unmodifiable(items.value);
 
-  /// 542 只有最新一则维护已读；列表按 rank 升序，首项即最新。
-  static NewsItem? get latest {
-    final list = items.value;
-    if (list.isEmpty) return null;
-    var best = list.first;
-    for (final item in list) {
-      if (item.rank < best.rank) best = item;
+  /// 当前账户所有未读新闻中「最新的一则」：按网站顺序（rank 升序）取最靠前，
+  /// 同 rank 取抓取时刻最新。网站最新新闻不一定 rank=0，故不再固定取首条，
+  /// 改由每则新闻各自的 read_by 判定未读。
+  static NewsItem? latestUnread(String? userId) {
+    if (userId == null || userId.isEmpty) return null;
+    NewsItem? best;
+    for (final item in items.value) {
+      if (item.isReadBy(userId)) continue;
+      if (best == null ||
+          item.rank < best.rank ||
+          (item.rank == best.rank && item.fetchedAt.isAfter(best.fetchedAt))) {
+        best = item;
+      }
     }
     return best;
   }
 
-  /// 当前账户是否有未读的最新新闻。
-  static bool isLatestUnread(String? userId) {
-    if (userId == null || userId.isEmpty) return false;
-    final item = latest;
-    return item != null && !item.isReadBy(userId);
-  }
+  /// 当前账户是否有任一新闻未读。
+  static bool hasUnread(String? userId) => latestUnread(userId) != null;
 
-  /// 标记最新一则新闻已读：令牌鉴权 RPC；成功后同步本地列表。
-  static Future<bool> markLatestRead() async {
+  /// 标记指定新闻已读：令牌鉴权 RPC（按 p_id 精确写行）；成功后同步本地列表。
+  static Future<bool> markRead(String id) async {
     final token = AuthStore.token;
     final uid = AuthStore.currentUserId;
     if (token == null || token.isEmpty || uid == null || uid.isEmpty) {
@@ -112,7 +114,7 @@ abstract final class NewsStore {
     }
     await _ensureConfig();
     if (_bases.isEmpty || _key.isEmpty) return false;
-    final payload = <String, Object?>{'p_token': token};
+    final payload = <String, Object?>{'p_token': token, 'p_id': id};
     for (final base in _bases) {
       final result = await ApiClient.postJson(
         '$base/rest/v1/rpc/news_mark_read',
@@ -120,29 +122,26 @@ abstract final class NewsStore {
         key: _key,
       );
       if (result == null || result['ok'] != true) continue;
-      final target = latest;
-      if (target != null) {
-        final readers = <String>[...target.readBy];
-        if (!readers.contains(uid)) readers.add(uid);
-        final next = <NewsItem>[
-          for (final item in items.value)
-            item.id == target.id
-                ? NewsItem(
-                    id: item.id,
-                    title: item.title,
-                    body: item.body,
-                    imageUrl: item.imageUrl,
-                    sourceUrl: item.sourceUrl,
-                    rank: item.rank,
-                    fetchedAt: item.fetchedAt,
-                    titleZh: item.titleZh,
-                    bodyZh: item.bodyZh,
-                    readBy: List<String>.unmodifiable(readers),
-                  )
-                : item,
-        ];
-        items.value = List<NewsItem>.unmodifiable(next);
-      }
+      final next = <NewsItem>[
+        for (final item in items.value)
+          item.id == id
+              ? NewsItem(
+                  id: item.id,
+                  title: item.title,
+                  body: item.body,
+                  imageUrl: item.imageUrl,
+                  sourceUrl: item.sourceUrl,
+                  rank: item.rank,
+                  fetchedAt: item.fetchedAt,
+                  titleZh: item.titleZh,
+                  bodyZh: item.bodyZh,
+                  readBy: List<String>.unmodifiable(
+                    <String>[...item.readBy, if (!item.readBy.contains(uid)) uid],
+                  ),
+                )
+              : item,
+      ];
+      items.value = List<NewsItem>.unmodifiable(next);
       return true;
     }
     return false;

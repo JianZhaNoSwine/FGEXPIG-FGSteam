@@ -40,7 +40,8 @@ security definer
 set search_path = public, extensions
 as $$
 begin
-  if p_items is null or jsonb_typeof(p_items) <> 'array' then
+  if p_items is null or jsonb_typeof(p_items) <> 'array'
+     or jsonb_array_length(p_items) = 0 then
     return jsonb_build_object('ok', false, 'count', 0);
   end if;
 
@@ -69,6 +70,18 @@ begin
     title_zh = coalesce(excluded.title_zh, public."542_others_news".title_zh),
     body_zh = coalesce(excluded.body_zh, public."542_others_news".body_zh);
 
+  -- 每次抓取后清掉网站首页已不再展示的过时新闻：删除 id 不在本次
+  -- p_items 列表中的行。on conflict 分支不碰 read_by，故已读人员不受影响。
+  -- 空数组已在开头拦截，不会误清空表。
+  delete from public."542_others_news" n
+   where not exists (
+     select 1
+       from jsonb_array_elements(p_items) as item
+      where coalesce(nullif(item ->> 'id', ''),
+                     encode(convert_to(coalesce(item ->> 'title', ''), 'UTF8'), 'hex'))
+            = n.id
+   );
+
   return jsonb_build_object('ok', true, 'count', jsonb_array_length(p_items));
 end;
 $$;
@@ -76,9 +89,11 @@ $$;
 revoke all on function public.news_upsert(jsonb) from public;
 grant execute on function public.news_upsert(jsonb) to anon, authenticated;
 
--- 标记最新一则新闻已读：只写 rank 最小的那一行，旧新闻不维护已读。
--- 令牌鉴权，数组存账户 id；重复调用幂等。
-create or replace function public.news_mark_read(p_token text)
+-- 标记指定一则新闻已读：按 p_id 精确写对应行，任意 rank 都可标记。
+-- 令牌鉴权，数组存账户 id；重复调用幂等。网站最新新闻不一定 rank=0，
+-- 故不再按 rank 取最小，改由客户端传入目标新闻 id。
+drop function if exists public.news_mark_read(text);
+create or replace function public.news_mark_read(p_token text, p_id text)
 returns jsonb
 language plpgsql
 security definer
@@ -86,7 +101,6 @@ set search_path = public, extensions
 as $$
 declare
   v_user text;
-  v_id text;
 begin
   select s.user_id into v_user
     from "013_core_online" s
@@ -95,21 +109,20 @@ begin
   if v_user is null then
     return jsonb_build_object('ok', false, 'error', 'unauthorized');
   end if;
-  select id into v_id
-    from public."542_others_news"
-   order by rank asc, id asc
-   limit 1;
-  if v_id is null then
-    return jsonb_build_object('ok', true, 'id', null);
+  if p_id is null or p_id = '' then
+    return jsonb_build_object('ok', false, 'error', 'missing_id');
   end if;
   update public."542_others_news"
      set read_by = case
        when read_by ? v_user then read_by
        else read_by || to_jsonb(v_user)
      end
-   where id = v_id;
-  return jsonb_build_object('ok', true, 'id', v_id);
+   where id = p_id;
+  if not found then
+    return jsonb_build_object('ok', false, 'error', 'not_found');
+  end if;
+  return jsonb_build_object('ok', true, 'id', p_id);
 end $$;
 
-revoke all on function public.news_mark_read(text) from public;
-grant execute on function public.news_mark_read(text) to anon, authenticated;
+revoke all on function public.news_mark_read(text, text) from public;
+grant execute on function public.news_mark_read(text, text) to anon, authenticated;

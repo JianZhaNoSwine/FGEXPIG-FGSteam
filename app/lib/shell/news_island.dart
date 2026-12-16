@@ -21,6 +21,12 @@ abstract final class NewsIsland {
   static final ValueNotifier<bool> expanded = ValueNotifier<bool>(false);
   static final ValueNotifier<int> current = ValueNotifier<int>(0);
 
+  /// 开屏主菜单完全擦除、主界面已露出后才允许自动展开新闻。
+  /// 主界面在开屏期间即被预构建，若新闻数据一到就展开，320ms 形变动画会在
+  /// 开屏覆盖层之下播完，用户进主页面只能看到静态结果。由 StartupRoot 在
+  /// 开屏擦除完成后置位（与 FortuneStore.showToast 同时序），保证看到完整动画。
+  static final ValueNotifier<bool> mainReady = ValueNotifier<bool>(false);
+
   /// 最近一次切换方向：+1 = 右箭头（下一张，图片向左擦除），
   /// -1 = 左箭头（上一张，图片向右擦除）。供新闻图片擦除动画判断羽化边界。
   static int lastStep = 1;
@@ -100,6 +106,11 @@ class _NewsIslandOverlayState extends State<NewsIslandOverlay>
   Timer? _autoClose;
   bool _autoHandled = false;
 
+  /// 配图预热：数据一到就把全部新闻配图解进 imageCache，展开时直接命中，
+  /// 不再出现「展开后空白约 2 秒等图片下载/解码」。开屏期间即开始预热。
+  final Set<String> _precachedUrls = <String>{};
+  Future<void>? _precacheRun;
+
   @override
   void initState() {
     super.initState();
@@ -110,9 +121,10 @@ class _NewsIslandOverlayState extends State<NewsIslandOverlay>
     _pageSlide.value = 1;
     NewsIsland.expanded.addListener(_onExpanded);
     NewsIsland.current.addListener(_onCurrent);
-    NewsStore.items.addListener(_maybeAutoOpen);
+    NewsStore.items.addListener(_onNewsChanged);
     AuthStore.state.addListener(_maybeAutoOpen);
-    _maybeAutoOpen();
+    NewsIsland.mainReady.addListener(_maybeAutoOpen);
+    _onNewsChanged();
   }
 
   @override
@@ -128,27 +140,80 @@ class _NewsIslandOverlayState extends State<NewsIslandOverlay>
     _autoClose?.cancel();
     NewsIsland.expanded.removeListener(_onExpanded);
     NewsIsland.current.removeListener(_onCurrent);
-    NewsStore.items.removeListener(_maybeAutoOpen);
+    NewsStore.items.removeListener(_onNewsChanged);
     AuthStore.state.removeListener(_maybeAutoOpen);
+    NewsIsland.mainReady.removeListener(_maybeAutoOpen);
     _morph.dispose();
     _pageSlide.dispose();
     super.dispose();
   }
 
-  /// 有未读最新新闻时启动后自动展开一次，立即标记已读，30 秒未手动收起则收起。
+  /// 新闻数据到达即触发配图预热（不阻塞），随后照常尝试自动展开。
+  void _onNewsChanged() {
+    _precacheAll();
+    _maybeAutoOpen();
+  }
+
+  /// 把全部新闻配图解进 imageCache。_NewsArt 与预热共用
+  /// NewsStore.imageProvider，cacheKey 相同，展开时直接命中缓存，
+  /// 不再出现「展开后空白约 2 秒等下载/解码」。逐张串行避免瞬时解码抖动，
+  /// 失败静默跳过（原有 errorBuilder 兜底）。已完成的不重复预热。
+  void _precacheAll() {
+    if (!mounted || _precacheRun != null) return;
+    final pending = NewsStore.news
+        .where((item) => !_precachedUrls.contains(item.imageUrl ?? ''))
+        .toList(growable: false);
+    if (pending.isEmpty) return;
+    _precacheRun = () async {
+      for (final item in pending) {
+        if (!mounted) break;
+        final url = item.imageUrl ?? '';
+        _precachedUrls.add(url);
+        try {
+          await precacheImage(NewsStore.imageProvider(url), context);
+        } catch (_) {}
+      }
+      _precacheRun = null;
+    }();
+  }
+
+  /// 展开前等待配图预热收敛（带 3 秒上限兜底），避免动画播完才现加载。
+  Future<void> _awaitPrecache() async {
+    final run = _precacheRun;
+    if (run == null) return;
+    try {
+      await run.timeout(const Duration(seconds: 3));
+    } catch (_) {}
+  }
+
+  /// 有任一未读新闻时启动后自动展开一次，定位到「最新的一则」（未读中网站
+  /// 顺序最靠前）并标记该则已读；无论有几则未读，一次启动最多自动弹一次，
+  /// 不会弹出多张新闻卡片。30 秒未手动收起则收起。
   void _maybeAutoOpen() {
     if (!mounted || _autoHandled || widget.navCapsule == null) return;
-    if (AuthStore.isGuest || !NewsStore.isLatestUnread(AuthStore.currentUserId)) {
-      return;
-    }
+    // 开屏未完全擦除前绝不展开：否则形变动画在开屏覆盖层下播完，
+    // 用户进入主页面时只看到已展开的静态卡片。开屏结束后会再次触发。
+    if (!NewsIsland.mainReady.value) return;
+    if (AuthStore.isGuest) return;
+    final target = NewsStore.latestUnread(AuthStore.currentUserId);
+    if (target == null) return;
     _autoHandled = true;
-    NewsIsland.open();
-    unawaited(NewsStore.markLatestRead());
-    _autoClose?.cancel();
-    _autoClose = Timer(const Duration(seconds: 30), () {
+    unawaited(() async {
+      // 等配图预热完成再展开，保证形变动画播完即是完整卡片内容。
+      await _awaitPrecache();
       if (!mounted) return;
-      if (NewsIsland.expanded.value) NewsIsland.close();
-    });
+      final list = NewsStore.news;
+      final count = list.length;
+      final index = list.indexWhere((item) => item.id == target.id);
+      if (index >= 0) NewsIsland.select(index, count);
+      NewsIsland.open();
+      unawaited(NewsStore.markRead(target.id));
+      _autoClose?.cancel();
+      _autoClose = Timer(const Duration(seconds: 30), () {
+        if (!mounted) return;
+        if (NewsIsland.expanded.value) NewsIsland.close();
+      });
+    }());
   }
 
   void _onExpanded() {

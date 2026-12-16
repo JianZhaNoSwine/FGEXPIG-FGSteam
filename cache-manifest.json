@@ -4131,8 +4131,8 @@
     {
       "path": "events/冬至补给站.js",
       "url": "/events/%E5%86%AC%E8%87%B3%E8%A1%A5%E7%BB%99%E7%AB%99.js",
-      "size": 1000,
-      "sha256": "12fd7ced0935a317d425906ff218de3d19499b297c9c33cae134a1fe86acafa0"
+      "size": 1002,
+      "sha256": "63e77ee58b0081f516db7ea77d6f710a8ffd0550933b719edc8c0021ff542819"
     },
     {
       "path": "events/冬至补给站.webp",
@@ -4143,8 +4143,8 @@
     {
       "path": "events/圣诞礼物.js",
       "url": "/events/%E5%9C%A3%E8%AF%9E%E7%A4%BC%E7%89%A9.js",
-      "size": 1012,
-      "sha256": "694cd3209bd3db453376b08c0dba8e833a4daecd9d1272eea6cb512015fc83b4"
+      "size": 1011,
+      "sha256": "83bfe30bb449b0e5ee58ee582db9d6866b26c095627c7903df164a2184b422a3"
     },
     {
       "path": "events/圣诞礼物.webp",
@@ -4457,6 +4457,12 @@
       "url": "/news/FG_promo_Show_Finale_The_Saturday_Show.webp",
       "size": 159420,
       "sha256": "38a36de36b57427fe8f0313e16163c318afb340d2eb16e7e276f19e573a57bbf"
+    },
+    {
+      "path": "news/FG_promo_Ski_Fall_High_Scorers.webp",
+      "url": "/news/FG_promo_Ski_Fall_High_Scorers.webp",
+      "size": 119048,
+      "sha256": "5ec7c99b457669a09fc8749117f74e542442cab7e87e535c0a28ce90ef69e042"
     },
     {
       "path": "news/FG_promo_Snug_Sundae.webp",

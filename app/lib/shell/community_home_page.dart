@@ -592,6 +592,15 @@ class _CommunityHomePageState extends State<CommunityHomePage>
   OverlayEntry? _flightEntry;
   OverlayEntry? _selectorEntry;
 
+  /// 视图切换代数令牌：每次打开/关闭递增。飞行的延迟回调（forward().then
+  /// 与两级 postFrame）据此判断自己是否已被新一轮切换取代——不匹配就整体
+  /// 跳过，避免旧回调 remove 掉新遮罩、或把界面状态设回错误的态（卡死根因）。
+  int _flightSeq = 0;
+
+  /// 正在打开/关闭飞行中。此期间忽略新的点击，杜绝静态接住层被覆盖后残留
+  /// 带 AbsorbPointer 的 OverlayEntry 吞掉整屏点击。
+  bool _viewBusy = false;
+
   Offset _dragOrigin = Offset.zero;
   Offset _dragOffsetOrigin = Offset.zero;
   bool? _dragHorizontal;
@@ -620,6 +629,13 @@ class _CommunityHomePageState extends State<CommunityHomePage>
     });
     _switchCtrl.addStatusListener((status) {
       if (status != AnimationStatus.completed) return;
+      // 视图已切换（网格态/飞行中）时忽略迟到的切图回包，防止把已关闭的
+      // 全屏态重新设回来导致状态错乱。
+      if (_fullscreenIndex == null || _viewBusy) {
+        _pendingIndex = null;
+        _switchApplied = false;
+        return;
+      }
       if (!_switchApplied && _pendingIndex != null) {
         _switchApplied = true;
         final next = _pendingIndex!;
@@ -652,6 +668,8 @@ class _CommunityHomePageState extends State<CommunityHomePage>
 
   void _reset() {
     if (!mounted) return;
+    _flightSeq++; // 作废旧飞行的一切延迟回调
+    _viewBusy = false;
     _removeFlight();
     _removeSelector();
     _zoomCtrl.reset();
@@ -1003,6 +1021,21 @@ class _CommunityHomePageState extends State<CommunityHomePage>
           constraints.maxWidth,
           constraints.maxHeight - FgSpacing.gap * 2,
         );
+        // 静态图片子树只构建一次，作为 child 交给逐帧重建的 builder 复用：
+        // 滚轮缩放/切图每帧只重建 Transform，不再新建 Image.file provider 与
+        // ColoredBox/SizedBox，避免解码抖动（看图卡顿的性能根因）。
+        final imageLayer = ColoredBox(
+          color: const Color(0xFF464649),
+          child: SizedBox(
+            width: area.width,
+            height: area.height,
+            child: Image.file(
+              picture.file,
+              fit: BoxFit.contain,
+              gaplessPlayback: true,
+            ),
+          ),
+        );
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: FgSpacing.gap),
           child: ClipRect(
@@ -1054,24 +1087,13 @@ class _CommunityHomePageState extends State<CommunityHomePage>
                   valueListenable: _slideX,
                   builder: (context, slide, _) => ValueListenableBuilder<_ViewTransform>(
                     valueListenable: _transform,
-                    builder: (context, transform, _) => Transform.translate(
+                    // 静态图片子树作为 child 传入，逐帧只重建外层 Transform。
+                    child: imageLayer,
+                    builder: (context, transform, staticChild) => Transform.translate(
                       offset: transform.offset + Offset(slide, 0),
                       child: Transform.scale(
                         scale: transform.scale,
-                        // 不透明底色兜住 contain 的留白：放大/缩小时边缘不会出现
-                        // 白边或竖线，与一镜到底遮罩同为社区大卡片底色。
-                        child: ColoredBox(
-                          color: const Color(0xFF464649),
-                          child: SizedBox(
-                            width: area.width,
-                            height: area.height,
-                            child: Image.file(
-                              picture.file,
-                              fit: BoxFit.contain,
-                              gaplessPlayback: true,
-                            ),
-                          ),
-                        ),
+                        child: staticChild!,
                       ),
                     ),
                   ),
@@ -1268,23 +1290,31 @@ class _CommunityHomePageState extends State<CommunityHomePage>
   }
 
   void _openImage(int index, CommunityPicture picture) {
+    // 飞行中忽略新的打开/关闭请求：否则静态接住层会被第二次点击覆盖成孤儿
+    // OverlayEntry，其 AbsorbPointer 吞掉整屏点击，表现为「卡死」。
+    if (_viewBusy) return;
+    final seq = ++_flightSeq;
+    _viewBusy = true;
     // 记录进入放大态前的索引与滚动位置，关闭时据此返回原位。
     _openedIndex = index;
     _openedScrollOffset = _gridScroll.currentOffset;
     final from = _rectOf(_tileKeys.putIfAbsent(index, () => GlobalKey()));
     final stage = _rectOf(_stageKey);
     if (from == null || stage == null || from.isEmpty || stage.isEmpty) {
+      if (!mounted || seq != _flightSeq) return;
+      _viewBusy = false;
       setState(() => _fullscreenIndex = index);
       return;
     }
     _runFlight(
+      seq: seq,
       image: FileImage(picture.file),
       from: from,
       to: _containRect(_imageArea(stage), picture),
       stage: stage,
       opening: true,
       onEnd: () {
-        if (!mounted) return;
+        if (!mounted || seq != _flightSeq) return;
         _switchCtrl.reset();
         _slideX.value = 0;
         _pendingIndex = null;
@@ -1298,8 +1328,15 @@ class _CommunityHomePageState extends State<CommunityHomePage>
   }
 
   void _closeImage(int index, CommunityPicture picture) {
+    if (_viewBusy) return;
+    final seq = ++_flightSeq;
+    _viewBusy = true;
+    // 停掉缩放补间，避免其 listener 在切回网格后继续改写 _transform。
+    _zoomCtrl.stop();
     final stage = _rectOf(_stageKey);
     if (stage == null || stage.isEmpty) {
+      if (!mounted || seq != _flightSeq) return;
+      _viewBusy = false;
       setState(() => _fullscreenIndex = null);
       return;
     }
@@ -1325,16 +1362,22 @@ class _CommunityHomePageState extends State<CommunityHomePage>
     setState(() => _fullscreenIndex = null);
     // 必须等网格重新挂载、ScrollPosition 附着后再定位；随后再等一帧读取
     // 目标卡片的屏幕矩形，保证一镜到底末帧落在实际可见位置。
+    // 两级回调都校验 seq：期间若发生新一轮切换（或 _reset），整段作废，
+    // 绝不再 remove 新飞行遮罩、也不再启动一次多余的关闭飞行。
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || seq != _flightSeq) return;
       _gridScroll.resetToOffset(offset);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+        if (!mounted || seq != _flightSeq) return;
         final target =
             _rectOf(_tileKeys.putIfAbsent(index, () => GlobalKey()));
         _removeFlight();
-        if (target == null || target.isEmpty) return;
+        if (target == null || target.isEmpty) {
+          _viewBusy = false;
+          return;
+        }
         _runFlight(
+          seq: seq,
           image: FileImage(picture.file),
           from: from,
           to: target,
@@ -1347,6 +1390,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
   }
 
   void _runFlight({
+    required int seq,
     required ImageProvider image,
     required Rect from,
     required Rect to,
@@ -1372,9 +1416,14 @@ class _CommunityHomePageState extends State<CommunityHomePage>
       ),
     );
     controller.forward().then((_) {
+      // 只有仍是当前这一代飞行才收尾；否则新飞行已被 _removeFlight 接手，
+      // 此处只需释放 busy，绝不能调用 onEnd 或 remove 新飞行遮罩。
+      if (!mounted || seq != _flightSeq) return;
       onEnd();
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _removeFlight();
+        if (!mounted || seq != _flightSeq) return;
+        _removeFlight();
+        _viewBusy = false;
       });
     });
   }
@@ -1394,7 +1443,13 @@ class _CommunityHomePageState extends State<CommunityHomePage>
           child: AbsorbPointer(
             child: AnimatedBuilder(
               animation: animation,
-              builder: (context, _) {
+              // 飞行图片 provider 只构建一次，逐帧只更新矩形/圆角/遮罩。
+              child: Image(
+                image: image,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+              ),
+              builder: (context, flyingImage) {
                 final t = animation.value;
                 final rect = Rect.lerp(from, to, t)!;
                 // geometry：0=缩略图态，1=大图态。打开 0→1，关闭 1→0。
@@ -1437,11 +1492,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
                       rect: rect,
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(radius),
-                        child: Image(
-                          image: image,
-                          fit: BoxFit.cover,
-                          gaplessPlayback: true,
-                        ),
+                        child: flyingImage!,
                       ),
                     ),
                   ],

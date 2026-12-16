@@ -24,6 +24,7 @@ import '../theme/palette.dart';
 import '../theme/typography.dart';
 import '../net/static_cache.dart';
 import '../shell/app_update_progress_bar.dart';
+import '../shell/news_island.dart';
 import '../shell/server_disconnected_overlay.dart';
 
 enum _OpeningPhase { open, video, menu, app }
@@ -314,6 +315,9 @@ class _StartupRootState extends State<StartupRoot>
     await _openingWipe.forward(from: 0);
     if (mounted) {
       setState(() => _openingGone = true);
+      // 开屏已完全擦除、主界面已露出：此时才允许新闻自动展开，
+      // 让胶囊→新闻卡的形变动画在用户可见的主页面上完整播放。
+      NewsIsland.mainReady.value = true;
       // 主菜单已完全擦除、主界面已露出：此时才弹今日运势通知并播音效。
       // 开屏抽签若尚未返回，showToast 会挂起，等抽签完成后补弹。
       FortuneStore.showToast();
