@@ -51,6 +51,7 @@ class _ActivityPageState extends State<ActivityPage> {
     _day = AppTime.dayKey();
     EventStore.items.addListener(_onEventsChanged);
     EventStore.clock.addListener(_onClock);
+    ActivityAssetStore.revision.addListener(_onAssetRevision);
     unawaited(EventStore.load().then((_) => _onEventsChanged()));
   }
 
@@ -58,6 +59,7 @@ class _ActivityPageState extends State<ActivityPage> {
   void dispose() {
     EventStore.clock.removeListener(_onClock);
     EventStore.items.removeListener(_onEventsChanged);
+    ActivityAssetStore.revision.removeListener(_onAssetRevision);
     // 离开活动页时清空标题，避免其它页面顶栏残留上一个活动名。
     _setTitle('');
     super.dispose();
@@ -119,6 +121,27 @@ class _ActivityPageState extends State<ActivityPage> {
       if (!mounted || asset == null) return;
       setState(() {
         _shown = active;
+        _asset = asset;
+      });
+    }));
+  }
+
+  /// 活动资源文件（events/<活动名>.js|webp）被下载器更新后会 invalidate 缓存
+  /// 并自增 revision。此前页面无感知，同一活动 id 下 _asset 永不重解，须重启
+  /// 或切活动才更新。这里在当前活动资源失效后强制重读磁盘、重新解码。
+  void _onAssetRevision() {
+    if (!mounted || AuthStore.isGuest) return;
+    final active = EventStore.active();
+    if (active == null) return;
+    final id = active.id;
+    // invalidate 已清掉该活动的 _cache/_pending，load 会读回磁盘最新文件。
+    unawaited(ActivityAssetStore.load(active.name).then((asset) {
+      if (!mounted || asset == null) return;
+      // 期间活动可能已切换，只更新仍是当前命中的那一个。
+      final now = EventStore.active();
+      if (now == null || now.id != id) return;
+      setState(() {
+        _shown = now;
         _asset = asset;
       });
     }));

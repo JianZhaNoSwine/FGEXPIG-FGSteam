@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show Color, instantiateImageCodec, Image;
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
+
 import 'activity_cache.dart';
 
 /// 活动中心的本地资源：按活动名读取 `events/<活动名>.js`（数据）与
@@ -36,6 +38,11 @@ abstract final class ActivityAssetStore {
   static final Map<String, ActivityAsset> _cache = <String, ActivityAsset>{};
   static final Map<String, int> _generation = <String, int>{};
 
+  /// 缓存失效版本号：每次 [invalidate] 自增，供活动页监听并在当前活动资源
+  /// 被下载器更新后重新解码。此前失效只清内存，页面无感知，导致同一活动
+  /// 一直显示旧配置/旧背景图，须重启或切活动才刷新。
+  static final ValueNotifier<int> revision = ValueNotifier<int>(0);
+
   /// 启动后台预热：活动列表就绪后一次解码全部活动背景图。
   static Future<void> preload(Iterable<String> names) async {
     final unique = names.where((n) => n.trim().isNotEmpty).toSet();
@@ -53,6 +60,8 @@ abstract final class ActivityAssetStore {
     _cache.remove(name);
     _pending.remove(name);
     _generation[name] = (_generation[name] ?? 0) + 1;
+    // 通知活动页重解当前活动资源，无需重启或切活动。
+    revision.value++;
   }
 
   static Future<ActivityAsset?> load(String name) {

@@ -29,14 +29,26 @@ FOLDERS = (
 )
 
 
-def normalize_for_site(path: Path, data: bytes) -> bytes:
-    """Cloudflare serves text files with LF line endings.
+# Cloudflare rewrites every text file to LF line endings on the served site.
+# The manifest must hash the bytes the client actually receives, otherwise the
+# downloader's sha256 check rejects the file and the cache never updates.
+# This originally covered only .txt; events/*.js are text too and were left
+# with CRLF hashes, so updated activity configs failed verification and the
+# local cache stayed stuck on the old version.
+TEXT_SUFFIXES = {
+    ".txt", ".js", ".mjs", ".json", ".css",
+    ".html", ".htm", ".xml", ".csv", ".md", ".svg",
+}
 
-    The source .txt files use CRLF; the site rewrites them to LF, so the
-    manifest must hash the bytes the client actually receives or the
-    checksum check would reject every text file.
+
+def normalize_for_site(path: Path, data: bytes) -> bytes:
+    """Normalize CRLF->LF for any text file Cloudflare serves as LF.
+
+    Hashing raw CRLF bytes while the site delivers LF makes the client's
+    sha256 check fail, so the downloader refuses to write the file and the
+    cache stays stale (notably events/*.js).
     """
-    if path.suffix.lower() == ".txt":
+    if path.suffix.lower() in TEXT_SUFFIXES:
         return data.replace(b"\r\n", b"\n")
     return data
 
