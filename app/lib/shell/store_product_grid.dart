@@ -85,6 +85,21 @@ class StoreProductGrid extends StatelessWidget {
   );
 }
 
+/// 统一的「已拥有」判定，供网格卡、轮播、热销榜、折扣页共用。
+/// 口径与搜索页「仅显示库中」一致：游戏按活动 id（任意版本），
+/// DLC 按账号实际拥有的版本或内容覆盖判定；未登录/库存不可用一律不显示已拥有。
+bool storeProductOwned(StoreProduct product) {
+  if (!MapStore.ownershipAvailable) return false;
+  return product.isDlc
+      ? MapStore.ownsDlc(product.id, product.name, product.dlcContents)
+      : MapStore.ownedActivityIds.contains(product.id);
+}
+
+/// 轮播条只有活动 id（无 DLC 信息），按活动 id 判定「已拥有任意版本」。
+bool storeActivityOwned(String activityId) =>
+    MapStore.ownershipAvailable &&
+    MapStore.ownedActivityIds.contains(activityId);
+
 /// 单个活动卡片：整卡 hover 淡白玻璃底，左侧壁纸缩略图，
 /// 右侧名称（当前语言）/ 标签（次要色）/ 发行日期（次要色），最右价格。
 class StoreProductCard extends StatefulWidget {
@@ -98,18 +113,13 @@ class StoreProductCard extends StatefulWidget {
   final StoreProduct product;
   final StoreDetailOpened onOpenDetail;
 
-  /// 商店首页/个人日历/搜索/愿望单这四类商品卡片：账号已拥有任意版本
-  /// 时价签显示 OWNED；折扣页等其它位置保持原价签。
+  /// 商店首页/个人日历/搜索/愿望单/折扣页等商品卡片：账号已拥有任意版本
+  /// 时价签显示 OWNED；购物车/详情页等保持原价签。
   final bool showOwned;
 
   /// 与搜索页「仅显示库中」完全相同的拥有口径：游戏按活动 id（任意
   /// 版本），DLC 按账号实际拥有的版本或内容覆盖判定。
-  bool _isOwned(StoreProduct product) {
-    if (!MapStore.ownershipAvailable) return false;
-    return product.isDlc
-        ? MapStore.ownsDlc(product.id, product.name, product.dlcContents)
-        : MapStore.ownedActivityIds.contains(product.id);
-  }
+  bool _isOwned(StoreProduct product) => storeProductOwned(product);
 
   @override
   State<StoreProductCard> createState() => StoreProductCardState();
@@ -313,6 +323,14 @@ class StorePriceTag extends StatelessWidget {
   static const double compactHeight = FgGrid.cell * 0.8;
   static const double tallHeight = FgGrid.cell * 1.2;
 
+  /// 高价签与普通价签共用的外框圆角，确保两者视觉一致。
+  static const BorderRadius tagRadius =
+      BorderRadius.all(Radius.circular(FgRadius.small));
+
+  /// 折扣绿块共用的圆角：仅左侧圆角。
+  static const BorderRadius discountRadius =
+      BorderRadius.horizontal(left: Radius.circular(FgRadius.small));
+
   final String price;
   final int? discountPercent;
 
@@ -322,8 +340,8 @@ class StorePriceTag extends StatelessWidget {
   /// 高价签用于中央轮播：原价换到现价上方，高度 1.2 格。
   final bool tall;
 
-  /// 折扣卡图片上悬浮的高价签专属：右侧直角、不透明灰底（0xFF979799）。
-  /// 中央轮播等其他调用方保持原来的玻璃圆角样式。
+  /// 折扣卡图片上悬浮的高价签专属：不透明灰底（0xFF979799），
+  /// 圆角与中央轮播的正常高价签一致（不做直角）；其他调用方保持玻璃圆角样式。
   final bool cardOverlay;
 
   @override
@@ -337,10 +355,16 @@ class StorePriceTag extends StatelessWidget {
         _ => 'OWNED',
       };
       return Container(
-        height: tagHeight,
+        // 已拥有是固定大小（0.8 格），不随 tall 变成高价签的 1.2 格，
+        // 即替换的是固定价签而非直接替换高价签。
+        height: compactHeight,
         decoration: BoxDecoration(
-          color: Palette.chatWhiteGlass,
-          borderRadius: BorderRadius.circular(FgRadius.small),
+          // 折扣页大图悬浮价签沿用不透明灰底，避免半透明玻璃透出图片；
+          // 圆角与轮播高价签一致，不做直角；其余调用方保持玻璃圆角样式。
+          color: cardOverlay
+              ? const Color(0xFF979799)
+              : Palette.chatWhiteGlass,
+          borderRadius: tagRadius,
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -394,15 +418,13 @@ class StorePriceTag extends StatelessWidget {
         return Container(
           height: tagHeight,
           decoration: BoxDecoration(
-            // 折扣卡悬浮价签用不透明灰色底，中央轮播维持原玻璃圆角样式。
-            color: cardOverlay
-                ? const Color(0xFF979799)
-                : Palette.chatWhiteGlass,
-            borderRadius: cardOverlay
-                ? const BorderRadius.horizontal(left: Radius.circular(FgRadius.small))
-                : BorderRadius.circular(FgRadius.small),
-          ),
-          child: Row(
+            // 折扣卡悬浮价签用不透明灰色底，圆角与中央轮播的正常高价签一致。
+          color: cardOverlay
+              ? const Color(0xFF979799)
+              : Palette.chatWhiteGlass,
+          borderRadius: tagRadius,
+        ),
+        child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
@@ -412,9 +434,7 @@ class StorePriceTag extends StatelessWidget {
                 ),
                 decoration: const BoxDecoration(
                   color: Color(0xFF5F800F),
-                  borderRadius: BorderRadius.horizontal(
-                    left: Radius.circular(FgRadius.small),
-                  ),
+                  borderRadius: discountRadius,
                 ),
                 child: Center(
                   child: Text(
@@ -468,7 +488,7 @@ class StorePriceTag extends StatelessWidget {
         height: tagHeight,
         decoration: BoxDecoration(
           color: Palette.chatWhiteGlass,
-          borderRadius: BorderRadius.circular(FgRadius.small),
+          borderRadius: tagRadius,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -480,7 +500,7 @@ class StorePriceTag extends StatelessWidget {
               ),
               decoration: const BoxDecoration(
                 color: Color(0xFF5F800F),
-                borderRadius: BorderRadius.horizontal(left: Radius.circular(FgRadius.small)),
+                borderRadius: discountRadius,
               ),
               child: Center(
                 child: Text(
@@ -531,7 +551,7 @@ class StorePriceTag extends StatelessWidget {
       height: tagHeight,
       decoration: BoxDecoration(
         color: Palette.chatWhiteGlass,
-        borderRadius: BorderRadius.circular(FgRadius.small),
+        borderRadius: tagRadius,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

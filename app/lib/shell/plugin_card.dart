@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 
 import '../account/plugin_host.dart';
 import '../account/plugin_store.dart';
+import '../help/image_preloader.dart';
 import '../i18n/i18n.dart';
+import '../theme/image_decode.dart';
 import '../theme/design_svg_icon.dart';
 import '../theme/fade_edge.dart';
 import '../theme/fade_switch.dart';
@@ -79,9 +81,13 @@ class PluginCard extends StatefulWidget {
 ImageProvider? _previewProvider(PluginItem item) {
   final file = File(PluginStore.previewPath(item.code, item.version));
   try {
-    if (file.existsSync() && file.lengthSync() > 0) return FileImage(file);
+    if (file.existsSync() && file.lengthSync() > 0) {
+      return FgImageDecode.file(file);
+    }
   } catch (_) {}
-  if (item.previewUrl.isNotEmpty) return NetworkImage(item.previewUrl);
+  if (item.previewUrl.isNotEmpty) {
+    return FgImageDecode.cap(NetworkImage(item.previewUrl));
+  }
   return null;
 }
 
@@ -170,11 +176,33 @@ class _PluginCardState extends State<PluginCard>
     applyNav(PluginCard._nav);
     PluginHost.install();
     PluginStore.load();
+    // 首图定向预热：批量预热的长序列可能因开屏 context 销毁漏掉插件预览，
+    // 这里在 items 到位后用持久化配置补齐第一屏缩略图，消除首次加载。
+    PluginStore.items.addListener(_precacheFirstPreviews);
+    _precacheFirstPreviews();
+  }
+
+  void _precacheFirstPreviews() {
+    final config = ImagePreloader.config;
+    if (config == null) return;
+    final items = PluginStore.items.value;
+    if (items.isEmpty) return;
+    final files = <File>[];
+    for (final item in items.take(6)) {
+      final file = File(PluginStore.previewPath(item.code, item.version));
+      try {
+        if (file.existsSync() && file.lengthSync() > 0) files.add(file);
+      } catch (_) {}
+    }
+    if (files.isNotEmpty) {
+      unawaited(ImagePreloader.precacheFiles(files, config));
+    }
   }
 
   @override
   void dispose() {
     PluginCard.homeRevision.removeListener(_resetHome);
+    PluginStore.items.removeListener(_precacheFirstPreviews);
     if (identical(PluginCard._backHandler, _backCallback)) {
       PluginCard._backHandler = null;
     }

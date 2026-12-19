@@ -2,13 +2,15 @@ import 'dart:async';
 
 import '../activities/activity_cache.dart';
 import '../activities/activity_catalog.dart';
+import '../activities/map_store.dart';
+import '../help/image_preloader.dart';
 import '../activities/store_carousel_store.dart';
 import '../theme/fg_ui.dart';
 import '../theme/grid.dart';
 import '../theme/palette.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
-import 'store_product_grid.dart' show StorePriceTag;
+import 'store_product_grid.dart' show StorePriceTag, storeActivityOwned;
 
 /// 轮播与网格缩略图共用的可查找 key。详情页期间列表被卸载，返回时好友卡
 /// 尺寸可能已经改变，必须等列表重建后按 key 读回图片的当前位置，
@@ -122,10 +124,33 @@ class _StoreCarouselState extends State<StoreCarousel>
     // 等宽（看起来「不对」），要等第一次滑动后才变宽。直接置终值，首帧即正常。
     _slide.value = 1;
     _restartTimer();
+    // 数据可能晚于本组件挂载：监听 items 到位后立即预热当前卡，避免首次加载。
+    StoreCarouselStore.items.addListener(_precacheVisible);
+    _precacheVisible();
+  }
+
+  /// 首帧前定向解码当前卡（含两侧预取）的壁纸与 logo：
+  /// 批量预热的长序列可能因开屏 context 销毁而漏掉这些图，这里用持久化配置补齐，
+  /// 保证轮播中间大图首次即命中 imageCache，不再出现「先空后加载」。
+  void _precacheVisible() {
+    final config = ImagePreloader.config;
+    if (config == null) return;
+    final items = StoreCarouselStore.items.value;
+    if (items.isEmpty) return;
+    final count = items.length;
+    final urls = <String>[];
+    for (final delta in <int>[0, -1, 1]) {
+      final i = (_index + delta + count) % count;
+      urls
+        ..add(ActivityCatalog.wallpaper(items[i].id))
+        ..add(ActivityCatalog.logo(items[i].id));
+    }
+    unawaited(ImagePreloader.precacheUrls(urls, config));
   }
 
   @override
   void dispose() {
+    StoreCarouselStore.items.removeListener(_precacheVisible);
     _timer?.cancel();
     // 任何路径卸载轮播（切页签 / 进搜索 / 进详情 / 愿望单 / 购物车 / 回首页）
     // 都可能打断滑动动画，使共享位置停在插值中间态；这里无条件吸附到目标整数卡位，
@@ -562,16 +587,20 @@ class _CarouselPanel extends StatelessWidget {
                       ),
                       const Spacer(),
                       // 只有打折项用高价签（原价划线在上、现价在下）；
-                      // 未打折用普通价签，保持右下对齐。
+                      // 未打折用普通价签，保持右下对齐。已拥有按库存显示 OWNED。
                       Align(
                         alignment: Alignment.centerRight,
-                        child: StorePriceTag(
-                          price: item.price,
-                          discountPercent: item.discountPercent,
-                          tall:
-                              item.discountPercent != null &&
-                              item.discountPercent! > 0 &&
-                              item.discountPercent! < 100,
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: MapStore.revision,
+                          builder: (context, _, _) => StorePriceTag(
+                            price: item.price,
+                            discountPercent: item.discountPercent,
+                            owned: storeActivityOwned(item.id),
+                            tall:
+                                item.discountPercent != null &&
+                                item.discountPercent! > 0 &&
+                                item.discountPercent! < 100,
+                          ),
                         ),
                       ),
                     ],

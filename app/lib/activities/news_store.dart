@@ -4,12 +4,13 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart'
-    show FileImage, ImageProvider, MemoryImage, NetworkImage;
+    show ImageProvider, MemoryImage, NetworkImage;
 
 import '../account/auth_store.dart';
 import '../i18n/i18n.dart';
 import '../local_settings.dart';
 import '../net/api_client.dart';
+import '../theme/image_decode.dart';
 
 /// 一条 Fandom「Latest News」新闻，对应云端 542_others_news 一行。
 class NewsItem {
@@ -175,12 +176,12 @@ abstract final class NewsStore {
           final file = File('$dir\\$stem.webp');
           try {
             if (file.existsSync() && file.lengthSync() > 0) {
-              return FileImage(file);
+              return FgImageDecode.file(file);
             }
           } catch (_) {}
         }
       }
-      return NetworkImage(url);
+      return FgImageDecode.cap(NetworkImage(url));
     }
     // 无图时用 1×1 透明占位，避免构建失败。
     return _transparent;

@@ -3,6 +3,7 @@ import 'dart:async';
 import '../activities/activity_cache.dart';
 import '../activities/activity_catalog.dart';
 import '../activities/map_hot_store.dart';
+import '../activities/map_store.dart';
 import '../activities/store_carousel_store.dart';
 import '../i18n/i18n.dart';
 import '../theme/fg_ui.dart';
@@ -13,7 +14,7 @@ import '../theme/spacing.dart';
 import '../theme/typography.dart';
 import 'store_carousel.dart'
     show StoreArtKeys, StoreDetailOpened, StoreDetailOrigin, StoreCardRadius;
-import 'store_product_grid.dart' show StorePriceTag;
+import 'store_product_grid.dart' show StorePriceTag, storeProductOwned;
 
 /// 商店「热销榜」子页：按服务端每日快照排出的前 9 名活动卡片。
 ///
@@ -420,9 +421,13 @@ class _HotRowState extends State<_HotRow> {
                               color: Palette.muted,
                             ),
                           )
-                        : StorePriceTag(
-                            price: product.price,
-                            discountPercent: product.discountPercent,
+                        : ValueListenableBuilder<int>(
+                            valueListenable: MapStore.revision,
+                            builder: (context, _, _) => StorePriceTag(
+                              price: product.price,
+                              discountPercent: product.discountPercent,
+                              owned: storeProductOwned(product),
+                            ),
                           ),
                   ),
                 ),

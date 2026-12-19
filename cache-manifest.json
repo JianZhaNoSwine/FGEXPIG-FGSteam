@@ -361,6 +361,12 @@
       "sha256": "c31ce0f1ea7166246c6f4ba9a6e0963bbae7b07031c20b0110ef940a958f8e94"
     },
     {
+      "path": "emoji/乌萨奇期待.webp",
+      "url": "/emoji/%E4%B9%8C%E8%90%A8%E5%A5%87%E6%9C%9F%E5%BE%85.webp",
+      "size": 98230,
+      "sha256": "65de127a2da57e015b5f7883453b2517b1047cf87b7b1ff1f22e98486b8c0e54"
+    },
+    {
       "path": "emoji/乌萨奇棍击.webp",
       "url": "/emoji/%E4%B9%8C%E8%90%A8%E5%A5%87%E6%A3%8D%E5%87%BB.webp",
       "size": 648882,
@@ -769,6 +775,12 @@
       "sha256": "803daf6ec7775ae2436eb7a52637858dc2a63a16df566f52c04c645abb251d13"
     },
     {
+      "path": "emoji/企鹅鼓掌.webp",
+      "url": "/emoji/%E4%BC%81%E9%B9%85%E9%BC%93%E6%8E%8C.webp",
+      "size": 396844,
+      "sha256": "0f732cc4fc9b60fe2167e177ce2db055320fedf4700c66a1ce629b77f54e7fb8"
+    },
+    {
       "path": "emoji/会动的Boocha10slay.webp",
       "url": "/emoji/%E4%BC%9A%E5%8A%A8%E7%9A%84Boocha10slay.webp",
       "size": 1144492,
@@ -937,6 +949,12 @@
       "sha256": "d1de4e18bf3eef5788858757ecee1b220bff6d4a33eef1c8c5e047fa1b710f0e"
     },
     {
+      "path": "emoji/像素小蓝过冬天变猪.webp",
+      "url": "/emoji/%E5%83%8F%E7%B4%A0%E5%B0%8F%E8%93%9D%E8%BF%87%E5%86%AC%E5%A4%A9%E5%8F%98%E7%8C%AA.webp",
+      "size": 9540,
+      "sha256": "c2c67b2e210ffe0a0c0c760c8bd50a4b319dade21da4d11721673349a0df081e"
+    },
+    {
       "path": "emoji/像素黄豆哭.webp",
       "url": "/emoji/%E5%83%8F%E7%B4%A0%E9%BB%84%E8%B1%86%E5%93%AD.webp",
       "size": 219074,
@@ -1063,6 +1081,12 @@
       "sha256": "78f39032557306d9e14d11548dbd6256b345c7e7ccdca33832f2c93f062cf45e"
     },
     {
+      "path": "emoji/包浆吉小8十一弹期待.webp",
+      "url": "/emoji/%E5%8C%85%E6%B5%86%E5%90%89%E5%B0%8F8%E5%8D%81%E4%B8%80%E5%BC%B9%E6%9C%9F%E5%BE%85.webp",
+      "size": 27580,
+      "sha256": "3a3621f6218ebf79e1b8ef4c9ed316633e307966b549e7c18adb77b93b45a50f"
+    },
+    {
       "path": "emoji/包浆吉小8十一弹流泪.webp",
       "url": "/emoji/%E5%8C%85%E6%B5%86%E5%90%89%E5%B0%8F8%E5%8D%81%E4%B8%80%E5%BC%B9%E6%B5%81%E6%B3%AA.webp",
       "size": 13092,
@@ -1079,6 +1103,12 @@
       "url": "/emoji/%E5%8C%85%E6%B5%86%E5%B0%8F%E6%AF%948%E6%AF%94%E5%BF%83.webp",
       "size": 12804,
       "sha256": "2034ab1b38e108a0dc5c442ca9864baeb45278dc93405521cb5ff19acabe58e5"
+    },
+    {
+      "path": "emoji/包浆小比期待.webp",
+      "url": "/emoji/%E5%8C%85%E6%B5%86%E5%B0%8F%E6%AF%94%E6%9C%9F%E5%BE%85.webp",
+      "size": 17570,
+      "sha256": "41340b679532a05d99f86f6388001f5d97167f373fa4f9ace1077525325cdf53"
     },
     {
       "path": "emoji/厘普敲桌.webp",
@@ -3955,6 +3985,12 @@
       "sha256": "1df26a8b177be849942d32ad6ea403c0ca230e25bc2989bde198a0fd94a1b8b6"
     },
     {
+      "path": "emoji/高雅人士5wow.webp",
+      "url": "/emoji/%E9%AB%98%E9%9B%85%E4%BA%BA%E5%A3%AB5wow.webp",
+      "size": 307188,
+      "sha256": "ef146fa54120d8968b819a18a1ee6baf5426718339cf4342ada5976a3a6d13aa"
+    },
+    {
       "path": "emoji/高雅人士送花.webp",
       "url": "/emoji/%E9%AB%98%E9%9B%85%E4%BA%BA%E5%A3%AB%E9%80%81%E8%8A%B1.webp",
       "size": 492252,
@@ -4947,8 +4983,8 @@
     {
       "path": "resources/JFES120/news.txt",
       "url": "/resources/JFES120/news.txt",
-      "size": 9323,
-      "sha256": "658d4a781a04aab8f74695d82ae53bc64b7ff7939d84b605ea3fe092a2efc773"
+      "size": 14923,
+      "sha256": "116e13a353433160322decaa35eb82229af41955b30eabb5fc928501c2d3aa25"
     },
     {
       "path": "resources/JFES120/pictures/1地点.webp",
@@ -7651,6 +7687,12 @@
       "sha256": "e0a917cd7ef25065a87a13ec1d401b6604704b8ce31bcc5d00a453723148c35e"
     },
     {
+      "path": "resources/JFES200/news.txt",
+      "url": "/resources/JFES200/news.txt",
+      "size": 38,
+      "sha256": "7a3caa7a48eccce7a702ddccf6c9b38b4cf4ec6e5544e0febc400b987582a64e"
+    },
+    {
       "path": "resources/JZP2000/awards/2026金猪鼻最受期待游戏.webp",
       "url": "/resources/JZP2000/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E5%8F%97%E6%9C%9F%E5%BE%85%E6%B8%B8%E6%88%8F.webp",
       "size": 1729334,
@@ -7823,6 +7865,12 @@
       "url": "/ui/m3.webp",
       "size": 598480,
       "sha256": "876044a14ee197a7c3860ee2de4ec996c62013243b60f135291be4f326133cb4"
+    },
+    {
+      "path": "ui/ps.webp",
+      "url": "/ui/ps.webp",
+      "size": 637988,
+      "sha256": "b4dc5f9eb2cb0f1215e6312ae9f96db71d6eff74ae0d90c3428bf5ba01839372"
     },
     {
       "path": "ui/ss.webp",

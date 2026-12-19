@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'help/memory_info.dart';
 import 'i18n/i18n.dart';
 import 'local_settings.dart';
 import 'splash/splash_app.dart';
@@ -14,11 +15,14 @@ ui.Image? splashImage;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // 壁纸使用高分辨率解码（最高 4K，单张约 33MB），默认 imageCache 上限
-  // 100MB 会在多张壁纸/logo 间反复驱逐并重新解码，表现为整屏变黑再恢复的
-  // "重载式闪烁"。提高上限以容纳全部壁纸，避免解码抖动。
-  imageCache.maximumSize = 2000;
-  imageCache.maximumSizeBytes = 512 << 20; // 512 MiB
+  // 图片统一按 1920×1080 上限解码（见 theme/image_decode.dart），4K 壁纸单张
+  // 由 31.6MB 降到约 8.3MB。缓存上限按当前机器物理内存的 1/8 动态计算，
+  // 下限 1 GiB，保证小内存机器也有足够缓存、大内存机器自动获得更大上限。
+  final totalMemory = MemoryInfo.totalPhysicalBytes();
+  final ceiling = totalMemory > 0 ? totalMemory ~/ 8 : 2 << 30;
+  final cacheBytes = ceiling < (1 << 30) ? (1 << 30) : ceiling;
+  imageCache.maximumSizeBytes = cacheBytes;
+  imageCache.maximumSize = (cacheBytes ~/ (8 * 1024 * 1024)).clamp(2000, 20000);
   // 好友卡展开/收起偏好 + 显示语言：纯本地，首帧前同步读取。
   LocalSettings.load();
   I18n.boot();

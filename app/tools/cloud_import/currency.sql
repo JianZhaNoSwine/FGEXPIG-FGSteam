@@ -83,3 +83,24 @@ revoke all on function public.currency_apply(text, text, bigint, text, text)
   from anon, authenticated, public;
 grant execute on function public.currency_apply(text, text, bigint, text, text)
   to service_role;
+
+-- 余额上限：猪币/猪元/猪石 ≤ 999990，补签卡 ≤ 999，超出部分直接丢弃。
+-- 用 BEFORE INSERT/UPDATE 触发器统一钳制，覆盖所有发放路径（RPC/邮件/商店/返利），
+-- 且与各路径的扣减逻辑互不干扰（扣减只减小数值，不会被钳制）。
+create or replace function public.currency_cap_balance()
+returns trigger language plpgsql security definer
+set search_path = public, extensions as $fn$
+begin
+  if new.coin is not null then new.coin := least(new.coin, 999990); end if;
+  if new.yuan is not null then new.yuan := least(new.yuan, 999990); end if;
+  if new.stone is not null then new.stone := least(new.stone, 999990); end if;
+  if new.zhupian is not null then new.zhupian := least(new.zhupian, 999990); end if;
+  if new.makeup_card is not null then new.makeup_card := least(new.makeup_card, 999); end if;
+  return new;
+end
+$fn$;
+
+drop trigger if exists trg_currency_cap on public."511_others_balance";
+create trigger trg_currency_cap
+  before insert or update on public."511_others_balance"
+  for each row execute function public.currency_cap_balance();

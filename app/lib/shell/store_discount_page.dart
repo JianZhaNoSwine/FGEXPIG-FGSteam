@@ -1,5 +1,6 @@
 import '../activities/activity_cache.dart';
 import '../activities/activity_catalog.dart';
+import '../activities/map_store.dart';
 import '../activities/store_carousel_store.dart';
 import '../theme/fg_ui.dart';
 import '../theme/grid.dart';
@@ -9,14 +10,16 @@ import '../theme/spacing.dart';
 import '../theme/typography.dart';
 import 'store_carousel.dart'
     show StoreArtKeys, StoreCardRadius, StoreDetailOpened, StoreDetailOrigin;
-import 'store_product_grid.dart' show StorePriceTag, StoreProductCard;
+import 'store_product_grid.dart'
+    show StorePriceTag, StoreProductCard, storeProductOwned;
 
 /// 商店「折扣与活动」页：收录所有打折商品（游戏 + DLC）。
 ///
 /// 排序：折扣力度从大到小，同力度按原价从小到大。
-/// 前 5 个打折游戏用竖版折扣卡（第一行 2 张、第二行 3 张），
-/// 其余游戏与 DLC 按同一规则混排，从第三行起沿用普通横向活动卡片。
-/// 同一行卡片均分宽度，卡片之间统一 1 间距。
+/// 打折游戏（本体）数量决定大卡铺设：不足 2 个时全部用普通卡；2~4 个时只用
+/// 第一行 2 张大卡；5 个及以上时第一行 2 张 + 第二行 3 张大卡。
+/// 未进大卡的游戏与 DLC 按同一排序规则混排，并沿用普通横向活动卡片。
+/// 同一行卡片按满行固定列宽，卡片之间统一 1 间距。
 class StoreDiscountPage extends StatelessWidget {
   const StoreDiscountPage({super.key, required this.onOpenDetail});
 
@@ -99,6 +102,7 @@ class StoreDiscountPage extends StatelessWidget {
                                   : StoreProductCard(
                                       product: row[i],
                                       onOpenDetail: onOpenDetail,
+                                      showOwned: true,
                                     ),
                             ),
                           ),
@@ -111,16 +115,22 @@ class StoreDiscountPage extends StatelessWidget {
                 children.add(const SizedBox(height: FgSpacing.gap));
               }
 
-              // 第一行 2 张、第二行 3 张折扣卡（只游戏），列宽按各自满行数量固定。
-              addRow(games.take(2).toList(), discountRow: true, fullColumns: 2);
-              addRow(
-                games.skip(2).take(3).toList(),
-                discountRow: true,
-                fullColumns: 3,
-              );
-              // 第三行起：剩余游戏与 DLC 按同一排序规则混排，按窗口宽度 2/3 列均分。
+              // 大卡数量随打折本体数量收缩：不足 2 个不用大卡，2~4 个只用第一行
+              // 2 张，5 个及以上才铺满第一行 2 张 + 第二行 3 张，避免缺项留空。
+              final bigCount = games.length < 2 ? 0 : (games.length >= 5 ? 5 : 2);
+              if (bigCount > 0) {
+                addRow(games.take(2).toList(), discountRow: true, fullColumns: 2);
+                if (bigCount >= 5) {
+                  addRow(
+                    games.skip(2).take(3).toList(),
+                    discountRow: true,
+                    fullColumns: 3,
+                  );
+                }
+              }
+              // 剩余游戏与 DLC 按同一排序规则混排，用普通卡按窗口宽度 2/3 列均分。
               final rest = <StoreProduct>[
-                ...games.skip(5),
+                ...games.skip(bigCount),
                 ...discounted.where((p) => p.isDlc),
               ]..sort(_compareDiscount);
               for (var i = 0; i < rest.length; i += columns) {
@@ -193,58 +203,78 @@ class _DiscountCardState extends State<_DiscountCard> {
             color: _hovered ? const Color(0x66FFFFFF) : Palette.chatWhiteGlass,
             borderRadius: BorderRadius.circular(StoreCardRadius.value),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Stack(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(StoreCardRadius.value),
-                ),
-                child: SizedBox(
-                  key: _artKey,
-                  height: StoreDiscountPage._imageHeight,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Image(
-                          image: ActivityCache.providerCached(
-                            ActivityCatalog.wallpaper(product.id),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(StoreCardRadius.value),
+                    ),
+                    child: SizedBox(
+                      key: _artKey,
+                      height: StoreDiscountPage._imageHeight,
+                      child: Image(
+                        image: ActivityCache.providerCached(
+                          ActivityCatalog.wallpaper(product.id),
+                        ),
+                        fit: BoxFit.cover,
+                        gaplessPlayback: true,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    height: StoreDiscountPage._infoHeight,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: FgSpacing.gap,
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          _name(product),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: FgText.regular(
+                            fontSize: FgType.small,
+                            color: Palette.text,
                           ),
-                          fit: BoxFit.cover,
-                          gaplessPlayback: true,
                         ),
                       ),
-                      // 高价签悬浮在图片区右下角：右侧贴卡片边（无间距），下方 1 间距。
-                      Positioned(
-                        right: 0,
-                        bottom: FgSpacing.gap,
-                        child: StorePriceTag(
-                          price: product.price,
-                          discountPercent: product.discountPercent,
-                          tall: true,
-                          cardOverlay: true,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
-              SizedBox(
-                height: StoreDiscountPage._infoHeight,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: FgSpacing.gap,
+              // 价签贴整卡右下角，外层补色块用不透明卡片色 0xFF747477
+              // 四边各留 1 间距包围价签；左上与右下用卡片同款圆角，
+              // 左下与右上保持直角。价签本体保持轮播同款四角圆角，不做直角。
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: AnimatedContainer(
+                  duration: FgMotion.of(160),
+                  curve: Curves.easeOutCubic,
+                  padding: const EdgeInsets.all(FgSpacing.gap),
+                  decoration: BoxDecoration(
+                    // 与卡片背景逐像素一致的叠色结果：卡片底色 0xFF464649 上
+                    // 常态叠 0x40FFFFFF = 0xFF747477，hover 叠 0x66FFFFFF =
+                    // 0xFF909092。用不透明等效色，hover 亮度一致且不透底图。
+                    color: _hovered
+                        ? const Color(0xFF909092)
+                        : const Color(0xFF747477),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(StoreCardRadius.value),
+                      bottomRight: Radius.circular(StoreCardRadius.value),
+                    ),
                   ),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      _name(product),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: FgText.regular(
-                        fontSize: FgType.small,
-                        color: Palette.text,
-                      ),
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: MapStore.revision,
+                    builder: (context, _, _) => StorePriceTag(
+                      price: product.price,
+                      discountPercent: product.discountPercent,
+                      owned: storeProductOwned(product),
+                      tall: true,
                     ),
                   ),
                 ),

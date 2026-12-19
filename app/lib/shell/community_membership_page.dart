@@ -716,13 +716,16 @@ class _MemberTable extends StatelessWidget {
     return '￥$integer.$cents$sep$suffix';
   }
 
+  /// 福利表用短译：中文显示「福袋/大福袋」，其它语言显示简化直译词条。
+  /// 与猪石购买页的「猪石简」同一口径。
   static String _vinylOf(MemberTier tier) => switch (tier) {
     MemberTier.bronze => '/',
-    _ => '黑胶会员X天',
+    _ => I18n.locale.value == 'zh-hans' ? '福袋' : '福袋简',
   };
 
-  static String _packetOf(MemberTier tier) =>
-      tier == MemberTier.gold ? '月度专属红包' : '/';
+  static String _packetOf(MemberTier tier) => tier == MemberTier.gold
+      ? (I18n.locale.value == 'zh-hans' ? '大福袋' : '大福袋简')
+      : '/';
 }
 
 /// 与购物车结算卡一致的底色与圆角。

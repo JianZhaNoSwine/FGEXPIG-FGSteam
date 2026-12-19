@@ -20,6 +20,9 @@ abstract final class TaskRewardStore {
   /// 当前账号剩余补签卡（511_others_balance.makeup_card）。
   static final ValueNotifier<int> makeupCards = ValueNotifier<int>(0);
 
+  /// 当前最大连续签到天数（含昨日今日，服务端按业务日实时计算）。
+  static final ValueNotifier<int> streakDays = ValueNotifier<int>(0);
+
   static String? _loadedFor;
 
   /// 启动时 / 切号时拉取；同账号不重复请求。
@@ -31,14 +34,16 @@ abstract final class TaskRewardStore {
       signins.value = <DateTime, int>{};
       logs.value = <Map<String, dynamic>>[];
       makeupCards.value = 0;
+      streakDays.value = 0;
       return;
     }
     if (_loadedFor == uid) return;
-    final cardsResult = await _rpc('my_makeup_cards', <String, Object?>{
+    await refreshMakeupCards();
+    final streakResult = await _rpc('my_streak', <String, Object?>{
       'p_token': token,
     });
-    if (cardsResult != null && cardsResult['ok'] == true) {
-      makeupCards.value = _asInt(cardsResult['count']);
+    if (streakResult != null && streakResult['ok'] == true) {
+      streakDays.value = _asInt(streakResult['streak']);
     }
     final result = await _rpc('my_coin_rewards', <String, Object?>{
       'p_token': token,
@@ -125,9 +130,34 @@ abstract final class TaskRewardStore {
           ...logs.value,
         ];
       }
+      await refreshStreak();
       await CurrencyStore.load();
     }
     return result;
+  }
+
+  /// 无条件刷新补签卡余额：邮件领取附件、猪片商店兑换补签卡等外部发放后调用。
+  /// 与 load() 的账号去重不同，这里每次都向服务端取真实值，避免数量不更新。
+  static Future<void> refreshMakeupCards() async {
+    final token = AuthStore.token;
+    if (token == null || token.isEmpty) return;
+    final result = await _rpc('my_makeup_cards', <String, Object?>{
+      'p_token': token,
+    });
+    if (result != null && result['ok'] == true) {
+      makeupCards.value = _asInt(result['count']);
+    }
+  }
+
+  /// 刷新连签天数：进入任务页、签到/补签后调用。
+  /// 服务端按业务日实时计算，「今天过了才归 0」的宽限也由此反映。
+  static Future<void> refreshStreak() async {
+    final token = AuthStore.token;
+    if (token == null || token.isEmpty) return;
+    final result = await _rpc('my_streak', <String, Object?>{'p_token': token});
+    if (result != null && result['ok'] == true) {
+      streakDays.value = _asInt(result['streak']);
+    }
   }
 
   /// `signin-<user_id>-YYYY-MM-DD` → 业务日期。
@@ -159,6 +189,7 @@ abstract final class TaskRewardStore {
           date: _asInt(result['amount']),
         };
       }
+      await refreshStreak();
       await CurrencyStore.load();
     }
     return result;

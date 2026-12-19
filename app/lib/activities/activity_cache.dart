@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 
+import '../theme/image_decode.dart';
+
 /// 非数据类媒体（壁纸、logo、音乐、头像、表情、广告素材）的唯一读取入口。
 ///
 /// 本地缓存 `%APPDATA%\FGSteam` 命中时优先读文件；缓存尚未下载完成时临时
@@ -120,10 +122,10 @@ abstract final class ActivityCache {
   /// 本地缓存优先；未下载完成时临时读云端，完全无法解析时留透明占位。
   static ImageProvider provider(String url) {
     final file = existing(url);
-    if (file != null) return FileImage(file);
+    if (file != null) return FgImageDecode.file(file);
     final remote = _remoteCandidates(url);
     if (remote.isEmpty) return _transparent;
-    return NetworkImage(remote.first);
+    return FgImageDecode.cap(NetworkImage(remote.first));
   }
 
   /// 同一 URL 反复构建时复用 provider，避免每次 rebuild 都同步探测磁盘。

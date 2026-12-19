@@ -8,6 +8,7 @@ import '../i18n/i18n.dart';
 import '../activities/store_banner_store.dart';
 import '../theme/fg_ui.dart';
 import '../theme/grid.dart';
+import '../theme/image_decode.dart';
 import '../theme/palette.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
@@ -104,7 +105,7 @@ class _ActivityBannerState extends State<_ActivityBanner> {
       return;
     }
     _color = fl.ColorScheme.fromImageProvider(
-      provider: FileImage(file),
+      provider: FgImageDecode.file(file),
       brightness: fl.Brightness.dark,
     ).then<Color?>((scheme) => scheme.primary).catchError((Object _) => null);
   }
@@ -270,7 +271,7 @@ class _FallbackImage extends StatelessWidget {
       );
     }
     return Image(
-      image: FileImage(file),
+      image: FgImageDecode.file(file),
       fit: fit,
       filterQuality: FilterQuality.medium,
     );

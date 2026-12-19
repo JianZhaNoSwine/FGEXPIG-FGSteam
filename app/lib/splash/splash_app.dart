@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../theme/fg_ui.dart';
+import '../theme/image_decode.dart';
 
 import 'package:video_player/video_player.dart';
 import 'package:window_manager/legacy.dart';
@@ -19,6 +20,7 @@ import '../activities/activity_store.dart';
 import '../activities/fortune_store.dart';
 import '../app.dart';
 import '../help/changelog_store.dart';
+import '../help/image_preloader.dart';
 import '../help/update_flow.dart';
 import '../theme/palette.dart';
 import '../theme/typography.dart';
@@ -98,7 +100,12 @@ class _StartupRootState extends State<StartupRoot>
     // 壁纸全在本地缓存，首帧后再扫描并预解码，避免开屏视频结束后
     // 幻灯片才现解码导致黑屏等待。
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _prepareWallpapers();
+      if (mounted) {
+        _prepareWallpapers();
+        // 首帧后并行预热全部静态图片（壁纸/logo/ui/插件预览），
+        // 进入任意页面直接命中 imageCache，不再出现加载等待。
+        ImagePreloader.warmAll(context).catchError((Object _) {});
+      }
     });
     _runOpening();
   }
@@ -188,7 +195,7 @@ class _StartupRootState extends State<StartupRoot>
           _cachedWallpapers.add(file.path);
           // 先把本地壁纸解码进 imageCache，菜单第一帧就能直接绘制。
           try {
-            await precacheImage(FileImage(file), context);
+            await precacheImage(FgImageDecode.file(file), context);
           } catch (_) {}
         }
       } catch (_) {}
@@ -206,10 +213,7 @@ class _StartupRootState extends State<StartupRoot>
     final file = ActivityCache.existing(wallpaper);
     if (file != null) {
       try {
-        await precacheImage(
-          ResizeImage(FileImage(file), width: 1600, height: 1000),
-          context,
-        );
+        await precacheImage(FgImageDecode.file(file), context);
       } catch (_) {}
     }
     if (!mounted) return;
@@ -217,7 +221,7 @@ class _StartupRootState extends State<StartupRoot>
       final logo = ActivityCache.existing(ActivityCatalog.logo(id));
       if (logo == null) continue;
       try {
-        await precacheImage(FileImage(logo), context);
+        await precacheImage(FgImageDecode.file(logo), context);
       } catch (_) {}
     }
   }
@@ -810,7 +814,7 @@ class _OpeningMenuState extends State<OpeningMenu>
     if (url == null) return;
     final file = File(url);
     if (!file.existsSync()) return;
-    precacheImage(FileImage(file), context).catchError((Object _) {});
+    precacheImage(FgImageDecode.file(file), context).catchError((Object _) {});
   }
 
   @override
@@ -949,7 +953,7 @@ class _SlideLayer extends StatelessWidget {
                 );
               },
               child: Image(
-                image: FileImage(File(spec.url)),
+                image: FgImageDecode.file(File(spec.url)),
                 fit: BoxFit.cover,
                 width: size.width,
                 height: size.height,

@@ -20,6 +20,7 @@ import 'community_currency_page.dart';
 import 'community_home_page.dart';
 import 'community_leaderboard_page.dart';
 import 'community_membership_page.dart';
+import 'community_pian_shop_page.dart';
 import 'community_task_page.dart';
 import 'community_ticket_page.dart';
 import 'glass_button.dart' show kPinkGlassSettings, kWhiteGlassSettings;
@@ -203,12 +204,18 @@ class CommunityCard extends StatefulWidget {
   static const double rowItemHeight = FgGrid.cell * 1.2;
 
   /// 顶栏指示器文案：顺序固定，选中粉色文字 + 粉色下划线。
-  static const List<String> pageLabels = <String>['社区首页', '排行榜', '任务与奖励'];
+  static const List<String> pageLabels = <String>[
+    '社区首页',
+    '排行榜',
+    '任务与奖励',
+    '猪片商店',
+  ];
 
   /// 页签与右侧圆钮对应的页面标识。
   static const String membershipPage = '会员与成长';
   static const String pigPurchasePage = '猪石购买';
   static const String taskPage = '任务与奖励';
+  static const String pianShopPage = '猪片商店';
   static const String addPage = '添加';
 
   /// 点顶栏「社区」胶囊（已在社区页）时回到社区首页。
@@ -362,7 +369,10 @@ class _CommunityCardState extends State<CommunityCard> {
                           fadeTop: false,
                           fadeBottom: false,
                           child: _selectedPage == CommunityCard.pageLabels.first
-                              ? CommunityHomePage(controller: _homeScroll)
+                              ? CommunityHomePage(
+                                controller: _homeScroll,
+                                hideBackground: hideBackground,
+                              )
                               : _selectedPage == '排行榜'
                               // 不能写成 const：父级重建时 const 实例相同，
                               // updateChild 会直接跳过更新，页面会停留在旧语言。
@@ -373,6 +383,8 @@ class _CommunityCardState extends State<CommunityCard> {
                               ? CommunityCurrencyPage()
                               : _selectedPage == CommunityCard.taskPage
                               ? CommunityTaskPage()
+                              : _selectedPage == CommunityCard.pianShopPage
+                              ? CommunityPianShopPage()
                               : _selectedPage == CommunityCard.addPage
                               ? CommunityTicketPage()
                               : const SizedBox.expand(),

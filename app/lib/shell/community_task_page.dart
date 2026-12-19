@@ -119,6 +119,8 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
   void initState() {
     super.initState();
     TaskRewardStore.load();
+    // 每次进入任务页重算连签天数：宽限「今天过了才归 0」需按当日重新反映。
+    TaskRewardStore.refreshStreak();
     MemberStore.load();
     // 展开态需显示全部范围内动态，加载全部后再由收起态 take(3) 限制显示。
     DynamicStore.loadLatest();
@@ -411,7 +413,8 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
           expanded: expanded,
           onToggle: () => _toggleExpanded(0),
           content: expanded
-              ? _expandedContent(rows, rowHeight, columnWidth)
+              ? _expandedContent(rows, rowHeight, columnWidth,
+                showStreak: true)
               : _taskRows(rows, rowHeight),
         );
       },
@@ -952,8 +955,9 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
   Widget _expandedContent(
     List<Widget> rows,
     double rowHeight,
-    double columnWidth,
-  ) => Column(
+    double columnWidth, {
+    bool showStreak = false,
+  }) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Expanded(child: _taskColumns(rows, rowHeight, columnWidth)),
@@ -961,7 +965,10 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
       // 右侧补 (1 格标题 + 1 间距) 的 padding 后，Center 会左移半个标题宽度。
       Padding(
         padding: const EdgeInsets.only(right: FgGrid.cell + FgSpacing.gap),
-        child: SizedBox(height: FgGrid.cell, child: const _MakeupCurrency()),
+        child: SizedBox(
+          height: FgGrid.cell,
+          child: _MakeupCurrency(showStreak: showStreak),
+        ),
       ),
     ],
   );
@@ -1212,7 +1219,10 @@ class _MakeupHoverAreaState extends State<_MakeupHoverArea> {
 /// 展开卡底部货币区：1 格高，补签卡图标高度 1 格，右侧小字号计数垂直居中。
 /// 图标与计数之间 0.25 格，与邮箱附件的图标+数字间距完全一致。
 class _MakeupCurrency extends StatefulWidget {
-  const _MakeupCurrency();
+  const _MakeupCurrency({this.showStreak = false});
+
+  /// 仅签到卡展开时在补签卡行右对齐显示「最近连续签到天数」。
+  final bool showStreak;
 
   @override
   State<_MakeupCurrency> createState() => _MakeupCurrencyState();
@@ -1234,32 +1244,56 @@ class _MakeupCurrencyState extends State<_MakeupCurrency> {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
     valueListenable: TaskRewardStore.makeupCards,
-    builder: (context, count, _) => Center(
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
+    builder: (context, count, _) => ValueListenableBuilder<int>(
+      valueListenable: TaskRewardStore.streakDays,
+      builder: (context, streak, _) => Stack(
+        alignment: Alignment.center,
         children: [
-          SizedBox(
-            width: FgGrid.cell,
-            height: FgGrid.cell,
-            child: _path == null
-                ? _placeholder()
-                : Image.file(
-                  File(_path),
+          Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(
                   width: FgGrid.cell,
                   height: FgGrid.cell,
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.high,
-                  gaplessPlayback: true,
-                  errorBuilder: (_, _, _) => _placeholder(),
+                  child: _path == null
+                      ? _placeholder()
+                      : Image.file(
+                        File(_path),
+                        width: FgGrid.cell,
+                        height: FgGrid.cell,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                        gaplessPlayback: true,
+                        errorBuilder: (_, _, _) => _placeholder(),
+                      ),
                 ),
+                const SizedBox(width: FgGrid.cell / 4),
+                Text(
+                  '$count',
+                  translate: false,
+                  style: FgText.regular(
+                    fontSize: FgType.small,
+                    color: Palette.text,
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(width: FgGrid.cell / 4),
-          Text(
-            '$count',
-            translate: false,
-            style: FgText.regular(fontSize: FgType.small, color: Palette.text),
-          ),
+          if (widget.showStreak)
+            Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                I18n.tr('最近连续签到天数：$streak'),
+                translate: false,
+                maxLines: 1,
+                style: FgText.regular(
+                  fontSize: FgType.small,
+                  color: Palette.muted,
+                ),
+              ),
+            ),
         ],
       ),
     ),

@@ -129,8 +129,8 @@ abstract final class MessageStore {
     }
     if (hasAttachment) {
       unawaited(CurrencyStore.load());
-      // 附件可能含补签卡，同步刷新任务页显示的补签卡余额。
-      unawaited(TaskRewardStore.load());
+      // 附件可能含补签卡：load() 按账号去重会早退，必须无条件刷新余额。
+      unawaited(TaskRewardStore.refreshMakeupCards());
       // 标题为「奖励已领取」，正文是邮件标题（云端数据，不参与翻译）。
       AppToasts.show(
         '奖励已领取',

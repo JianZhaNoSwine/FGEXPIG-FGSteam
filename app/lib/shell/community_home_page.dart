@@ -16,6 +16,7 @@ import '../net/static_cache.dart';
 import '../theme/fade_edge.dart';
 import '../theme/fg_ui.dart';
 import '../theme/grid.dart';
+import '../theme/image_decode.dart';
 import '../theme/motion.dart';
 import '../theme/palette.dart';
 import '../theme/scroll_behavior.dart';
@@ -530,7 +531,11 @@ const Map<String, String> _kCategoryInitials = <String, String>{
 /// 底部居中排列四个圆角胶囊——半年日期区间 / 活动 / 分类 / 资源名。
 /// 前三个可点开上拉选择框。
 class CommunityHomePage extends StatefulWidget {
-  const CommunityHomePage({super.key, required this.controller});
+  const CommunityHomePage({
+    super.key,
+    required this.controller,
+    this.hideBackground = false,
+  });
 
   static Future<void> loadPictures() => CommunityPictureStore.load();
 
@@ -541,6 +546,9 @@ class CommunityHomePage extends StatefulWidget {
 
   /// 外层持有并负责释放；保留以兼容外壳调用。
   final FgScrollController controller;
+
+  /// 好友卡收起时社区外卡背景透明；放大看图时图片底也须透明，避免多出一层背景。
+  final bool hideBackground;
 
   @override
   State<CommunityHomePage> createState() => _CommunityHomePageState();
@@ -1002,7 +1010,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(_tileRadius),
             image: DecorationImage(
-              image: FileImage(picture.file),
+              image: FgImageDecode.file(picture.file),
               fit: BoxFit.cover,
             ),
           ),
@@ -1025,12 +1033,15 @@ class _CommunityHomePageState extends State<CommunityHomePage>
         // 滚轮缩放/切图每帧只重建 Transform，不再新建 Image.file provider 与
         // ColoredBox/SizedBox，避免解码抖动（看图卡顿的性能根因）。
         final imageLayer = ColoredBox(
-          color: const Color(0xFF464649),
+          // 收起态外卡背景已透明，放大图底也透明，不再多出一层深色背景。
+          color: widget.hideBackground
+              ? Colors.transparent
+              : const Color(0xFF464649),
           child: SizedBox(
             width: area.width,
             height: area.height,
-            child: Image.file(
-              picture.file,
+            child: Image(
+              image: FgImageDecode.file(picture.file),
               fit: BoxFit.contain,
               gaplessPlayback: true,
             ),
@@ -1308,7 +1319,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
     }
     _runFlight(
       seq: seq,
-      image: FileImage(picture.file),
+      image: FgImageDecode.file(picture.file),
       from: from,
       to: _containRect(_imageArea(stage), picture),
       stage: stage,
@@ -1344,7 +1355,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
     _removeFlight();
     // 先用与查看态末帧一致的静态画面接住，避免先闪回网格。
     _flightEntry = _insertFlight(
-      image: FileImage(picture.file),
+      image: FgImageDecode.file(picture.file),
       from: from,
       to: from,
       stage: stage,
@@ -1378,7 +1389,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
         }
         _runFlight(
           seq: seq,
-          image: FileImage(picture.file),
+          image: FgImageDecode.file(picture.file),
           from: from,
           to: target,
           stage: stage,

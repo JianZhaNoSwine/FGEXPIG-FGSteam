@@ -15,10 +15,12 @@ import '../account/chat_store.dart';
 import '../account/cart_store.dart';
 import '../account/dock_collection_store.dart';
 import '../account/friend_store.dart';
+import '../account/member_store.dart';
 import '../account/presence_store.dart';
 import '../account/login_page.dart';
 import '../account/wishlist_store.dart';
 import '../account/message_store.dart';
+import '../account/plugin_store.dart';
 import '../activities/activity_asset_store.dart';
 import '../activities/activity_catalog.dart';
 import '../activities/activity_music.dart';
@@ -31,9 +33,11 @@ import '../activities/map_hot_store.dart';
 import '../activities/map_store.dart';
 import '../activities/map_stats_store.dart';
 import '../activities/news_store.dart';
+import '../activities/pian_shop_store.dart';
 import '../activities/schedule_store.dart';
 import '../activities/store_banner_store.dart';
 import '../activities/store_carousel_store.dart';
+import '../activities/task_reward_store.dart';
 import '../activities/trophy_store.dart';
 import '../currency/currency_store.dart';
 import '../develop/develop_menu.dart';
@@ -66,6 +70,7 @@ import 'glass_button.dart';
 import 'level_bar.dart';
 import 'plugin_card.dart';
 import 'community_card.dart';
+import 'community_home_page.dart';
 import 'top_bar.dart';
 import 'top_capsule_band.dart';
 import 'news_island.dart';
@@ -244,6 +249,11 @@ class _AppShellState extends State<AppShell>
         ),
       ),
     );
+    // 猪片商店目录：同步落盘缓存首帧即用，后台静默刷新，进入页面零等待。
+    PianShopStore.warmupFromDisk();
+    PianShopStore.warmup();
+    // 任务与奖励页动态帖：本地 news.txt 预热，进入页面直接命中，无等待。
+    DynamicStore.loadLatest();
     // 货币余额：先出本地缓存，再按登录令牌拉真实数据；失败不影响界面。
     CurrencyStore.load();
     DockCollectionStore.load();
@@ -264,7 +274,15 @@ class _AppShellState extends State<AppShell>
     // 商店横幅：广告表 + 日程优先级，和库存活动数据独立加载。
     StoreBannerStore.load();
     // 轮播数据在启动时就拉取，进入商店页时图片已就绪，不必等云端往返。
-    StoreCarouselStore.load();
+    // 商店 7 页（首页/热销/折扣/日历/愿望单/购物车/搜索）与库存 1 页的数据源
+    // 全部在此预热：轮播、热销、横幅、购物车、愿望单、地图、地图统计、社区图片。
+    unawaited(StoreCarouselStore.load().then((_) {
+      if (mounted) CommunityHomePage.loadPictures();
+    }));
+    // 社区 7 页：排行榜两榜（发言/资产）预热；社区首页图片由轮播回包后触发。
+    CommunityLeaderboardStore.load();
+    // 插件 2 页（插件首页/小游戏）：清单元数据预热，进入即命中本地索引。
+    PluginStore.load();
     // 登录态变化（登录/切号/退出）后立刻刷新余额。
     AuthStore.state.addListener(_onAuthChanged);
     // 音乐作用域在下拉菜单中改变时立即生效，无需重启或切页。
@@ -405,6 +423,10 @@ class _AppShellState extends State<AppShell>
     // 切换账号后称号列表属于旧账号，直接回到好友列表。
     FriendCard.closeTitles();
     CurrencyStore.load();
+    // 任务与奖励页：登录态就绪即预热签到/补签卡/奖励日志与会员档位，
+    // 两者按账号去重，进入页面不再等 RPC 往返。
+    TaskRewardStore.load();
+    MemberStore.load();
     // 合集是异步拉取的：拉完必须重置活动下标并重建整壳，否则只有底栏刻度
     // 跟着新账号变，壁纸/音乐/四张卡还停在旧账号的活动上。
     unawaited(_reloadAccountContent(++_accountLoadGeneration, accountChanged));
