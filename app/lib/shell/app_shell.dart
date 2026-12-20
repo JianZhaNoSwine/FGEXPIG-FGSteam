@@ -32,6 +32,7 @@ import '../activities/fortune_store.dart';
 import '../activities/map_hot_store.dart';
 import '../activities/map_store.dart';
 import '../activities/map_stats_store.dart';
+import '../activities/news_bundle_store.dart';
 import '../activities/news_store.dart';
 import '../activities/pian_shop_store.dart';
 import '../activities/schedule_store.dart';
@@ -253,6 +254,9 @@ class _AppShellState extends State<AppShell>
     PianShopStore.warmupFromDisk();
     PianShopStore.warmup();
     // 任务与奖励页动态帖：本地 news.txt 预热，进入页面直接命中，无等待。
+    // news.txt 被缓存下载器更新后会 reload 并自增 revision，这里监听后
+    // 自动重拉动态帖/发言榜，无需重启或从不开界面。
+    NewsBundleStore.revision.addListener(_onNewsRevision);
     DynamicStore.loadLatest();
     // 货币余额：先出本地缓存，再按登录令牌拉真实数据；失败不影响界面。
     CurrencyStore.load();
@@ -391,6 +395,7 @@ class _AppShellState extends State<AppShell>
       _windowChannel.setMethodCallHandler(null);
     }
     ActivityStore.revision.removeListener(_onActivitiesChanged);
+    NewsBundleStore.revision.removeListener(_onNewsRevision);
     AuthStore.state.removeListener(_onAuthChanged);
     LocalSettings.musicGlobal.removeListener(_syncMusic);
     StoreBannerStore.current.removeListener(_syncMusic);
@@ -524,6 +529,16 @@ class _AppShellState extends State<AppShell>
     if (widget.active) {
       _syncMusic();
     }
+  }
+
+  /// news.txt 被缓存下载器更新并 reload 后触发：重拉依赖本地帖子的三个
+  /// 数据源，令动态卡/评论/发言榜在当前会话内立即刷新，无需重启 App。
+  void _onNewsRevision() {
+    if (!mounted) return;
+    unawaited(DynamicStore.loadLatest());
+    unawaited(CommunityLeaderboardStore.load());
+    final activityId = _currentActivityId;
+    if (activityId.isNotEmpty) unawaited(DynamicStore.load(activityId));
   }
 
   Future<void> _toggleMaximize() async {

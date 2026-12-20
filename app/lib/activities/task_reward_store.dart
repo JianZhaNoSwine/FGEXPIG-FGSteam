@@ -2,6 +2,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../account/auth_store.dart';
+import '../account/member_store.dart';
 import '../currency/currency_store.dart';
 import '../help/app_time.dart';
 import '../net/api_client.dart';
@@ -191,6 +192,9 @@ abstract final class TaskRewardStore {
       }
       await refreshStreak();
       await CurrencyStore.load();
+      // 会员档位/签到天数/游玩局数来自 351 表的 my_member RPC，签到后必须
+      // 无条件重拉，否则任务页第 5 张「升级」卡的签到天数停在旧值。
+      await MemberStore.refreshStats();
     }
     return result;
   }

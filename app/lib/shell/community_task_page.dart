@@ -41,11 +41,14 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
 
   /// 任务条范围（含边界项及其更新的项）：
   /// 签到从 2026-12-07 起（旧签到记录已清理）；
-  /// 评论从「开催决定 -Resolve-」起；游玩/测评从「生日快乐」起。
-  /// 范围内不设显示上限，展开态显示全部。
+  /// 评论从「开催决定 -Resolve-」起；测评从「生日快乐」起；
+  /// 游玩从「布鲁克森庄园事件重解版」起。
+  /// 范围内不设显示上限，展开态显示全部；起点不存在时该卡不显示，
+  /// 不回退成显示范围外全部数据。
   static final DateTime _signinStart = DateTime.utc(2026, 12, 7);
   static const String _commentStartTitle = '开催决定 -Resolve-';
   static const String _activityStartName = '生日快乐';
+  static const String _playStartName = '布鲁克森庄园事件重解版';
 
   /// 展开态多列横滚：固定每列 10 条，行间距 0.2 格。
   /// 行高/列宽都不固定：沿用收起态任务条的实际尺寸（由网格几何算出），
@@ -441,7 +444,7 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
               (p) => p.title == _commentStartTitle,
             );
             final ranged = startIndex < 0
-                ? posts
+                ? <DynamicItem>[]
                 : posts.take(startIndex + 1).toList();
             // 收起取前 3，展开取范围内全部。
             final rows = <Widget>[
@@ -594,6 +597,8 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
     required int gameAmount,
     required int dlcAmount,
     required String emptyText,
+    required String startName,
+    required bool useDateBoundary,
     required bool expanded,
     required double bodyHeight,
     required double rowHeight,
@@ -623,14 +628,30 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
                   return release != null && !release.isAfter(now);
                 }).toList()
                   ..sort((a, b) => b.releaseDate.compareTo(a.releaseDate));
-            // released 已是日期降序（最新在前）。范围从「生日快乐」起，
-            // 含该项及比它更新的项；同日在本体之前的 DLC 保留，本体排在其后故不含。
+            // released 已是日期降序（最新在前）。
+            // 游玩卡按 [startName] 的「发行日期」为边界：取发行日期 >= 该日的
+            // 所有活动（含同日本体与 DLC，不受排序位置影响）。
+            // 测评卡按名称位置截取：含该项及比它更新的项。
+            // 起点不存在时一律返回空列表（该卡不显示），不回退成显示全部数据。
             final startIndex = released.indexWhere(
-              (p) => p.name == _activityStartName,
+              (p) => p.name == startName,
             );
-            final ranged = startIndex < 0
-                ? released
-                : released.take(startIndex + 1).toList();
+            List<StoreProduct> ranged;
+            if (startIndex < 0) {
+              ranged = <StoreProduct>[];
+            } else if (useDateBoundary) {
+              final boundary = AppTime.parseBusinessDate(
+                released[startIndex].releaseDate,
+              );
+              ranged = boundary == null
+                  ? <StoreProduct>[]
+                  : released.where((p) {
+                      final date = AppTime.parseBusinessDate(p.releaseDate);
+                      return date != null && !date.isBefore(boundary);
+                    }).toList();
+            } else {
+              ranged = released.take(startIndex + 1).toList();
+            }
             // 收起取前 3，展开取范围内全部。
             final selected = expanded ? ranged : ranged.take(3);
             final rows = <Widget>[
@@ -676,6 +697,8 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
     gameAmount: _launchReward,
     dlcAmount: _launchDlcReward,
     emptyText: '暂无首发数据',
+    startName: _playStartName,
+    useDateBoundary: true,
     expanded: expanded,
     bodyHeight: bodyHeight,
     rowHeight: rowHeight,
@@ -695,6 +718,8 @@ class _CommunityTaskPageState extends State<CommunityTaskPage> {
     gameAmount: _reviewReward,
     dlcAmount: _reviewReward,
     emptyText: '暂无评测数据',
+    startName: _activityStartName,
+    useDateBoundary: false,
     expanded: expanded,
     bodyHeight: bodyHeight,
     rowHeight: rowHeight,

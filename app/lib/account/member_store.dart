@@ -121,8 +121,7 @@ abstract final class MemberStore {
   /// 启动时 / 切号时读取；同账号不重复请求。
   static Future<void> load() async {
     final uid = AuthStore.currentUserId;
-    final token = AuthStore.token;
-    if (uid == null || uid.isEmpty || token == null || token.isEmpty) {
+    if (uid == null || uid.isEmpty) {
       _loadedFor = null;
       expiresAt.value = null;
       currentTier.value = null;
@@ -131,6 +130,21 @@ abstract final class MemberStore {
       return;
     }
     if (_loadedFor == uid) return;
+    await _fetch(uid);
+  }
+
+  /// 签到/游玩后强制刷新会员统计（签到天数、游玩局数、档位与到期）。
+  /// 与 load() 共用同一 RPC 与赋值，但不走 _loadedFor 去重，避免早退导致
+  /// 任务页第 5 张「升级」卡的签到天数停在旧值。
+  static Future<void> refreshStats() async {
+    final uid = AuthStore.currentUserId;
+    if (uid == null || uid.isEmpty) return;
+    await _fetch(uid);
+  }
+
+  static Future<void> _fetch(String uid) async {
+    final token = AuthStore.token;
+    if (token == null || token.isEmpty) return;
     final result = await _rpc('my_member', <String, Object?>{'p_token': token});
     if (result == null || result['ok'] != true) {
       AppToasts.showDataFailure('会员信息');

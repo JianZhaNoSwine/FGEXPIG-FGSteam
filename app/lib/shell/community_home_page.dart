@@ -582,6 +582,12 @@ class _CommunityHomePageState extends State<CommunityHomePage>
   Offset _offsetFrom = Offset.zero;
   Offset _offsetTo = Offset.zero;
 
+  /// 放大图与飞行遮罩共用的底色：收起态外卡背景透明时也保持透明，
+  /// 避免动画期间出现深色底、放大完成才消失的前后不一致。
+  Color get _imageBackdropColor => widget.hideBackground
+      ? Colors.transparent
+      : const Color(0xFF464649);
+
   /// 左右滑动切图：横向位移驱动图片平滑滑出/滑入。
   final ValueNotifier<double> _slideX = ValueNotifier<double>(0);
   late final AnimationController _switchCtrl = AnimationController(
@@ -608,6 +614,11 @@ class _CommunityHomePageState extends State<CommunityHomePage>
   /// 正在打开/关闭飞行中。此期间忽略新的点击，杜绝静态接住层被覆盖后残留
   /// 带 AbsorbPointer 的 OverlayEntry 吞掉整屏点击。
   bool _viewBusy = false;
+
+  /// 飞行期间底层网格的透明度：打开 1→0（其他图片淡出），关闭 0→1。
+  /// 让「其他图片淡出」由网格自身完成，Overlay 遮罩保持透明，收起态才不会
+  /// 多出深色背景块；展开态网格淡出后自然露出外卡底色，效果不变。
+  final ValueNotifier<double> _gridFade = ValueNotifier<double>(1);
 
   Offset _dragOrigin = Offset.zero;
   Offset _dragOffsetOrigin = Offset.zero;
@@ -670,6 +681,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
     _zoomCtrl.dispose();
     _switchCtrl.dispose();
     _slideX.dispose();
+    _gridFade.dispose();
     _gridScroll.dispose();
     super.dispose();
   }
@@ -794,7 +806,14 @@ class _CommunityHomePageState extends State<CommunityHomePage>
               child: SizedBox.expand(
                 key: _stageKey,
                 child: picture == null
-                    ? _grid(visible)
+                    ? ValueListenableBuilder<double>(
+                        valueListenable: _gridFade,
+                        builder: (context, fade, child) => Opacity(
+                          opacity: fade,
+                          child: child,
+                        ),
+                        child: _grid(visible),
+                      )
                     : _fullscreen(visible, fullIndex!),
               ),
             ),
@@ -1034,9 +1053,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
         // ColoredBox/SizedBox，避免解码抖动（看图卡顿的性能根因）。
         final imageLayer = ColoredBox(
           // 收起态外卡背景已透明，放大图底也透明，不再多出一层深色背景。
-          color: widget.hideBackground
-              ? Colors.transparent
-              : const Color(0xFF464649),
+          color: _imageBackdropColor,
           child: SizedBox(
             width: area.width,
             height: area.height,
@@ -1415,16 +1432,28 @@ class _CommunityHomePageState extends State<CommunityHomePage>
       duration: FgMotion.of(420),
     );
     _flightCtrl = controller;
+    final curved = CurvedAnimation(
+      parent: controller,
+      curve: Curves.easeInOutCubic,
+    );
+    // 底层网格随飞行淡出/淡入：打开 geometry 0→1 时网格 1→0，关闭反之。
+    // 让「其他图片淡出」由网格自身完成，Overlay 遮罩保持透明，收起态才不会
+    // 多出深色背景块；展开态网格淡出后露出外卡底色，视觉与之前一致。
+    void syncGridFade() {
+      final t = curved.value;
+      final geometry = opening ? t : 1 - t;
+      _gridFade.value = 1 - geometry;
+    }
+
+    curved.addListener(syncGridFade);
+    syncGridFade();
     _flightEntry = _insertFlight(
       image: image,
       from: from,
       to: to,
       stage: stage,
       opening: opening,
-      animation: CurvedAnimation(
-        parent: controller,
-        curve: Curves.easeInOutCubic,
-      ),
+      animation: curved,
     );
     controller.forward().then((_) {
       // 只有仍是当前这一代飞行才收尾；否则新飞行已被 _removeFlight 接手，
@@ -1467,38 +1496,12 @@ class _CommunityHomePageState extends State<CommunityHomePage>
                 final geometry = opening ? t : 1 - t;
                 // 圆角→直角平滑过渡：缩略图 _tileRadius 圆角，大图为直角。
                 final radius = _tileRadius * (1 - geometry);
-                // 被点卡片的原位矩形：打开为起点，关闭为终点。
-                final thumbRect = opening ? from : to;
-                // 原位遮罩在前 12% 行程内快速到位：移动一开始就看不到原位置的
-                // 卡片，位移才看得出来；关闭时对称地在最后 12% 才淡出。
-                final originMask = Curves.easeOut.transform(
-                  (geometry / 0.12).clamp(0.0, 1.0),
-                );
                 return Stack(
                   fit: StackFit.expand,
                   children: [
-                    // 整块图片区遮罩（不含底部价签）：随行程平滑淡入淡出，
-                    // 其余图片同步淡出/淡入。颜色取社区大卡片背景。
-                    // 向外扩 1px 覆盖边界半像素缝，避免最右侧残留竖线。
-                    Positioned.fromRect(
-                      rect: stage.inflate(1),
-                      child: Opacity(
-                        opacity: geometry,
-                        child: const ColoredBox(color: Color(0xFF464649)),
-                      ),
-                    ),
-                    // 原位遮罩：覆盖被点卡片，快速隐去，体现"卡片飞走"。
-                    // 同样外扩 1px 并沿用卡片圆角，盖住缩略图的白色边框。
-                    Positioned.fromRect(
-                      rect: thumbRect.inflate(1),
-                      child: Opacity(
-                        opacity: originMask,
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(_tileRadius),
-                          child: const ColoredBox(color: Color(0xFF464649)),
-                        ),
-                      ),
-                    ),
+                    // 底层网格已随飞行自行淡出（见 _gridFade），"其他图片淡出"
+                    // 由网格自身完成，不再需要不透明遮罩覆盖。此前用 0xFF464649
+                    // 遮罩盖住网格，在收起态（外卡透明）会多出一块深色背景。
                     Positioned.fromRect(
                       rect: rect,
                       child: ClipRRect(

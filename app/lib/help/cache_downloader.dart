@@ -9,6 +9,7 @@ import '../account/auth_store.dart';
 import '../activities/activity_asset_store.dart';
 import '../activities/activity_cache.dart';
 import '../activities/activity_catalog.dart';
+import '../activities/news_bundle_store.dart';
 import '../shell/wallpaper_video.dart';
 
 /// 下载进度。顶栏只用它画一条极简进度条。
@@ -273,7 +274,14 @@ abstract final class CacheDownloader {
         if (file.path.isEmpty || file.url.isEmpty) continue;
         // 访客只取白名单；非访客资源一律留到登录后补下，已缓存的不删除。
         if (!full && !_guestVisible(file.path)) continue;
-        if (hashes[file.path] == file.sha256) continue;
+        // 状态清单哈希命中通常意味着无需动作。但 news.txt / events/*.js
+        // 这类文件用户/工具可能就地编辑（如改完 news.txt 未重生成清单），
+        // 磁盘内容与状态清单不符时若直接跳过，就永远不会自愈。对这些文件
+        // 强制纳入 pending，由 worker 的 _localMatches 做磁盘实测：一致则
+        // 仅校验不下载，不符则重新下载，收尾时回写正确哈希。
+        if (hashes[file.path] == file.sha256 && !_needsDiskVerify(file.path)) {
+          continue;
+        }
         pending.add(file);
       }
 
@@ -368,6 +376,12 @@ abstract final class CacheDownloader {
               final eventName = _eventNameFromPath(file.path);
               if (eventName.isNotEmpty) ActivityAssetStore.invalidate(eventName);
             }
+            // news.txt 落盘后强制重读：NewsBundleStore 首次 load 后 _loaded 常驻，
+            // 旧实现仅靠重启才生效，导致动态/评论永远停在旧内容。reload 会自增
+            // revision，监听方（AppShell）据此刷新动态帖与发言榜。
+            if (saved && _isNewsFile(file.path)) {
+              unawaited(NewsBundleStore.reload());
+            }
           } catch (_) {
             // 单文件失败不影响其余并发任务，下次启动会重试。
           }
@@ -443,6 +457,22 @@ abstract final class CacheDownloader {
   static bool _isWallpaperVideo(String path) {
     final lower = path.replaceAll('\\', '/').toLowerCase();
     return lower.startsWith('wallpaper/') && lower.endsWith('.mp4');
+  }
+
+  /// `resources/<活动名>/news.txt` 判定：与访客白名单口径一致。
+  static bool _isNewsFile(String path) {
+    final parts = path.replaceAll('\\', '/').split('/');
+    return parts.length == 3 &&
+        parts.first.toLowerCase() == 'resources' &&
+        parts.last == 'news.txt';
+  }
+
+  /// 可能被就地编辑、需要每次启动实测磁盘内容的文件：各活动 news.txt 与
+  /// events 配置 js。其余媒体文件一旦缓存几乎不变，无需重复校验。
+  static bool _needsDiskVerify(String path) {
+    final lower = path.replaceAll('\\', '/').toLowerCase();
+    if (_isNewsFile(path)) return true;
+    return lower.startsWith('events/') && lower.endsWith('.js');
   }
 
   /// `events/<活动名>.js|webp` → 活动名；其余路径返回空串。
