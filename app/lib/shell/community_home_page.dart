@@ -620,6 +620,13 @@ class _CommunityHomePageState extends State<CommunityHomePage>
   /// 多出深色背景块；展开态网格淡出后自然露出外卡底色，效果不变。
   final ValueNotifier<double> _gridFade = ValueNotifier<double>(1);
 
+  /// 放大态下切换日期/活动/分类时网格的淡入：不走一镜到底，放大图直接移除，
+  /// 网格从 0 淡入到 1，避免残留 _gridFade=0 导致图片消失、界面空白。
+  late final AnimationController _filterFadeCtrl = AnimationController(
+    vsync: this,
+    duration: FgMotion.of(240),
+  );
+
   Offset _dragOrigin = Offset.zero;
   Offset _dragOffsetOrigin = Offset.zero;
   bool? _dragHorizontal;
@@ -634,6 +641,9 @@ class _CommunityHomePageState extends State<CommunityHomePage>
   void initState() {
     super.initState();
     CommunityHomePage.resetRevision.addListener(_reset);
+    _filterFadeCtrl.addListener(() {
+      _gridFade.value = Curves.easeOutCubic.transform(_filterFadeCtrl.value);
+    });
     _zoomCtrl.addListener(() {
       final t = Curves.easeOutCubic.transform(_zoomCtrl.value);
       _transform.value = _ViewTransform(
@@ -680,10 +690,36 @@ class _CommunityHomePageState extends State<CommunityHomePage>
     _removeSelector();
     _zoomCtrl.dispose();
     _switchCtrl.dispose();
+    _filterFadeCtrl.dispose();
     _slideX.dispose();
     _gridFade.dispose();
     _gridScroll.dispose();
     super.dispose();
+  }
+
+  /// 放大态下切换日期区间/活动/资源分类：立即回到对应网格视图。
+  /// 放大图直接移除（无需一镜到底），网格从 0 淡入到 1；彻底清理飞行/缩放/
+  /// 切图状态，避免残留 Overlay 吞点击或 _gridFade 停在 0 导致图片消失。
+  void _exitFullscreenForFilter() {
+    if (_fullscreenIndex == null) return;
+    _flightSeq++; // 作废可能仍在进行的飞行与两级 postFrame 回调
+    _viewBusy = false;
+    _removeFlight();
+    _removeSelector();
+    _zoomCtrl.reset();
+    _switchCtrl.reset();
+    _slideX.value = 0;
+    _pendingIndex = null;
+    _switchApplied = false;
+    _gridFade.value = 0;
+    _filterFadeCtrl
+      ..reset()
+      ..forward(from: 0);
+    setState(() {
+      _fullscreenIndex = null;
+      _openedIndex = null;
+      _transform.value = const _ViewTransform(1, Offset.zero);
+    });
   }
 
   void _reset() {
@@ -694,6 +730,8 @@ class _CommunityHomePageState extends State<CommunityHomePage>
     _removeSelector();
     _zoomCtrl.reset();
     _switchCtrl.reset();
+    _filterFadeCtrl.reset();
+    _gridFade.value = 1;
     _slideX.value = 0;
     _pendingIndex = null;
     _switchApplied = false;
@@ -711,6 +749,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
 
   void _selectRange(String key) {
     if (_rangeKey == key) return;
+    _exitFullscreenForFilter();
     setState(() {
       _rangeKey = key;
       _activityId = null;
@@ -723,6 +762,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
 
   void _selectActivity(String id) {
     if (_activityId == id) return;
+    _exitFullscreenForFilter();
     setState(() {
       _activityId = id;
       _category = null;
@@ -734,6 +774,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
 
   void _selectCategory(String category) {
     if (_category == category) return;
+    _exitFullscreenForFilter();
     setState(() {
       _category = category;
       _fullscreenIndex = null;
@@ -1058,7 +1099,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
             width: area.width,
             height: area.height,
             child: Image(
-              image: FgImageDecode.file(picture.file),
+              image: FgImageDecode.original(picture.file),
               fit: BoxFit.contain,
               gaplessPlayback: true,
             ),
@@ -1336,7 +1377,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
     }
     _runFlight(
       seq: seq,
-      image: FgImageDecode.file(picture.file),
+      image: FgImageDecode.original(picture.file),
       from: from,
       to: _containRect(_imageArea(stage), picture),
       stage: stage,
@@ -1372,7 +1413,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
     _removeFlight();
     // 先用与查看态末帧一致的静态画面接住，避免先闪回网格。
     _flightEntry = _insertFlight(
-      image: FgImageDecode.file(picture.file),
+      image: FgImageDecode.original(picture.file),
       from: from,
       to: from,
       stage: stage,
@@ -1406,7 +1447,7 @@ class _CommunityHomePageState extends State<CommunityHomePage>
         }
         _runFlight(
           seq: seq,
-          image: FgImageDecode.file(picture.file),
+          image: FgImageDecode.original(picture.file),
           from: from,
           to: target,
           stage: stage,

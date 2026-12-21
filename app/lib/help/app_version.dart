@@ -9,7 +9,7 @@ import 'element_names.dart';
 /// 内部版号使用 14 位构建时间戳，保证单调递增并供自动更新比较。
 abstract final class AppVersion {
   /// 当前内部版号（构建时间戳）。
-  static const String code = '20261220130334';
+  static const String code = '20261221141556';
 
   /// 当前版本对应的元素原子序数（铁 = 26，后勤补给）。
   static const int elementNumber = 26;
@@ -24,7 +24,7 @@ abstract final class AppVersion {
   static const String publishDate = '未发布（开发构建）';
 
   /// 最近一次版本更新时间。
-  static const String updateDate = '2026-1220-1303';
+  static const String updateDate = '2026-1221-1415';
 
   /// 更新检查接口。
   static const String updateUrl = 'https://fgexpig.cc/app-update.json';

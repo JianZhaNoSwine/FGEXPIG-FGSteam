@@ -147,6 +147,7 @@ begin
            (round(base.stock_yuan * 100)::bigint
             + base.title_level * 100
             + base.coin * 0.5
+            + base.zhupian::numeric / 2000
             + base.stone) as score
       from base
   )

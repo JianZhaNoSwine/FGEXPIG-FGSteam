@@ -756,6 +756,9 @@ class _StoreCardState extends State<StoreCard>
   /// 愿望单/购物车为空骨架。
   List<Widget> _buildScrollContent(double viewportHeight) {
     final children = <Widget>[];
+    // 与 build() 同一口径：只有收起态且非最大化才隐藏外卡背景。
+    // 折扣大卡据此切换价签补色。
+    final hideBackground = widget.collapsed && !widget.maximized;
     if (_selectedPage == StoreCard.pageLabels.first) {
       children.add(
         ValueListenableBuilder<StoreBanner?>(
@@ -809,7 +812,10 @@ class _StoreCardState extends State<StoreCard>
     if (_selectedPage == StoreCard.pageLabels[2]) {
       // 折扣与活动：所有打折游戏，前 5 名竖版折扣卡（2+3），其余普通卡。
       // 折扣页自身已在最后一行下方保留 1 间距，外层不再重复追加。
-      children.add(StoreDiscountPage(onOpenDetail: _openDetail));
+      children.add(StoreDiscountPage(
+        onOpenDetail: _openDetail,
+        hideBackground: hideBackground,
+      ));
     }
     if (_selectedPage == StoreCard.pageLabels[3]) {
       // 个人日历：左半边 3 个月日历（固定不滚）、右半边未发行活动（独立滚动）。

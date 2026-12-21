@@ -46,15 +46,17 @@ if ($Mode -eq 'release') {
     if ([string]::IsNullOrEmpty($stamped) -or $stamped -eq $dart) {
         throw "Unable to stamp AppVersion.code in $dartVersionFile"
     }
-    $beforeUpdate = $stamped
-    $stamped = [regex]::Replace(
-        $stamped,
-        "(static const String updateDate = ')[^']*(';)",
-        ('${1}' + $updateDate + '${2}')
-    )
-    if ($stamped -eq $beforeUpdate) {
+    $updateDatePattern = "(static const String updateDate = ')[^']*(';)"
+    # 同一分钟内重复构建时，updateDate（分钟精度）与文件现值本就相同，
+    # 替换前后一致是正常的；只要字段确实匹配到，就视为 stamp 成功。
+    if (-not [regex]::IsMatch($stamped, $updateDatePattern)) {
         throw "Unable to stamp AppVersion.updateDate in $dartVersionFile"
     }
+    $stamped = [regex]::Replace(
+        $stamped,
+        $updateDatePattern,
+        ('${1}' + $updateDate + '${2}')
+    )
     [System.IO.File]::WriteAllText($dartVersionFile, $stamped, $utf8NoBom)
     Write-Host "=== Stamped internal version $versionStamp / update date $updateDate ==="
 }

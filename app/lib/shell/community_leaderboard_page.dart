@@ -67,9 +67,10 @@ const _commentSegments = <_SegmentSpec>[
   _SegmentSpec('stickerScore', _blue),
 ];
 const _wealthSegments = <_SegmentSpec>[
-  _SegmentSpec('stockScore', _pink),
-  _SegmentSpec('worthScore', _yellow),
-  _SegmentSpec('coinScore', _green),
+  // 库存与身价积分合并为一项（库存×100 + 身价×100），粉色。
+  _SegmentSpec('assetScore', _pink),
+  _SegmentSpec('coinScore', _yellow),
+  _SegmentSpec('zhupianScore', _green),
   _SegmentSpec('stoneScore', _blue),
 ];
 
@@ -452,13 +453,12 @@ class _LeaderRow extends StatelessWidget {
                   }
                   if (used < 10) return const SizedBox.shrink();
 
-                  // 段宽规整，保证每段都能呈现可见的渐变：
+                  // 段宽规整，保证每段都可见：
                   //  1) 极短段（<minVisible 像素）直接忽略，不参与拼接；
                   //  2) 太短段补足到 targetMin，缺口从最宽的段依次挤占，
                   //     总宽 used 不变，条长仍随总积分单调递减。
                   const minVisible = 3.0; // 极短阈值（像素）
-                  const minWorkable = 14.0; // 每段至少这么宽才看得出渐变
-                  const minBlend = 3.0; // 过渡带半宽下限（像素）
+                  const minWorkable = 14.0; // 每段至少这么宽才看得出颜色
 
                   for (var i = 0; i < widths.length; i++) {
                     if (widths[i] < minVisible) widths[i] = 0;
@@ -503,50 +503,11 @@ class _LeaderRow extends StatelessWidget {
                           .take(active.length - 1)
                           .fold<double>(0, (sum, i) => sum + widths[i]);
 
-                  // 拼接处用渐变过渡：把整条作为一个 LinearGradient，
-                  // 每段按其 share 占一个色带；每两段交界处插入一段过渡区间，
-                  // 让相邻颜色平滑衔接，而不是硬切边。首尾保留完整纯色。
-                  final stops = <double>[];
-                  final colors = <Color>[];
-                  double acc = 0;
-                  var lastIndex = -1; // 上一个有效（宽度>0）段的索引。
-                  for (final i in active) {
-                    final w = widths[i];
-                    final start = acc / used;
-                    final color = segments[i].color;
-
-                    if (lastIndex < 0) {
-                      // 第一段：从条头起就是纯色。
-                      colors.add(color);
-                      stops.add(start);
-                    } else {
-                      // 过渡带半宽：相邻较小段的 25%，并夹到
-                      // [minBlend, 较小段*35%]，保证既可见又不吞掉纯色核心。
-                      final adj = math.min(widths[lastIndex], w);
-                      final blend = math.min(
-                        math.max(adj * 0.25, minBlend),
-                        adj * 0.35,
-                      );
-                      final blendStart = ((acc - blend) / used)
-                          .clamp(0.0, 1.0)
-                          .toDouble();
-                      final blendEnd =
-                          ((acc + blend) / used).clamp(0.0, 1.0).toDouble();
-                      // 上一段保持纯色到过渡起点，再渐变到本段颜色。
-                      colors.add(segments[lastIndex].color);
-                      stops.add(blendStart);
-                      colors.add(color);
-                      stops.add(blendEnd);
-                    }
-                    acc += w;
-                    lastIndex = i;
-                  }
-                  // 最后一段延伸到条尾保持纯色。
-                  if (lastIndex >= 0) {
-                    colors.add(segments[lastIndex].color);
-                    stops.add(1.0);
-                  }
-
+                  // 整条是任务条本来的灰色（Palette.chatWhiteGlass，与任务卡
+                  // 横条底色一致），各段同色硬拼接，段间无白线。
+                  // 只在底部 1/3 叠加一层渐变（不独占区域，仍叠在灰底上）：
+                  // 从下往上，各自颜色不透明 → 透明，透明端露出灰底，
+                  // 拼接处平滑、无白线。渐变区高度固定 1/3，与内容无关。
                   // Positioned 给的是紧约束：SizedBox 直接放进来会被撑满，
                   // 圆角裁在透明区、右端仍是直角；Align 才会传松约束给子级。
                   // 圆角沿用原来的小圆角 4，不做胶囊。
@@ -558,18 +519,54 @@ class _LeaderRow extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(4),
                         clipBehavior: Clip.antiAlias,
-                        child: colors.isEmpty
-                            ? const SizedBox.shrink()
-                            : DecoratedBox(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.centerLeft,
-                                    end: Alignment.centerRight,
-                                    colors: colors,
-                                    stops: stops,
+                        child: Stack(
+                          children: [
+                            // 整条灰色铺底只铺一层（任务条色）。段内不再各铺
+                            // 灰底——否则段宽浮点拼接时相邻段抗锯齿重叠处灰底
+                            // 叠加两次（半透明叠两次更亮），形成白线。
+                            Positioned.fill(
+                              child: ColoredBox(color: Palette.chatWhiteGlass),
+                            ),
+                            // 各段只画底部 1/3 渐变层：从下往上，各自颜色
+                            // 不透明 → 透明。段边界无论重叠或留缝，露出的都是
+                            // 同一层灰底，颜色一致、无白线。
+                            Row(
+                              children: [
+                                for (final i in active)
+                                  SizedBox(
+                                    width: widths[i],
+                                    height: box.maxHeight,
+                                    child: Stack(
+                                      children: [
+                                        Positioned(
+                                          left: 0,
+                                          right: 0,
+                                          bottom: 0,
+                                          height: box.maxHeight / 3,
+                                          child: DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                begin: Alignment.bottomCenter,
+                                                end: Alignment.topCenter,
+                                                colors: [
+                                                  Color(
+                                                    (segments[i].color.value &
+                                                            0x00FFFFFF) |
+                                                        0xFF000000,
+                                                  ),
+                                                  segments[i].color.withAlpha(0),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );

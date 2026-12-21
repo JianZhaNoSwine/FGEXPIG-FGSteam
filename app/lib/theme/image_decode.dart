@@ -22,4 +22,8 @@ abstract final class FgImageDecode {
   );
 
   static ImageProvider file(File file) => cap(FileImage(file));
+
+  /// 原始分辨率解码：不套 1920×1080 上限。用于放大查看大图，确保按图片
+  /// 原始像素显示（网格缩略图仍用 [file] 走上限以省内存）。
+  static ImageProvider original(File file) => FileImage(file);
 }

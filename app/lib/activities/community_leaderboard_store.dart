@@ -24,7 +24,7 @@ class LeaderboardRow {
   /// 悬停时展示的明细数值：地图榜 plays/likes/dislikes/likeRate/likeRatio，
   /// 发言榜 zh/en/punct/sticker，资产榜 stock/worth/coin/zhupian/stone。
   /// 在显示层按当前语言组装文案；value 是仅用于排序的内部积分。
-  /// 资产榜猪片（zhupian）只显示、不计积分，也没有色块。
+  /// 资产榜猪片（zhupian）参与积分（/2000）并有绿色色块。
   final Map<String, num> stats;
 }
 
@@ -89,8 +89,8 @@ abstract final class CommunityLeaderboardStore {
 
   /// 富豪资产榜：只读 RPC 返回真实库存价值、称号等级总和（折算身价）、
   /// 猪币/猪片/猪石。fgexpig007 已在服务端排除。服务端按积分降序；
-  /// 积分 = 库存×100 + 称号等级总和×100 + 猪币×0.5 + 猪石，仅作内部排序。
-  /// 猪片只随行返回供显示，不计积分。
+  /// 积分 = (库存×100 + 身价×100) + 猪币/2 + 猪片/2000 + 猪石。
+  /// 库存与身价合并为一项积分（粉色），三项货币分别黄/绿/蓝。
   static Future<void> _loadWealth() async {
     final data = await _rpc('wealth_leaderboard');
     if (data is! List) return;
@@ -119,10 +119,12 @@ abstract final class CommunityLeaderboardStore {
           'coin': number('coin'),
           'zhupian': number('zhupian'),
           'stone': number('stone'),
-          'stockScore': (number('stock_yuan') * 100).round(),
-          'worthScore': number('title_level') * 100,
-          // 1 猪币 = 0.5 分：色块宽度与服务端积分口径一致。
+          // 库存与身价合并为一项积分（粉色段）：库存×100 + 身价×100。
+          'assetScore': (number('stock_yuan') * 100).round() +
+              number('title_level') * 100,
+          // 猪币/2、猪片/2000、猪石：色块宽度与服务端积分口径一致。
           'coinScore': number('coin') * 0.5,
+          'zhupianScore': number('zhupian') / 2000,
           'stoneScore': number('stone'),
         },
       ));

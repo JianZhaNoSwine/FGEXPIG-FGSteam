@@ -291,3 +291,20 @@ select a.user_id,
     where m.recipient = a.user_id
       and m.title = '后勤补给版本第二部分更新奖励'
  );
+
+-- 2026-12-21 定向邮件：白日梦预购奖励（10 人，立即发放，带附件）。
+-- 附件：398 猪石（gift_stone=398，其余 NULL）；按 nickname 列表选收件人。
+-- 按标题 + 收件人判重，重复执行不会重复发放。
+insert into public."541_others_message"
+  (recipient, title, content, gift_stone, created_at)
+select a.user_id,
+       '白日梦预购奖励',
+       '感谢预购白日梦，您的预购奖励现已发放。',
+       398, now()
+  from "011_core_accounts" a
+ where a.nickname in ('掉线','脆','火锅','咖啡豆','yin','白玉汤','miss','炸鸡','躺豆人','猪')
+   and not exists (
+     select 1 from public."541_others_message" m
+      where m.recipient = a.user_id
+        and m.title = '白日梦预购奖励'
+   );

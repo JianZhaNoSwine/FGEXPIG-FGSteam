@@ -21,9 +21,17 @@ import 'store_product_grid.dart'
 /// 未进大卡的游戏与 DLC 按同一排序规则混排，并沿用普通横向活动卡片。
 /// 同一行卡片按满行固定列宽，卡片之间统一 1 间距。
 class StoreDiscountPage extends StatelessWidget {
-  const StoreDiscountPage({super.key, required this.onOpenDetail});
+  const StoreDiscountPage({
+    super.key,
+    required this.onOpenDetail,
+    this.hideBackground = false,
+  });
 
   final StoreDetailOpened onOpenDetail;
+
+  /// 好友卡收起态：商店卡背景透明，大卡价签补色需切换为另一套不透明色，
+  /// 与透明底（透出壁纸）下卡片视觉一致。
+  final bool hideBackground;
 
   /// 小窗 23 格、大窗 32 格；普通卡片行沿用首页的 28 格列数阈值。
   static const double _threeColumnThreshold = FgGrid.cell * 28;
@@ -98,6 +106,7 @@ class StoreDiscountPage extends StatelessWidget {
                                   ? _DiscountCard(
                                       product: row[i],
                                       onOpenDetail: onOpenDetail,
+                                      hideBackground: hideBackground,
                                     )
                                   : StoreProductCard(
                                       product: row[i],
@@ -152,10 +161,18 @@ class StoreDiscountPage extends StatelessWidget {
 
 /// 竖版折扣卡：图片占满上半部且右下角悬浮高价签，下方 1 行左侧名称。
 class _DiscountCard extends StatefulWidget {
-  const _DiscountCard({required this.product, required this.onOpenDetail});
+  const _DiscountCard({
+    required this.product,
+    required this.onOpenDetail,
+    this.hideBackground = false,
+  });
 
   final StoreProduct product;
   final StoreDetailOpened onOpenDetail;
+
+  /// 好友卡收起态：商店卡背景透明，卡片实际底色变为「半透明白叠应用底」，
+  /// 价签补色需换用另一套等效不透明色，与卡片保持一致。
+  final bool hideBackground;
 
   @override
   State<_DiscountCard> createState() => _DiscountCardState();
@@ -185,6 +202,19 @@ class _DiscountCardState extends State<_DiscountCard> {
   /// 非中文语言不再切换成 englishName，否则日文卡片会显示英文活动名。
   static String _name(StoreProduct product) =>
       product.name.isNotEmpty ? product.name : product.englishName;
+
+  /// 价签补色：用不透明色盖住底图，与当前态下卡片实际底色逐像素一致。
+  /// 展开态：卡片底 0xFF464649 叠白 → 常态 0xFF747477 / hover 0xFF909092。
+  /// 收起态：卡片底透明（玻璃叠应用底 0xFF18181C）→ 常态 0xFF525255 /
+  /// hover 0xFF747477。友卡收起时必须用后一套，否则补色比卡片亮一截。
+  Color get _tagBackdrop {
+    if (widget.hideBackground) {
+      return _hovered
+          ? const Color(0xFF747477)
+          : const Color(0xFF525255);
+    }
+    return _hovered ? const Color(0xFF909092) : const Color(0xFF747477);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -257,12 +287,10 @@ class _DiscountCardState extends State<_DiscountCard> {
                   curve: Curves.easeOutCubic,
                   padding: const EdgeInsets.all(FgSpacing.gap),
                   decoration: BoxDecoration(
-                    // 与卡片背景逐像素一致的叠色结果：卡片底色 0xFF464649 上
-                    // 常态叠 0x40FFFFFF = 0xFF747477，hover 叠 0x66FFFFFF =
-                    // 0xFF909092。用不透明等效色，hover 亮度一致且不透底图。
-                    color: _hovered
-                        ? const Color(0xFF909092)
-                        : const Color(0xFF747477),
+                    // 与当前态下卡片背景逐像素一致的不透明等效色，hover 同步
+                    // 亮度且不透底图。展开态用 0xFF747477/0xFF909092，收起态
+                    // 卡片底透明，改用 0xFF525255/0xFF747477（见 _tagBackdrop）。
+                    color: _tagBackdrop,
                     borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(StoreCardRadius.value),
                       bottomRight: Radius.circular(StoreCardRadius.value),
