@@ -55,23 +55,6 @@ class NewsPost {
 /// txt 采用旧客户端格式：时间行 + 标题 + `---` + 正文 + `---` + 层级评论
 /// （Tab / 4 空格表示一级缩进），空行分段。客户端不联网，文件缺失即为空数据。
 abstract final class NewsBundleStore {
-  /// 活动顺序与旧导入脚本一致，用于还原 `231_library_posts.id`。
-  /// 每活动内按 news.txt 的段序号从 1 开始，累计偏移即旧数据库自增 id。
-  static const List<String> activityOrder = <String>[
-    'JFES110',
-    'JFES115',
-    'JFES120',
-    'JFES130',
-    'JFES140',
-    'JFES150',
-    'JFES160',
-    'JFES170',
-    'JFES175',
-    'JFES180',
-    'JFES190',
-    'JFES195',
-  ];
-
   static final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
   static final Map<String, List<NewsPost>> _byActivity =
@@ -83,7 +66,7 @@ abstract final class NewsBundleStore {
   /// 读取并解析全部本地 news.txt；重复调用直接复用缓存。
   static Future<void> load() async {
     if (_loaded) return;
-    final loaded = await compute(_parseAll, activityOrder);
+    final loaded = await compute(_parseAll, null);
     _byActivity.clear();
     _byId.clear();
     _all.clear();
@@ -158,13 +141,29 @@ abstract final class NewsBundleStore {
   }
 
   /// 后台 isolate：解析全部 txt，避免主线程卡顿。
-  static Map<String, List<NewsPost>> _parseAll(List<String> order) {
+  /// 活动列表完全动态发现：扫描缓存 `resources` 下所有含 news.txt 的活动目录，
+  /// 按目录名排序。不写死任何活动，新增活动只要 news.txt 随缓存下载即自动解析。
+  static Map<String, List<NewsPost>> _parseAll(void _) {
     final result = <String, List<NewsPost>>{};
     final root = Platform.environment['APPDATA'];
     if (root == null || root.isEmpty) return result;
     var nextId = 1;
     final timePattern = RegExp(r'^\d{4}/\d{1,2}/\d{1,2}/\d{1,2}:\d{2}$');
-    for (final activityId in order) {
+
+    final resourcesDir = Directory('$root\\FGSteam\\resources');
+    if (!resourcesDir.existsSync()) return result;
+    final activityIds = <String>[];
+    for (final entity in resourcesDir.listSync(followLinks: false)) {
+      if (entity is! Directory) continue;
+      final name = entity.path.split(RegExp(r'[\\/]')).last;
+      if (name.isEmpty || activityIds.contains(name)) continue;
+      if (File('${entity.path}\\news.txt').existsSync()) {
+        activityIds.add(name);
+      }
+    }
+    activityIds.sort();
+
+    for (final activityId in activityIds) {
       final file = File('$root\\FGSteam\\resources\\$activityId\\news.txt');
       String text;
       try {
