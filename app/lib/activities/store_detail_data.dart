@@ -67,6 +67,9 @@ abstract final class StoreDetailData {
   /// 活动是否已推出：发行日期已过或就是今天。无法解析（如「已公告」）视为未推出。
   static final ValueNotifier<bool> isReleased = ValueNotifier<bool>(true);
 
+  /// 发行日期（UTC 业务日），历史价格折线图起点用它取下界。
+  static final ValueNotifier<DateTime?> releaseDate = ValueNotifier<DateTime?>(null);
+
   static final ValueNotifier<List<ReviewItem>> reviews =
       ValueNotifier<List<ReviewItem>>(const <ReviewItem>[]);
 
@@ -80,6 +83,7 @@ abstract final class StoreDetailData {
     purchases.value = const <PurchaseItem>[];
     dlcs.value = const <PurchaseItem>[];
     isReleased.value = true;
+    releaseDate.value = null;
     reviews.value = const <ReviewItem>[];
     try {
       final spec = await ApiClient.config();
@@ -144,6 +148,7 @@ abstract final class StoreDetailData {
         name.value = '${first['name'] ?? ''}';
         englishName.value = '${first['english_name'] ?? ''}';
         final release = _parseRelease('${first['release_date'] ?? ''}');
+        releaseDate.value = release;
         final today = AppTime.businessDay();
         // 无法解析日期（如「已公告」）一律按未推出处理。
         isReleased.value = release != null && !release.isAfter(today);

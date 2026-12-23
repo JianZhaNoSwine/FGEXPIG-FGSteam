@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.news_translate]
 verify_jwt = false
+
+[functions.news_fetch]
+verify_jwt = false

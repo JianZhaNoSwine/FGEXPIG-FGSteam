@@ -8,7 +8,6 @@ import 'package:flutter/painting.dart'
 
 import '../account/auth_store.dart';
 import '../i18n/i18n.dart';
-import '../local_settings.dart';
 import '../net/api_client.dart';
 import '../theme/image_decode.dart';
 
@@ -54,33 +53,15 @@ class NewsItem {
   String get displayBody => _useChinese && bodyZh.isNotEmpty ? bodyZh : body;
 }
 
-class _ParsedNews {
-  const _ParsedNews(this.title, this.body, this.imageName);
-
-  final String title;
-  final String body;
-  final String? imageName;
-}
-
-/// Fandom 新闻池：只读云端 542_others_news；采集由本类在后台接力完成。
+/// Fandom 新闻池：客户端只读云端 542_others_news。
 ///
-/// 北京时间 01:00 / 13:00 各一次，经 MediaWiki API 读取
-/// Template:Gamedescription 的 wikitext，解析「Latest News」段落、换取图片直链，
-/// 再经 news_translate 翻译成中文，连同原文经 news_upsert RPC 写回云端。
-/// 任何账号打开客户端都可触发采集，upsert 幂等，不会重复堆行。
+/// 抓取与翻译完全由服务端 Edge Function `news_fetch` 承担，
+/// 由 pg_cron 在北京时间 01:00 / 13:00（UTC 17:00 / 05:00）定时执行，
+/// 不依赖客户端在线。客户端仅负责读取展示与标记已读。
 abstract final class NewsStore {
-  static const String _wikiApi =
-      'https://fallguysultimateknockout.fandom.com/api.php';
-  static const String _wikiPage =
-      'https://fallguysultimateknockout.fandom.com/wiki/'
-      'Fall_Guys:_Ultimate_Knockout_Wiki';
-
   static final ValueNotifier<List<NewsItem>> items =
       ValueNotifier<List<NewsItem>>(const <NewsItem>[]);
 
-  static bool _started = false;
-  static bool _working = false;
-  static Timer? _timer;
   static String _key = '';
   static List<String> _bases = const <String>[];
 
@@ -155,8 +136,6 @@ abstract final class NewsStore {
     );
   }
 
-  /// 新闻数据一律只读云端 542_others_news，不再有本地 news.json。
-  ///
   /// 此目录仅用于配图 webp 缓存（已纳入高级缓存，为全用户下载）；
   /// 数据库只存图片 URL，图片本体仍需从本地缓存或网络读取，故保留。
   static String? get cacheDir {
@@ -215,50 +194,9 @@ abstract final class NewsStore {
     return null;
   }
 
-  /// 启动后台接力；重复调用只生效一次。
-  ///
-  /// 只从云端读取展示，绝不在此触发抓取。抓取（含 LLM 翻译，消耗 token）
-  /// 只允许由北京时间 01:00 / 13:00 的定时器 [_scheduleNext] 自动执行，
-  /// 任何手动或启动补抓入口都已移除。
+  /// 启动时读取云端新闻；抓取由服务端 pg_cron 定时执行，客户端不触发。
   static void start() {
-    if (_started) return;
-    _started = true;
-    unawaited(_begin());
-  }
-
-  static Future<void> _begin() async {
-    await load();
-    _scheduleNext();
-  }
-
-  /// 北京时间（UTC+8）的 01:00 / 13:00 对应 UTC 前一日 17:00 / 当日 05:00。
-  /// 全程用 UTC 绝对时刻计算，不能用「数值=北京时、标记=UTC」的 DateTime
-  /// 与本地时区构造的 DateTime 相减——那会错位 8 小时得到负 delay，
-  /// 令 Timer 立即反复触发抓取、持续浪费 LLM token。
-  static const List<int> _fetchHoursUtc = <int>[17, 5];
-
-  /// 距离下一个抓取时点的真实时长，恒为正；不依赖客户端时区。
-  static Duration _delayToNextSlot() {
-    final now = DateTime.now().toUtc();
-    DateTime? next;
-    for (final hour in _fetchHoursUtc) {
-      var candidate = DateTime.utc(now.year, now.month, now.day, hour);
-      if (!candidate.isAfter(now)) {
-        candidate = candidate.add(const Duration(days: 1));
-      }
-      if (next == null || candidate.isBefore(next)) next = candidate;
-    }
-    final delay = next!.difference(now);
-    // 兜底：任何浮点/时钟异常都不允许负延迟触发立即抓取。
-    return delay.isNegative ? const Duration(minutes: 1) : delay;
-  }
-
-  /// 一次性定时器：到点抓取后重新排下一个时点，避免相对间隔随时区/重启漂移。
-  static void _scheduleNext() {
-    _timer?.cancel();
-    _timer = Timer(_delayToNextSlot(), () {
-      unawaited(_fetchAndStore().whenComplete(_scheduleNext));
-    });
+    unawaited(load());
   }
 
   /// 读取新闻：只读云端 542_others_news，按 rank 升序（最新在前）。
@@ -311,271 +249,5 @@ abstract final class NewsStore {
     if (spec == null) return;
     _key = spec.$1;
     _bases = spec.$2;
-  }
-
-  /// 抓取一次并写回云端；成功才刷新本地列表与抓取时间戳。
-  /// 私有：仅由 [_scheduleNext] 在北京时间 01:00/13:00 触发，禁止手动调用。
-  static Future<void> _fetchAndStore() async {
-    if (_working) return;
-    _working = true;
-    try {
-      await _ensureConfig();
-      if (_bases.isEmpty || _key.isEmpty) return;
-      final raw = await _getWikitext();
-      if (raw == null || raw.isEmpty) return;
-      final parsed = _parse(raw);
-      if (parsed.isEmpty) return;
-      final imageNames = <String>[];
-      for (final item in parsed) {
-        final name = item.imageName;
-        if (name != null && name.isNotEmpty && !imageNames.contains(name)) {
-          imageNames.add(name);
-        }
-      }
-      final urls = await _imageUrls(imageNames);
-      final stamp = DateTime.now().toUtc().toIso8601String();
-      // 云端已有记录（本次抓取前 load() 已刷新）：id -> 旧条目。
-      // 只有新增或原文变化的条目才送 LLM；未变化的直接复用已有译文，零 token。
-      final existing = <String, NewsItem>{
-        for (final it in items.value) it.id: it,
-      };
-      final rows = <Map<String, dynamic>>[];
-      final toTranslate = <Map<String, dynamic>>[];
-      for (var i = 0; i < parsed.length; i++) {
-        final item = parsed[i];
-        final name = item.imageName;
-        final id = _slug(item.title);
-        final row = <String, dynamic>{
-          'id': id,
-          'title': item.title,
-          'body': item.body,
-          'image_url': name == null ? null : urls[name],
-          'source_url': _wikiPage,
-          'rank': i,
-          'fetched_at': stamp,
-        };
-        final old = existing[id];
-        final unchanged =
-            old != null && old.title == item.title && old.body == item.body;
-        if (unchanged) {
-          // 原文没变：复用云端译文，不调用 LLM。
-          if (old.titleZh.isNotEmpty) row['title_zh'] = old.titleZh;
-          if (old.bodyZh.isNotEmpty) row['body_zh'] = old.bodyZh;
-        } else {
-          // 新增或原文变化：才需要翻译，才消耗 token。
-          toTranslate.add(row);
-        }
-        rows.add(row);
-      }
-      // 仅在自动任务里、确实有新增/变化条目时才调翻译，一次翻译即随 upsert 入库。
-      if (toTranslate.isNotEmpty) {
-        final translated = await _translate(toTranslate);
-        if (translated.isNotEmpty) {
-          for (final row in toTranslate) {
-            final zh = translated['${row['id']}'];
-            if (zh == null) continue;
-            row['title_zh'] = zh.$1;
-            row['body_zh'] = zh.$2;
-          }
-        }
-      }
-      var ok = false;
-      for (final base in _bases) {
-        final result = await ApiClient.postJson(
-          '$base/rest/v1/rpc/news_upsert',
-          <String, dynamic>{'p_items': rows},
-          key: _key,
-        );
-        if (result != null && result['ok'] == true) {
-          ok = true;
-          break;
-        }
-      }
-      if (!ok) return;
-      LocalSettings.noteNewsFetched(stamp);
-      // 只读取数据库：抓取写回云端后重新从云端加载，不落任何本地数据文件。
-      await load();
-    } catch (_) {
-      // 抓取失败保留上一次成功的数据与时间戳，下一轮再试。
-    } finally {
-      _working = false;
-    }
-  }
-
-  /// 调 news_translate Edge Function 批量翻译；返回 id -> (标题译文, 正文译文)。
-  /// 任何失败都返回空 map，调用方据此保留英文原文。
-  static Future<Map<String, (String, String)>> _translate(
-    List<Map<String, dynamic>> rows,
-  ) async {
-    final result = <String, (String, String)>{};
-    if (rows.isEmpty) return result;
-    final payload = <String, dynamic>{
-      'items': rows
-          .map(
-            (r) => <String, dynamic>{
-              'id': '${r['id']}',
-              'title': '${r['title']}',
-              'body': '${r['body']}',
-            },
-          )
-          .toList(growable: false),
-    };
-    for (final base in _bases) {
-      try {
-        final decoded = await ApiClient.postJson(
-          '$base/functions/v1/news_translate',
-          payload,
-          key: _key,
-        );
-        final list = decoded?['items'];
-        if (list is! List) continue;
-        for (final entry in list) {
-          if (entry is! Map<String, dynamic>) continue;
-          final id = '${entry['id'] ?? ''}';
-          if (id.isEmpty) continue;
-          result[id] = (
-            '${entry['title_zh'] ?? ''}',
-            '${entry['body_zh'] ?? ''}',
-          );
-        }
-        if (result.isNotEmpty) break;
-      } catch (_) {
-        // 换下一个 base 重试。
-      }
-    }
-    return result;
-  }
-
-  static String _slug(String title) {
-    final bytes = utf8.encode(title);
-    final buffer = StringBuffer();
-    for (final byte in bytes) {
-      buffer.write(byte.toRadixString(16).padLeft(2, '0'));
-    }
-    return buffer.toString();
-  }
-
-  static Future<String?> _getWikitext() async {
-    final uri = Uri.parse(
-      '$_wikiApi?action=parse&page=${Uri.encodeComponent('Template:Gamedescription')}'
-      '&prop=wikitext&format=json',
-    );
-    final decoded = await _getJson(uri);
-    if (decoded == null) return null;
-    final parse = decoded['parse'];
-    if (parse is! Map<String, dynamic>) return null;
-    final text = parse['wikitext'];
-    if (text is! Map<String, dynamic>) return null;
-    return text['*'] as String?;
-  }
-
-  static Future<Map<String, String>> _imageUrls(List<String> names) async {
-    if (names.isEmpty) return <String, String>{};
-    final titles = names.map((name) => 'File:$name').join('|');
-    final uri = Uri.parse(
-      '$_wikiApi?action=query&titles=${Uri.encodeComponent(titles)}'
-      '&prop=imageinfo&iiprop=url&format=json',
-    );
-    final decoded = await _getJson(uri);
-    final result = <String, String>{};
-    final query = decoded?['query'];
-    if (query is! Map<String, dynamic>) return result;
-    final pages = query['pages'];
-    if (pages is! Map<String, dynamic>) return result;
-    for (final page in pages.values) {
-      if (page is! Map<String, dynamic>) continue;
-      final title = '${page['title'] ?? ''}';
-      if (!title.startsWith('File:')) continue;
-      final name = title.substring(5);
-      final info = page['imageinfo'];
-      if (info is List && info.isNotEmpty && info.first is Map<String, dynamic>) {
-        final url = (info.first as Map<String, dynamic>)['url'];
-        if (url is String && url.isNotEmpty) result[name] = url;
-      }
-    }
-    return result;
-  }
-
-  static Future<Map<String, dynamic>?> _getJson(Uri uri) async {
-    try {
-      final request = await ApiClient.http.getUrl(uri);
-      request.headers.set('User-Agent', 'FGSteam/2.0 (news reader)');
-      request.headers.set('Cache-Control', 'no-cache');
-      final response = await request.close().timeout(const Duration(seconds: 20));
-      if (response.statusCode != 200) return null;
-      final text = await response.transform(utf8.decoder).join();
-      if (text.isEmpty) return null;
-      final decoded = jsonDecode(text);
-      return decoded is Map<String, dynamic> ? decoded : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  /// 解析 wikitext 中 ==Latest News:== 下所有 ===标题=== 段落。
-  static List<_ParsedNews> _parse(String wikitext) {
-    const marker = '==Latest News:==';
-    final at = wikitext.indexOf(marker);
-    if (at < 0) return const <_ParsedNews>[];
-    final section = wikitext.substring(at + marker.length);
-    final titlePattern = RegExp(r'^===\s*(.+?)\s*===\s*$', multiLine: true);
-    final matches = titlePattern.allMatches(section).toList();
-    final result = <_ParsedNews>[];
-    for (var i = 0; i < matches.length; i++) {
-      final match = matches[i];
-      final title = match.group(1)!.trim();
-      final start = match.end;
-      final end = i + 1 < matches.length ? matches[i + 1].start : section.length;
-      var segment = section.substring(start, end).trim();
-      // 下一段二级标题出现时截断，避免把模板尾部说明混进正文。
-      final nextSection = RegExp(r'^==[^=]', multiLine: true).firstMatch(segment);
-      if (nextSection != null) {
-        segment = segment.substring(0, nextSection.start).trim();
-      }
-      if (title.isEmpty) continue;
-      final imageName = RegExp(r'\[\[File:([^\]|]+)').firstMatch(segment)?.group(1)?.trim();
-      final body = _clean(segment);
-      result.add(_ParsedNews(title, body, imageName));
-    }
-    return result;
-  }
-
-  /// wikitext 正文清洗为纯文本：去图片、模板值、链接语法与样式标记。
-  static String _clean(String raw) {
-    var text = raw;
-    text = text.replaceAll(RegExp(r'\[\[File:[^\]]*\]\]'), '');
-    // 带显示文本的链接取显示文本，裸链接取目标名。
-    text = text.replaceAllMapped(
-      RegExp(r'\[\[([^\]|]+)\|([^\]]+)\]\]'),
-      (m) => m.group(2)!.trim(),
-    );
-    text = text.replaceAllMapped(
-      RegExp(r'\[\[([^\]]+)\]\]'),
-      (m) => m.group(1)!.trim(),
-    );
-    text = text.replaceAllMapped(
-      RegExp(r'\[https?://[^\s\]]+\s+([^\]]+)\]'),
-      (m) => m.group(1)!.trim(),
-    );
-    // 已知模板：Date 取参数值；Kudos 图标转成「数值 + 单位」纯文本
-    // （原网页渲染为紫色图标，数据库只存文本，单位词交由翻译链路转中文）。
-    text = text.replaceAllMapped(
-      RegExp(r'\{\{Date\|([^}]+)\}\}', caseSensitive: false),
-      (m) => m.group(1)!.trim(),
-    );
-    text = text.replaceAllMapped(
-      RegExp(r'\{\{Kudos\|([^}]+)\}\}', caseSensitive: false),
-      (m) => '${m.group(1)!.trim()} Kudos',
-    );
-    text = text.replaceAllMapped(
-      RegExp(r'\{\{[^{}|]+\|[^{}]+\}\}'),
-      (m) => m.group(0)!.split('|').last.replaceAll(RegExp(r'\}\}$'), ''),
-    );
-    text = text.replaceAll(RegExp(r'\{\{[^{}]+\}\}'), '');
-    text = text.replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n');
-    text = text.replaceAll(RegExp(r'<[^>]+>'), '');
-    text = text.replaceAll(RegExp(r"'{2,5}"), '');
-    text = text.replaceAll(RegExp(r'\n{3,}'), '\n\n');
-    return text.trim();
   }
 }

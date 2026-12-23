@@ -318,6 +318,7 @@ class StorePriceTag extends StatelessWidget {
     this.tall = false,
     this.cardOverlay = false,
     this.owned = false,
+    this.historyLowLabel,
   });
 
   static const double compactHeight = FgGrid.cell * 0.8;
@@ -343,6 +344,9 @@ class StorePriceTag extends StatelessWidget {
   /// 折扣卡图片上悬浮的高价签专属：不透明灰底（0xFF979799），
   /// 圆角与中央轮播的正常高价签一致（不做直角）；其他调用方保持玻璃圆角样式。
   final bool cardOverlay;
+
+  /// 仅游戏详情页价签传入：在折扣绿块 -XX% 前追加史低标记（新史低/平史低/非史低）。
+  final String? historyLowLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -414,6 +418,10 @@ class StorePriceTag extends StatelessWidget {
           double.tryParse(price.replaceAll(RegExp(r'[^0-9.]'), '')) ?? 0;
       final effective =
           '¥ ${(amount * (1 - discount / 100)).toStringAsFixed(2)}';
+      final low = historyLowLabel;
+      final discountText = (low != null && low.isNotEmpty)
+          ? '$low -$discount\u2009%'
+          : '-$discount\u2009%';
       if (tall) {
         return Container(
           height: tagHeight,
@@ -438,7 +446,7 @@ class StorePriceTag extends StatelessWidget {
                 ),
                 child: Center(
                   child: Text(
-                    '-$discount\u2009%',
+                    discountText,
                     maxLines: 1,
                     marquee: false,
                     style: FgText.regular(
@@ -504,7 +512,7 @@ class StorePriceTag extends StatelessWidget {
               ),
               child: Center(
                 child: Text(
-                  '-$discount\u2009%',
+                  discountText,
                   maxLines: 1,
                   marquee: false,
                   style: FgText.regular(

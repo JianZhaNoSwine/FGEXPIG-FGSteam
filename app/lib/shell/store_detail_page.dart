@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../account/cart_store.dart';
 import '../activities/activity_cache.dart';
 import '../activities/map_store.dart';
+import '../activities/price_history_store.dart';
 import '../activities/activity_catalog.dart';
 import '../activities/award_store.dart';
 import '../activities/store_carousel_store.dart';
@@ -19,6 +22,7 @@ import '../theme/typography.dart';
 import 'dynamic_card.dart' show bodyEmojiSpans;
 import 'glass_button.dart' show kSurfaceGlassSettings;
 import 'level_bar.dart' show friendPresenceDotSize;
+import 'price_history_chart.dart' show PriceHistoryChart;
 import 'store_carousel.dart' show StoreCardRadius;
 import 'store_product_grid.dart' show StorePriceTag;
 
@@ -29,17 +33,23 @@ bool _isDemoVersion(String name) {
   return lower.contains('demo') || name.contains('体验');
 }
 
+/// 体验版不展开历史价格折线图，始终 3 格高。
+double _cardHeightFor(PurchaseItem item, double cardHeight) =>
+    _isDemoVersion(item.versionName) ? FgGrid.cell * 3 : cardHeight;
+
 /// 信息卡标签：逐个走数据名译文，避免整串「恶作剧，解谜」查不到词条。
 String _localizedTags(List<String> tags) {
   final separator = I18n.locale.value == 'zh-hans' ? '，' : ', ';
   return tags.map(I18n.tr).join(separator);
 }
 
-/// 对比表版本表头只留两字母简写：Standard→St / Gold→Go / Supporter→Su。
-/// 先翻译成当前语言再取拉丁字母前两位；中文语言用固定映射兜底。
+/// 对比表版本表头：中文语言直接显示汉字（标准/豪华/黄金…），
+/// 非中文语言才按译文取拉丁字母前两位简写（Standard→St / Gold→Go / Supporter→Su）。
 String _compareHeader(String versionName) {
   final base = versionName.replaceAll(RegExp(r'版$'), '');
+  final locale = I18n.locale.value;
   final translated = I18n.tr(base);
+  if (locale == 'zh-hans' || locale == 'zh-hant') return translated;
   final letters = translated.replaceAll(RegExp(r'[^A-Za-z]'), '');
   if (letters.length >= 2) return letters.substring(0, 2);
   const cjk = <String, String>{
@@ -153,6 +163,34 @@ class _StoreDetailContentState extends State<StoreDetailContent>
   /// 当前展开的测评索引；null 表示右列保持常规多卡列表。
   final ValueNotifier<int?> _expandedReview = ValueNotifier<int?>(null);
 
+  /// 左列商品卡高度（逻辑像素）：3 格 → 6 格（3 格购买内容 + 3 格折线图），
+  /// 由 [_cardHeightCtrl] 驱动，内容层与玻璃层共用同一高度。
+  final ValueNotifier<double> _cardHeight =
+      ValueNotifier<double>(FgGrid.cell * 3);
+
+  late final AnimationController _cardHeightCtrl = AnimationController(
+    vsync: this,
+    duration: FgMotion.of(280),
+    lowerBound: 3,
+    upperBound: 6,
+    value: 3,
+  )..addListener(() {
+      _cardHeight.value = _cardHeightCtrl.value * FgGrid.cell;
+      // 同一帧同步按解析高度写回滚动，避免 post-frame 测量回路造成抖动。
+      final idx = _anchorIndex;
+      if (idx != null && _leftScroll.hasClients) {
+        final target = _anchorTopInContent(idx, _cardHeight.value) -
+            _anchorViewportTop;
+        final pos = _leftScroll.position;
+        final clamped = target.clamp(0.0, pos.maxScrollExtent);
+        if ((clamped - pos.pixels).abs() > 0.5) _leftScroll.jumpTo(clamped);
+      }
+    });
+
+  /// 展开/收起期间锚定的「第一个完整可见卡片」索引及其视口上边界偏移。
+  int? _anchorIndex;
+  double _anchorViewportTop = 0;
+
   /// 展开卡顶部切换器当前选中的评测索引（默认就是被展开的那一条）。
   final ValueNotifier<int> _reviewTab = ValueNotifier<int>(0);
 
@@ -179,6 +217,16 @@ class _StoreDetailContentState extends State<StoreDetailContent>
   @override
   void initState() {
     super.initState();
+    final initCells = PriceHistoryStore.expanded.value ? 6.0 : 3.0;
+    _cardHeightCtrl.value = initCells;
+    _cardHeight.value = initCells * FgGrid.cell;
+    _cardHeightCtrl.addStatusListener((status) {
+      if (status == AnimationStatus.completed ||
+          status == AnimationStatus.dismissed) {
+        _anchorIndex = null;
+      }
+    });
+    PriceHistoryStore.expanded.addListener(_onPriceHistoryToggle);
     _leftScroll.addListener(_onLeftScroll);
     _rightScroll.addListener(_onRightScroll);
     StoreDetailData.load(widget.activityId).then((_) {
@@ -187,6 +235,8 @@ class _StoreDetailContentState extends State<StoreDetailContent>
     AwardStore.load(widget.activityId).then((_) {
       if (mounted) setState(() {});
     });
+    unawaited(PriceHistoryStore.load());
+    unawaited(PriceHistoryStore.loadOwnedDates());
   }
 
   @override
@@ -197,8 +247,89 @@ class _StoreDetailContentState extends State<StoreDetailContent>
     }
   }
 
+  double _cardHeightAt(int index, double cardHeight) {
+    final purchases = StoreDetailData.purchases.value;
+    if (index < purchases.length) {
+      return _cardHeightFor(purchases[index], cardHeight);
+    }
+    final dlcs = StoreDetailData.isReleased.value
+        ? StoreDetailData.dlcs.value
+        : const <PurchaseItem>[];
+    final d = index - purchases.length;
+    if (d >= 0 && d < dlcs.length) return _cardHeightFor(dlcs[d], cardHeight);
+    return FgGrid.cell * 3;
+  }
+
+  /// 第 index 张购买卡顶部距左列内容顶部的距离（解析几何，不依赖布局帧）。
+  double _anchorTopInContent(int index, double cardHeight) {
+    final purchases = StoreDetailData.purchases.value;
+    final dlcs = StoreDetailData.isReleased.value
+        ? StoreDetailData.dlcs.value
+        : const <PurchaseItem>[];
+    final pCount = purchases.length;
+    var top = 0.0;
+    if (index < pCount) {
+      for (var i = 0; i < index; i++) {
+        top += _cardHeightFor(purchases[i], cardHeight) + FgSpacing.gap;
+      }
+      return top;
+    }
+    for (var i = 0; i < pCount; i++) {
+      top += _cardHeightFor(purchases[i], cardHeight);
+      if (i < pCount - 1) top += FgSpacing.gap;
+    }
+    if (dlcs.isNotEmpty) {
+      top += FgGrid.cell; // 版本/DLC 之间的 1 格分割线
+      for (var j = 0; j < index - pCount; j++) {
+        top += _cardHeightFor(dlcs[j], cardHeight) + FgSpacing.gap;
+      }
+    }
+    return top;
+  }
+
+  /// 在高度动画开始前，找出左列第一个完整可见卡片并记录其视口上边界。
+  void _captureAnchor() {
+    _anchorIndex = null;
+    if (!_leftScroll.hasClients) return;
+    final pixels = _leftScroll.position.pixels;
+    final viewportHeight = _leftScroll.position.viewportDimension;
+    const eps = 0.5;
+    final h = _cardHeight.value;
+    final count = StoreDetailData.purchases.value.length +
+        (StoreDetailData.isReleased.value ? StoreDetailData.dlcs.value.length : 0);
+    for (var i = 0; i < count; i++) {
+      final top = _anchorTopInContent(i, h) - pixels;
+      if (top >= -eps && top + _cardHeightAt(i, h) <= viewportHeight + eps) {
+        _anchorIndex = i;
+        _anchorViewportTop = top;
+        return;
+      }
+    }
+    for (var i = 0; i < count; i++) {
+      final top = _anchorTopInContent(i, h) - pixels;
+      if (top + _cardHeightAt(i, h) > 0) {
+        _anchorIndex = i;
+        _anchorViewportTop = top;
+        return;
+      }
+    }
+  }
+
+  @override
+  void _onPriceHistoryToggle() {
+    _captureAnchor();
+    _cardHeightCtrl.duration = FgMotion.of(280);
+    _cardHeightCtrl.animateTo(
+      PriceHistoryStore.expanded.value ? 6 : 3,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   @override
   void dispose() {
+    PriceHistoryStore.expanded.removeListener(_onPriceHistoryToggle);
+    _cardHeightCtrl.dispose();
+    _cardHeight.dispose();
     _leftScroll.removeListener(_onLeftScroll);
     _rightScroll.removeListener(_onRightScroll);
     _leftScroll.dispose();
@@ -316,16 +447,22 @@ class _StoreDetailContentState extends State<StoreDetailContent>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: _layeredColumn(
-                contentController: _leftScroll,
-                glassController: _leftGlassScroll,
-                glassContent: _leftGlassContent(),
-                contentContent: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _PurchaseList(emptyHeight: emptyHeight),
-                    const SizedBox(height: FgSpacing.gap),
-                  ],
+              child: ValueListenableBuilder<double>(
+                valueListenable: _cardHeight,
+                builder: (context, cardHeight, _) => _layeredColumn(
+                  contentController: _leftScroll,
+                  glassController: _leftGlassScroll,
+                  glassContent: _leftGlassContent(cardHeight: cardHeight),
+                  contentContent: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _PurchaseList(
+                        emptyHeight: emptyHeight,
+                        cardHeight: cardHeight,
+                      ),
+                      const SizedBox(height: FgSpacing.gap),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -435,7 +572,8 @@ class _StoreDetailContentState extends State<StoreDetailContent>
   );
 
   /// 左列玻璃层：卡片本体与内容层逐项相同，只把内容透明化以撑出相同高度。
-  Widget _leftGlassContent() => ValueListenableBuilder<List<PurchaseItem>>(
+  Widget _leftGlassContent({required double cardHeight}) =>
+      ValueListenableBuilder<List<PurchaseItem>>(
     valueListenable: StoreDetailData.purchases,
     builder: (context, purchases, _) =>
         ValueListenableBuilder<List<PurchaseItem>>(
@@ -449,13 +587,19 @@ class _StoreDetailContentState extends State<StoreDetailContent>
                 children: [
                   for (var i = 0; i < purchases.length; i++) ...[
                     if (i > 0) const SizedBox(height: FgSpacing.gap),
-                    _GlassPurchaseCard(item: purchases[i]),
+                    _GlassPurchaseCard(
+                      item: purchases[i],
+                      cardHeight: _cardHeightFor(purchases[i], cardHeight),
+                    ),
                   ],
                   if (visibleDlcs.isNotEmpty) ...[
                     const _PurchaseDivider(glassOnly: true),
                     for (var i = 0; i < visibleDlcs.length; i++) ...[
                       if (i > 0) const SizedBox(height: FgSpacing.gap),
-                      _GlassPurchaseCard(item: visibleDlcs[i]),
+                      _GlassPurchaseCard(
+                        item: visibleDlcs[i],
+                        cardHeight: _cardHeightFor(visibleDlcs[i], cardHeight),
+                      ),
                     ],
                   ],
                   if (purchases.isNotEmpty) ...[
@@ -515,10 +659,16 @@ class _DetailCard extends StatelessWidget {
 /// 按钮与价签同高、固定 3 格宽。版本之间 1 间距。
 /// 无版本时不放占位卡片，提示文字在左列可见区内水平 + 垂直完全居中。
 class _PurchaseList extends StatelessWidget {
-  const _PurchaseList({required this.emptyHeight});
+  const _PurchaseList({
+    required this.emptyHeight,
+    required this.cardHeight,
+  });
 
   /// 左列可见高度（已扣除列表末尾的 1 间距），用于空态文字完全居中。
   final double emptyHeight;
+
+  /// 购买卡当前高度（3 格 → 6 格动画中值）。
+  final double cardHeight;
 
   @override
   Widget build(BuildContext context) =>
@@ -559,13 +709,19 @@ class _PurchaseList extends StatelessWidget {
                     children: [
                       for (var i = 0; i < purchases.length; i++) ...[
                         if (i > 0) const SizedBox(height: FgSpacing.gap),
-                        _PurchaseCard(item: purchases[i]),
+                        _PurchaseCard(
+                          item: purchases[i],
+                          cardHeight: _cardHeightFor(purchases[i], cardHeight),
+                        ),
                       ],
                       if (visibleDlcs.isNotEmpty) ...[
                         const _PurchaseDivider(),
                         for (var i = 0; i < visibleDlcs.length; i++) ...[
                           if (i > 0) const SizedBox(height: FgSpacing.gap),
-                          _PurchaseCard(item: visibleDlcs[i]),
+                          _PurchaseCard(
+                            item: visibleDlcs[i],
+                            cardHeight: _cardHeightFor(visibleDlcs[i], cardHeight),
+                          ),
                         ],
                       ],
                       // 购买卡之后再补 1 格分割线 + 版本对比卡片。
@@ -834,14 +990,26 @@ Widget _purchaseCardBody(BuildContext context, PurchaseItem item) {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              StorePriceTag(
-                price: _isFreePrice(item.price)
-                    ? '免费'
-                    : (item.price.isEmpty ? '暂未上架' : '¥ ${item.price}'),
-                // 免费项不参与折扣计算，否则价签会把「免费」解析成 ¥0.00。
-                discountPercent: _isFreePrice(item.price)
-                    ? null
-                    : item.discountPercent,
+              ValueListenableBuilder<List<PriceHistoryEntry>>(
+                valueListenable: PriceHistoryStore.entries,
+                builder: (context, _, __) => StorePriceTag(
+                  price: _isFreePrice(item.price)
+                      ? '免费'
+                      : (item.price.isEmpty ? '暂未上架' : '¥ ${item.price}'),
+                  // 免费项不参与折扣计算，否则价签会把「免费」解析成 ¥0.00。
+                  discountPercent: _isFreePrice(item.price)
+                      ? null
+                      : item.discountPercent,
+                  // 仅详情页价签显示史低标记。
+                  historyLowLabel: PriceHistoryStore.historicalLowLabel(
+                    activityId: item.activityId,
+                    kind: item.isDlc ? 'dlc' : 'version',
+                    name: item.versionName,
+                    currentDiscount: _isFreePrice(item.price)
+                        ? null
+                        : item.discountPercent,
+                  ),
+                ),
               ),
               const SizedBox(width: FgSpacing.gap),
               _PurchaseButton(item: item),
@@ -855,9 +1023,14 @@ Widget _purchaseCardBody(BuildContext context, PurchaseItem item) {
 
 /// 内容层购买卡：只画内容，玻璃在独立的底层。
 class _PurchaseCard extends StatefulWidget {
-  const _PurchaseCard({required this.item});
+  const _PurchaseCard({
+    super.key,
+    required this.item,
+    required this.cardHeight,
+  });
 
   final PurchaseItem item;
+  final double cardHeight;
 
   @override
   State<_PurchaseCard> createState() => _PurchaseCardState();
@@ -884,16 +1057,41 @@ class _PurchaseCardState extends State<_PurchaseCard> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: FgGrid.cell * 3,
-    child: _purchaseCardBody(context, widget.item),
+    height: widget.cardHeight,
+    child: ClipRect(
+      child: Stack(
+        children: [
+          SizedBox(
+            height: FgGrid.cell * 3,
+            child: _purchaseCardBody(context, widget.item),
+          ),
+          // 图表区向上借用购买按钮下方的 1 间距作为顶部标签留白，
+          // 卡片总高、y 轴 2 格、图表 3 格均不变；原点与 x 轴位置不变。
+          if (!_isDemoVersion(widget.item.versionName))
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: FgGrid.cell * 3 + FgSpacing.gap,
+              child: Opacity(
+                opacity: ((widget.cardHeight - FgGrid.cell * 3) /
+                        (FgGrid.cell * 3))
+                    .clamp(0.0, 1.0),
+                child: PriceHistoryChart(item: widget.item),
+              ),
+            ),
+        ],
+      ),
+    ),
   );
 }
 
-/// 玻璃层购买卡：内容透明化后撑出与内容层相同的 3 格高度。
+/// 玻璃层购买卡：内容透明化后撑出与内容层相同的高度（由同一个控制器同步驱动）。
 class _GlassPurchaseCard extends StatefulWidget {
-  const _GlassPurchaseCard({required this.item});
+  const _GlassPurchaseCard({required this.item, required this.cardHeight});
 
   final PurchaseItem item;
+  final double cardHeight;
 
   @override
   State<_GlassPurchaseCard> createState() => _GlassPurchaseCardState();
@@ -920,7 +1118,7 @@ class _GlassPurchaseCardState extends State<_GlassPurchaseCard> {
 
   @override
   Widget build(BuildContext context) => _DetailCard(
-    height: FgGrid.cell * 3,
+    height: widget.cardHeight,
     child: Opacity(opacity: 0, child: _purchaseCardBody(context, widget.item)),
   );
 }

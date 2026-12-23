@@ -65,6 +65,7 @@ create table if not exists "251_library_entries" (
   user_id text not null references "011_core_accounts"(user_id) on delete cascade,
   activity_id text not null references "111_shop_activities"(id) on delete cascade,
   version_name text not null,
+  created_at timestamptz default now(),  -- 入库时间；历史迁移行留 NULL 表示未知
   unique(user_id, activity_id, version_name)
 );
 
@@ -130,6 +131,19 @@ create table if not exists "112_shop_price" (
   unique(activity_id, kind, sort_order)
 );
 
+-- 商店打折历史日志：discount 为百分比数值（30 = 30%）；name 为版本名/DLC 名，多个以 '/' 连接。
+create table if not exists "181_shop_pricehistory" (
+  id bigserial primary key,
+  price_id bigint references "112_shop_price"(id) on delete set null,
+  activity_id text not null references "111_shop_activities"(id) on delete cascade,
+  kind text not null check (kind in ('version', 'dlc')),
+  name text not null,
+  discount integer not null,
+  start_date date not null,
+  end_date date not null,
+  created_at timestamptz not null default now()
+);
+
 create table if not exists "113_shop_content" (
   id bigserial primary key,
   shop_item_id bigint not null references "112_shop_price"(id) on delete cascade,
@@ -169,6 +183,9 @@ create index if not exists idx_activity_resources on "311_commu_resources"(activ
 create index if not exists idx_activity_schedules on "221_library_schedules"(activity_id);
 create index if not exists idx_activity_achievements on "211_library_achievements"(activity_id);
 create index if not exists idx_shop_items on "112_shop_price"(activity_id);
+create index if not exists idx_181_pricehistory_activity on "181_shop_pricehistory"(activity_id);
+create unique index if not exists uq_181_pricehistory_key
+  on "181_shop_pricehistory"(activity_id, kind, name, start_date, discount);
 create index if not exists idx_shop_codes on "241_library_codes"(activity_id);
 create index if not exists idx_library_user on "251_library_entries"(user_id);
 create index if not exists idx_titles_user on "012_core_titles"(user_id);
@@ -187,6 +204,7 @@ alter table "231_library_posts" enable row level security;
 alter table "211_library_achievements" enable row level security;
 alter table "116_shop_reviews" enable row level security;
 alter table "112_shop_price" enable row level security;
+alter table "181_shop_pricehistory" enable row level security;
 alter table "113_shop_content" enable row level security;
 alter table "241_library_codes" enable row level security;
 alter table "017_core_versions" enable row level security;
@@ -208,6 +226,8 @@ drop policy if exists "public read activity_reviews" on "116_shop_reviews";
 create policy "public read activity_reviews" on "116_shop_reviews" for select using (true);
 drop policy if exists "public read shop_items" on "112_shop_price";
 create policy "public read shop_items" on "112_shop_price" for select using (true);
+drop policy if exists "public read shop_pricehistory" on "181_shop_pricehistory";
+create policy "public read shop_pricehistory" on "181_shop_pricehistory" for select using (true);
 drop policy if exists "public read shop_item_contents" on "113_shop_content";
 create policy "public read shop_item_contents" on "113_shop_content" for select using (true);
 drop policy if exists "public read shop_codes" on "241_library_codes";

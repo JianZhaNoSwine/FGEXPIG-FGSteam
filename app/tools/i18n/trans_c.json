@@ -3859,5 +3859,44 @@
     "ru": "Grand Fortune",
     "zh-hant": "大福袋",
     "pl": "Grand Fortune"
+  },
+  "新史低": {
+    "ja": "新最安",
+    "en": "New Low",
+    "fr": "Nveau Bas",
+    "it": "Nuovo Min",
+    "de": "Neu Tief",
+    "es": "Nvo Mín",
+    "ko": "신최저",
+    "pt": "Novo Mín",
+    "ru": "Новый мин",
+    "zh-hant": "新史低",
+    "pl": "Nowe min"
+  },
+  "平史低": {
+    "ja": "同最安",
+    "en": "At Low",
+    "fr": "Égal Bas",
+    "it": "Uguale Min",
+    "de": "Gleich Tief",
+    "es": "Igual Mín",
+    "ko": "동률 최저",
+    "pt": "Igual Mín",
+    "ru": "На минимуме",
+    "zh-hant": "平史低",
+    "pl": "Na min"
+  },
+  "非史低": {
+    "ja": "最安外",
+    "en": "Not Low",
+    "fr": "Pas Bas",
+    "it": "Non Min",
+    "de": "Nicht Tief",
+    "es": "No Mín",
+    "ko": "최저 아님",
+    "pt": "Não Mín",
+    "ru": "Не минимум",
+    "zh-hant": "非史低",
+    "pl": "Nie min"
   }
 }

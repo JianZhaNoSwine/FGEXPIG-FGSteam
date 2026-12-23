@@ -27,6 +27,7 @@ import '../activities/activity_music.dart';
 import '../activities/activity_store.dart';
 import '../activities/event_store.dart';
 import '../activities/community_leaderboard_store.dart';
+import '../activities/price_history_store.dart';
 import '../activities/dynamic_store.dart';
 import '../activities/fortune_store.dart';
 import '../activities/map_hot_store.dart';
@@ -2045,6 +2046,12 @@ class _AppShellState extends State<AppShell>
         if (_page == AppPage.community)
           ValueListenableBuilder<String>(
             valueListenable: CommunityLeaderboardStore.hoverDetail,
+            builder: (context, detail, _) => WindowInfoBar(left: detail),
+          ),
+        // 商店详情页历史价格折线图悬停明细：窗口左下角信息条，离开图表即清空。
+        if (_page == AppPage.store)
+          ValueListenableBuilder<String>(
+            valueListenable: PriceHistoryStore.hoverDetail,
             builder: (context, detail, _) => WindowInfoBar(left: detail),
           ),
         // 顶栏灵动岛：导航胶囊本体在此形变为新闻卡；短线条可展开、点空白关闭。
