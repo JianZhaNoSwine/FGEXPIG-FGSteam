@@ -6,10 +6,10 @@ import 'package:flutter/foundation.dart' show ValueNotifier;
 
 import 'activity_cache.dart';
 
-/// 活动中心的本地资源：按活动名读取 `events/<活动名>.js`（数据）与
-/// `events/<活动名>.webp`（背景图）。读取顺序固定为：
-/// 1. `%APPDATA%\FGSteam\events`（低级缓存下载目录，生产环境优先）；
-/// 2. `C:\Users\Hachi\Documents\fgexpig\events`（本地源码回退，便于开发）。
+/// 活动中心的本地资源：按活动名读取 `news/<活动名>.js`（数据）与
+/// `news/<活动名>.webp`（背景图）。读取顺序固定为：
+/// 1. `%APPDATA%\FGSteam\news`（低级缓存下载目录，生产环境优先）；
+/// 2. `C:\Users\Hachi\Documents\fgexpig\news`（本地源码回退，便于开发）。
 ///
 /// 资源在首次访问时解码一次并常驻缓存，启动阶段由 AppShell 批量预热，
 /// 切换活动时不再出现图片加载过程。缓存文件被下载器更新时会调用
@@ -20,7 +20,7 @@ import 'activity_cache.dart';
 /// 不执行任何 JS。所有样式与内容都写在这个文件里，原生渲染器不写死主题色。
 abstract final class ActivityAssetStore {
   /// 本地源码回退目录。
-  static const String root = r'C:\Users\Hachi\Documents\fgexpig\events';
+  static const String root = r'C:\Users\Hachi\Documents\fgexpig\news';
 
   /// 仅用于代码级测试的源码目录覆盖；生产保持 null。
   static String? sourceRootOverride;
@@ -30,7 +30,7 @@ abstract final class ActivityAssetStore {
   /// 低级缓存中的活动目录；与 CacheDownloader 的落盘路径一致。
   static String? get cacheRoot {
     final base = ActivityCache.root;
-    return base == null ? null : '$base\\events';
+    return base == null ? null : '$base\\news';
   }
 
   static final Map<String, Future<ActivityAsset?>> _pending =

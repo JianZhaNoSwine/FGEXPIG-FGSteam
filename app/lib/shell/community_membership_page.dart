@@ -596,8 +596,8 @@ class _MemberTable extends StatelessWidget {
         child: Center(
           child: path == null
               ? const SizedBox.shrink()
-              : Image.file(
-                  File(path),
+              : Image.asset(
+                  path,
                   height: _badgeHeight,
                   fit: BoxFit.contain,
                 ),
@@ -607,23 +607,14 @@ class _MemberTable extends StatelessWidget {
   }
 
   /// 会员钻石标：bronze→vip1、silver→vip2、gold→vip3，
-  /// 与好友卡一致按「缓存 → 官网 → ui 根目录」查找。
+  /// 从安装包内 assets/ui 读取。
   static String? _vipPath(MemberTier tier) {
     final stem = switch (tier) {
       MemberTier.bronze => 'vip1',
       MemberTier.silver => 'vip2',
       MemberTier.gold => 'vip3',
     };
-    final appData = Platform.environment['APPDATA'];
-    if (appData == null || appData.isEmpty) return null;
-    final base = '$appData\\FGSteam\\ui';
-    for (final dir in <String>['$base\\缓存', '$base\\官网', base]) {
-      for (final ext in const <String>['webp', 'png']) {
-        final path = '$dir\\$stem.$ext';
-        if (File(path).existsSync()) return path;
-      }
-    }
-    return null;
+    return CurrencyAssets.resolveStem(stem);
   }
 
   Widget _cell(String text) => SizedBox(

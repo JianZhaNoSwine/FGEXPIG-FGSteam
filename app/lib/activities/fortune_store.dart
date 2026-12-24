@@ -10,9 +10,10 @@ import '../help/app_time.dart';
 import '../local_settings.dart';
 import '../shell/app_toast.dart';
 import '../net/api_client.dart';
+import '../theme/ui_assets.dart';
 
 /// 每日运势：开屏阶段为已登录账号读取/抽取今日签并计入云端，
-/// 多端同一账号同一天共用一签。图片、光效与音效只读 `%APPDATA%\FGSteam\ui`（ui 内不设子文件夹）。
+/// 多端同一账号同一天共用一签。图片、光效与音效直接读安装包内 `assets/ui`。
 abstract final class FortuneStore {
   static final ValueNotifier<int> revision = ValueNotifier<int>(0);
   static const MethodChannel _channel = MethodChannel('fgsteam/audio');
@@ -143,46 +144,28 @@ abstract final class FortuneStore {
     if (raw is String) _drawnAt = AppTime.parseCloudTime(raw);
   }
 
-  static Directory? _superstar() {
-    final appdata = Platform.environment['APPDATA'];
-    if (appdata == null || appdata.isEmpty) return null;
-    final dir = Directory('$appdata\\FGSteam\\ui');
-    return dir.existsSync() ? dir : null;
-  }
-
-  static File? _existing(Directory dir, String name) {
-    final file = File('${dir.path}${Platform.pathSeparator}$name');
-    return file.existsSync() ? file : null;
-  }
-
   /// 新命名优先：正数 ss11~ss16、负数 ss01~ss04、平 ss00；
   /// 光效 ssb。旧客户端的 `{level}.webp` / `glow.webp` 作为兜底。
   static void _resolveAssets(int level) {
-    final dir = _superstar();
-    if (dir == null) return;
     final name = level > 0
-        ? 'ss1$level.webp'
+        ? 'ss1$level'
         : level < 0
-            ? 'ss0${-level}.webp'
-            : 'ss00.webp';
-    _imagePath = (_existing(dir, name) ??
-            _existing(dir, '$level.webp') ??
-            _existing(dir, 'ss.webp'))
-        ?.path;
-    _glowPath =
-        (_existing(dir, 'ssb.webp') ?? _existing(dir, 'glow.webp'))?.path;
+            ? 'ss0${-level}'
+            : 'ss00';
+    _imagePath = UiAssets.resolveStem(name) ??
+        UiAssets.resolveStem('$level') ??
+        UiAssets.resolveStem('ss');
+    _glowPath = UiAssets.resolveStem('ssb') ?? UiAssets.resolveStem('glow');
   }
 
-  /// 音效 c1~c11（c0 是升级专用，不给运势；兼容旧大写 C1~C11）。
+  /// 音效 C1~C11（C0 是升级专用，不给运势），直接播放安装包内资源文件。
   static Future<void> _playEffect() async {
     if (!Platform.isWindows) return;
-    final dir = _superstar();
-    if (dir == null) return;
     final index = _random.nextInt(11) + 1;
-    final file = _existing(dir, 'c$index.mp3') ?? _existing(dir, 'C$index.mp3');
-    if (file == null) return;
+    final path = UiAssets.assetFilePath('assets/ui/C$index.mp3');
+    if (!File(path).existsSync()) return;
     try {
-      await _channel.invokeMethod<void>('playEffect', file.path);
+      await _channel.invokeMethod<void>('playEffect', path);
     } catch (_) {}
   }
 

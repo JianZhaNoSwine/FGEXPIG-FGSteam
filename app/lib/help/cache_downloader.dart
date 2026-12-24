@@ -7,9 +7,11 @@ import 'package:flutter/foundation.dart';
 
 import '../account/auth_store.dart';
 import '../activities/activity_asset_store.dart';
+import '../local_settings.dart';
 import '../activities/activity_cache.dart';
 import '../activities/activity_catalog.dart';
 import '../activities/news_bundle_store.dart';
+import 'app_version.dart';
 import '../shell/wallpaper_video.dart';
 
 /// 下载进度。顶栏只用它画一条极简进度条。
@@ -145,18 +147,13 @@ abstract final class CacheDownloader {
   static const int parallel = 12;
 
   /// 资源优先级：数字越小越先下载。
-  /// wallpaper > logo = ui > profile = music > events = resources = ads = news > emoji
+  /// resources（访客唯一目录） > profile > emoji > news（登录后额外下载）
+  /// （ui / i18n 已随安装包分发；plugins 按需）
   static const Map<String, int> _folderPriority = <String, int>{
-    'wallpaper': 0,
-    'logo': 1,
-    'ui': 1,
-    'profile': 2,
-    'music': 2,
-    'events': 3,
-    'resources': 3,
-    'ads': 3,
+    'resources': 0,
+    'profile': 1,
+    'emoji': 2,
     'news': 3,
-    'emoji': 4,
   };
 
   static final ValueNotifier<CacheProgress> progress =
@@ -208,28 +205,12 @@ abstract final class CacheDownloader {
     return root == null ? '' : '$root\\cache-manifest.json';
   }
 
-  /// 访客下载白名单：库存页用到的 logo / music / ui / wallpaper、
-  /// 活动中心原生配置 events，以及各活动的 icons 与 news.txt。
-  /// 其余目录（ads / emoji / profile、resources 下 awards 等详情资源）
-  /// 登录后由 [requestFullSync] 补下。
+  /// 访客下载白名单：仅 `resources`（含平铺的 `.core` 核心资源与
+  /// 各活动 icons / news.txt / awards 等）。`emoji` / `news` / `profile`
+  /// 由登录后 [requestFullSync] 补下；`plugins` 始终按需下载。
   static bool _guestVisible(String path) {
     final parts = path.replaceAll('\\', '/').toLowerCase().split('/');
-    if (parts.isEmpty) return false;
-    switch (parts.first) {
-      case 'logo':
-      case 'music':
-      case 'ui':
-      case 'wallpaper':
-      case 'events':
-        return true;
-      case 'resources':
-        // resources/<activity>/icons/<file> 与 resources/<activity>/news.txt
-        if (parts.length < 3) return false;
-        return parts[2] == 'icons' ||
-            (parts.length == 3 && parts[2] == 'news.txt');
-      default:
-        return false;
-    }
+    return parts.isNotEmpty && parts.first == 'resources';
   }
 
   /// 登录态下调用：补下访客阶段跳过的资源。
@@ -253,6 +234,8 @@ abstract final class CacheDownloader {
     // 门控未开（App 更新阶段进行中）或已在跑，均不启动资源同步，保证线性。
     if (_running || !_linearGateOpen || _suspendedByUpdate) return;
     _running = true;
+    // 每次同步前清理上次意外退出遗留的临时文件，确保缓存目录不出现 .tmp。
+    await _cleanTempFiles();
     // 启动时身份可能尚未加载完（main 早于 AuthStore.load），按当时身份定范围；
     // 登录后由 requestFullSync 再跑一轮完整同步补齐。
     final full = !AuthStore.isGuest;
@@ -269,12 +252,25 @@ abstract final class CacheDownloader {
       catalogRevision.value++;
 
       final hashes = <String, String>{...state.files};
+      // 每次 App 升级后在首次完整同步时检查清理一次：删除缓存目录中
+      // 不在清单内的全部无效文件与空目录，避免历史目录残留。
+      if (full && LocalSettings.cacheCleanedVersion != AppVersion.code) {
+        final validPaths = <String>{
+          for (final file in remote.files) file.path,
+        };
+        await _cleanInvalidFiles(validPaths);
+        hashes.removeWhere((path, _) => !validPaths.contains(path));
+        LocalSettings.setCacheCleanedVersion(AppVersion.code);
+      }
       final pending = <CachedFile>[];
       for (final file in remote.files) {
         if (file.path.isEmpty || file.url.isEmpty) continue;
+        // ui / i18n 已随安装包分发（直接包内读取），
+        // 无论清单是否仍列出都不再从官网下载。
+        if (_isBundled(file.path)) continue;
         // 访客只取白名单；非访客资源一律留到登录后补下，已缓存的不删除。
         if (!full && !_guestVisible(file.path)) continue;
-        // 状态清单哈希命中通常意味着无需动作。但 news.txt / events/*.js
+        // 状态清单哈希命中通常意味着无需动作。但 news.txt / news/*.js
         // 这类文件用户/工具可能就地编辑（如改完 news.txt 未重生成清单），
         // 磁盘内容与状态清单不符时若直接跳过，就永远不会自愈。对这些文件
         // 强制纳入 pending，由 worker 的 _localMatches 做磁盘实测：一致则
@@ -433,6 +429,86 @@ abstract final class CacheDownloader {
   static Future<List<PluginRelease>> pluginReleases() async =>
       (await _readState()).plugins;
 
+  /// 清理缓存目录内所有残留的 `.fg-tmp-*` / `*.tmp` 临时文件（跳过 plugins）。
+  /// 每次同步前执行，避免意外退出导致的临时文件堆积。
+  static Future<void> _cleanTempFiles() async {
+    final root = ActivityCache.root;
+    if (root == null) return;
+    final rootDir = Directory(root);
+    if (!rootDir.existsSync()) return;
+    Future<void> walk(Directory dir) async {
+      List<FileSystemEntity> children;
+      try {
+        children = dir.listSync(followLinks: false);
+      } catch (_) {
+        return;
+      }
+      for (final entity in children) {
+        final name = entity.path.split(Platform.pathSeparator).last;
+        if (entity is Directory) {
+          if (name == 'plugins') continue;
+          await walk(entity);
+        } else if (entity is File &&
+            (name.contains('.fg-tmp-') || name.endsWith('.tmp'))) {
+          try {
+            await entity.delete();
+          } catch (_) {}
+        }
+      }
+    }
+    await walk(rootDir);
+  }
+
+  /// 缓存根目录内必须保留的运行数据目录（设置/状态清单、按需插件、安装包续传）。
+  static const Set<String> _keepDirs = <String>{'data', 'plugins', 'updates'};
+
+  /// 删除缓存目录内不在 [validPaths] 中的全部文件与随后变空的目录。
+  /// 直接永久删除，不经过回收站；仅由升级后的首次完整同步触发一次。
+  static Future<void> _cleanInvalidFiles(Set<String> validPaths) async {
+    final root = ActivityCache.root;
+    if (root == null) return;
+    final rootDir = Directory(root);
+    if (!rootDir.existsSync()) return;
+    final valid = <String>{
+      for (final path in validPaths) path.replaceAll('\\', '/'),
+    };
+    Future<void> walk(Directory dir) async {
+      List<FileSystemEntity> children;
+      try {
+        children = dir.listSync(followLinks: false);
+      } catch (_) {
+        return;
+      }
+      for (final entity in children) {
+        final name = entity.path.split(Platform.pathSeparator).last;
+        if (entity is Directory) {
+          if (_keepDirs.contains(name)) continue;
+          await walk(entity);
+          try {
+            if (await entity.list().isEmpty) await entity.delete();
+          } catch (_) {}
+        } else if (entity is File) {
+          final relative = entity.path
+              .substring(rootDir.path.length)
+              .replaceAll('\\', '/')
+              .replaceFirst(RegExp(r'^/'), '');
+          if (!valid.contains(relative)) {
+            try {
+              await entity.delete();
+            } catch (_) {}
+          }
+        }
+      }
+    }
+    await walk(rootDir);
+  }
+
+  /// 随安装包分发的目录，不参与网络同步。
+  static bool _isBundled(String path) {
+    final lower = path.replaceAll('\\', '/').toLowerCase();
+    return lower.startsWith('ui/') || lower.startsWith('i18n/');
+  }
+
   static int _priority(String path) {
     final folder = path.toLowerCase().split(RegExp(r'[\\/]')).first;
     return _folderPriority[folder] ?? 5;
@@ -453,10 +529,10 @@ abstract final class CacheDownloader {
 
   static int _sizeOf(CachedFile file) => file.size > 0 ? file.size : 1;
 
-  /// wallpaper 目录下的 mp4 与图片走同一条缓存链路。
+  /// 核心资源目录下的 mp4 与图片走同一条缓存链路。
   static bool _isWallpaperVideo(String path) {
     final lower = path.replaceAll('\\', '/').toLowerCase();
-    return lower.startsWith('wallpaper/') && lower.endsWith('.mp4');
+    return lower.startsWith('resources/.core/') && lower.endsWith('.mp4');
   }
 
   /// `resources/<活动名>/news.txt` 判定：与访客白名单口径一致。
@@ -468,17 +544,20 @@ abstract final class CacheDownloader {
   }
 
   /// 可能被就地编辑、需要每次启动实测磁盘内容的文件：各活动 news.txt 与
-  /// events 配置 js。其余媒体文件一旦缓存几乎不变，无需重复校验。
+  /// news 根目录的活动配置 js。其余媒体文件一旦缓存几乎不变，无需重复校验。
   static bool _needsDiskVerify(String path) {
     final lower = path.replaceAll('\\', '/').toLowerCase();
     if (_isNewsFile(path)) return true;
-    return lower.startsWith('events/') && lower.endsWith('.js');
+    final parts = lower.split('/');
+    return parts.length == 2 &&
+        parts.first == 'news' &&
+        parts.last.endsWith('.js');
   }
 
-  /// `events/<活动名>.js|webp` → 活动名；其余路径返回空串。
+  /// `news/<活动名>.js|webp` → 活动名；广告子目录与其他路径返回空串。
   static String _eventNameFromPath(String path) {
     final parts = path.replaceAll('\\', '/').split('/');
-    if (parts.length < 2 || parts.first.toLowerCase() != 'events') return '';
+    if (parts.length != 2 || parts.first.toLowerCase() != 'news') return '';
     final file = parts.last;
     final dot = file.lastIndexOf('.');
     final name = dot > 0 ? file.substring(0, dot) : file;
@@ -612,6 +691,7 @@ abstract final class CacheDownloader {
   static Future<void> _writeState(_CacheState state) async {
     final path = _statePath;
     if (path.isEmpty) return;
+    File? temp;
     try {
       final file = File(path);
       await file.parent.create(recursive: true);
@@ -622,13 +702,19 @@ abstract final class CacheDownloader {
         ],
         'plugins': [for (final plugin in state.plugins) plugin.toJson()],
       };
-      final temp = File(
+      temp = File(
         '$path.fg-tmp-${DateTime.now().microsecondsSinceEpoch}',
       );
       await temp.writeAsString(jsonEncode(payload), flush: true);
       if (await file.exists()) await file.delete();
       await temp.rename(path);
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      // 任何失败路径都不残留 .fg-tmp 临时文件。
+      try {
+        if (temp != null && await temp.exists()) await temp.delete();
+      } catch (_) {}
+    }
   }
 
   static Future<bool> _download(

@@ -159,103 +159,178 @@ abstract final class AppUpdater {
     return 0;
   }
 
-  /// 按方案里的 URL 顺序下载并拼接到 [dest]。先累加各分卷的 Content-Length
-  /// 得到总大小，使进度条从第一字节起就按真实比例显示；任一 URL 失败即
-  /// 放弃该方案，由调用方尝试下一方案。
+  /// 持久化更新目录：意外关闭 App 后分卷进度保留，重启按 Range 续下。
+  static Directory? get _updateRoot {
+    final appData = Platform.environment['APPDATA'];
+    if (appData == null || appData.isEmpty) return null;
+    final dir = Directory('$appData\\FGSteam\\updates');
+    if (!dir.existsSync()) dir.createSync(recursive: true);
+    return dir;
+  }
+
+  /// 单卷断点续下：已落盘字节作为 HTTP Range 起点；206 追加，200 从头覆盖。
+  /// [onProgress] 回调当前卷已落盘总字节，供上层汇总真实进度。
+  static Future<bool> _downloadPart(
+    HttpClient client,
+    String url,
+    File part,
+    void Function(int current) onProgress,
+  ) async {
+    var start = 0;
+    if (part.existsSync()) {
+      try {
+        start = part.lengthSync();
+      } catch (_) {}
+    }
+    try {
+      final request = await client.getUrl(Uri.parse(url));
+      if (start > 0) request.headers.set('Range', 'bytes=$start-');
+      final response = await request.close().timeout(_timeout);
+      final append =
+          start > 0 && response.statusCode == HttpStatus.partialContent;
+      if (response.statusCode != HttpStatus.ok &&
+          response.statusCode != HttpStatus.partialContent) {
+        await response.drain<void>();
+        return false;
+      }
+      final sink = part.openWrite(
+        mode: append ? FileMode.append : FileMode.write,
+      );
+      var flushed = 0;
+      try {
+        await for (final chunk in response) {
+          sink.add(chunk);
+          flushed += chunk.length;
+          // 定期 flush，保证意外退出时已接收数据落盘，可精确续下。
+          if (flushed >= 1024 * 1024) {
+            await sink.flush();
+            flushed = 0;
+            onProgress(part.lengthSync());
+          }
+        }
+        await sink.flush();
+        onProgress(part.lengthSync());
+      } finally {
+        await sink.close();
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// 按方案里的 URL 顺序断点续下并拼接到 [dest]。每个分卷独立落在 [planDir]
+  /// 的 `0.part` / `1.part`，已下字节通过 Range 续传；任一 URL 失败即放弃
+  /// 该方案并保留断点，由调用方尝试下一方案。
   static Future<bool> _downloadPlan(
     HttpClient client,
     List<String> urls,
+    Directory planDir,
     File dest,
   ) async {
     final totals = <int>[for (final _ in urls) 0];
     for (var i = 0; i < urls.length; i++) {
       totals[i] = await _probeTotal(client, urls[i]);
     }
-    var grandTotal = totals.reduce((a, b) => a + b);
-    var receivedAll = 0;
-    IOSink? sink;
-    var completed = false;
-    try {
-      sink = dest.openWrite();
-      for (var i = 0; i < urls.length; i++) {
-        HttpClientResponse? response;
-        var streamConsumed = false;
+    final parts = <File>[
+      for (var i = 0; i < urls.length; i++)
+        File('${planDir.path}${Platform.pathSeparator}$i.part'),
+    ];
+    final current = List<int>.filled(parts.length, 0);
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].existsSync()) {
         try {
-          final request = await client.getUrl(Uri.parse(urls[i]));
-          response = await request.close().timeout(_timeout);
-          if (response.statusCode != HttpStatus.ok &&
-              response.statusCode != HttpStatus.partialContent) {
-            return false;
-          }
-          // GET 的长度优先：HEAD 与 GET 可能发生重定向差异。
-          final getLength = response.contentLength;
-          if (getLength > 0 && totals[i] <= 0) {
-            totals[i] = getLength;
-            grandTotal = totals.reduce((a, b) => a + b);
-          }
-          await for (final chunk in response) {
-            receivedAll += chunk.length;
+          current[i] = parts[i].lengthSync();
+        } catch (_) {}
+      }
+    }
+    void publish() {
+      final total = totals.fold<int>(0, (a, b) => a + b);
+      final received = current.fold<int>(0, (a, b) => a + b);
+      progress.value = AppUpdateProgress(
+        running: true,
+        received: received,
+        total: total > 0 ? total : received,
+      );
+    }
+
+    publish();
+    for (var i = 0; i < urls.length; i++) {
+      // 线上分卷更新后长度可能变小：丢弃过长的旧断点重新下载。
+      if (totals[i] > 0 && current[i] > totals[i]) {
+        try {
+          await parts[i].delete();
+        } catch (_) {}
+        current[i] = 0;
+      }
+      if (totals[i] > 0 && current[i] >= totals[i]) continue;
+      final ok = await _downloadPart(client, urls[i], parts[i], (now) {
+        current[i] = now;
+        publish();
+      });
+      if (!ok) return false;
+      if (totals[i] <= 0 && current[i] > 0) totals[i] = current[i];
+    }
+    publish();
+
+    final tmp = File('${dest.path}.tmp');
+    try {
+      final sink = tmp.openWrite();
+      try {
+        for (final part in parts) {
+          await for (final chunk in part.openRead()) {
             sink.add(chunk);
-            if (grandTotal > 0) {
-              progress.value = AppUpdateProgress(
-                running: true,
-                received: receivedAll,
-                total: grandTotal,
-              );
-            }
-          }
-          // await for 已完整消费单订阅流；重复 drain 会抛 StateError。
-          streamConsumed = true;
-        } catch (_) {
-          return false;
-        } finally {
-          // 仅在流未消费完（中途失败）时排空，释放底层连接。
-          if (!streamConsumed && response != null) {
-            try {
-              await response.drain<void>();
-            } catch (_) {}
           }
         }
+      } finally {
+        await sink.close();
       }
-      await sink.close();
-      sink = null;
-      completed = true;
+      if (await dest.exists()) await dest.delete();
+      await tmp.rename(dest.path);
       return true;
     } catch (_) {
       return false;
     } finally {
-      // 失败路径也要关闭 sink，避免文件句柄占用导致换源后无法重建目标文件。
-      if (!completed) {
-        try {
-          await sink?.close();
-        } catch (_) {}
-      }
+      try {
+        if (await tmp.exists()) await tmp.delete();
+      } catch (_) {}
     }
   }
 
   static Future<void> _downloadAndInstall(_InstallerInfo info) async {
     // 一进入下载阶段就置 running，进度条立即显示（total 未知时画扫描条）。
     progress.value = const AppUpdateProgress(running: true);
-    final dir = await Directory.systemTemp.createTemp('FGSteamUpdate');
+    final workDir =
+        _updateRoot ?? await Directory.systemTemp.createTemp('FGSteamUpdate');
     final dest = File(
-      '${dir.path}${Platform.pathSeparator}FGSteam-Setup-${info.version}.exe',
+      '${workDir.path}${Platform.pathSeparator}FGSteam-Setup-${info.version}.exe',
     );
+    final plans = _sourcePlans(info);
     final client = HttpClient()
       ..userAgent = 'FGSteam/${AppVersion.code}'
       ..connectionTimeout = _timeout;
     var downloaded = false;
     try {
-      for (final plan in _sourcePlans(info)) {
+      for (var p = 0; p < plans.length; p++) {
         // 换方案时重置进度，避免上一方案的字节数污染新方案显示。
         progress.value = const AppUpdateProgress(running: true);
-        if (await _downloadPlan(client, plan, dest)) {
+        final planDir = Directory(
+          '${workDir.path}${Platform.pathSeparator}${info.version}_$p',
+        );
+        if (!planDir.existsSync()) planDir.createSync(recursive: true);
+        if (await _downloadPlan(client, plans[p], planDir, dest)) {
           downloaded = true;
+          // 成功后清掉其他方案的断点目录，避免旧分卷残留。
+          for (var q = 0; q < plans.length; q++) {
+            if (q == p) continue;
+            final other = Directory(
+              '${workDir.path}${Platform.pathSeparator}${info.version}_$q',
+            );
+            try {
+              if (other.existsSync()) await other.delete(recursive: true);
+            } catch (_) {}
+          }
           break;
-        }
-        if (dest.existsSync()) {
-          try {
-            await dest.delete();
-          } catch (_) {}
         }
       }
     } finally {

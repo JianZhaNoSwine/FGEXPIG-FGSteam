@@ -7,6 +7,7 @@ import 'help/memory_info.dart';
 import 'i18n/i18n.dart';
 import 'local_settings.dart';
 import 'splash/splash_app.dart';
+import 'theme/ui_assets.dart';
 
 /// Decoded once before runApp so the very first Flutter frame already contains
 /// the opening image. The native window only appears after that frame, which
@@ -26,6 +27,8 @@ Future<void> main() async {
   // 好友卡展开/收起偏好 + 显示语言：纯本地，首帧前同步读取。
   LocalSettings.load();
   I18n.boot();
+  // ui 随安装包分发，首帧前登记包内资产（不释放到缓存目录）。
+  await UiAssets.boot();
   try {
     final data = await rootBundle.load('assets/opening/open.webp');
     final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());

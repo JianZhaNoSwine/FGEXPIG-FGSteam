@@ -1,16 +1,17 @@
-import 'dart:io';
-
+import '../activities/activity_cache.dart';
+import '../activities/activity_catalog.dart';
 import '../theme/fg_ui.dart';
 
 import '../theme/palette.dart';
 
 import '../theme/typography.dart';
 
-/// 账号头像：读缓存目录里的真实头像。
+/// 账号头像：缓存优先、官网备用。
 ///
 /// `accounts.avatar_url` 形如 `profile/猪.webp`，对应
-/// `%APPDATA%\FGSteam\profile\猪.webp`（缓存由官网同步得到）。
-/// 文件缺失时用不透明粉色圆形 + 昵称首字，不显示假图。
+/// `%APPDATA%\FGSteam\profile\猪.webp`（缓存由官网同步得到）；
+/// 缓存未就绪时回退官网 `https://fgexpig.cc/profile/猪.webp`。
+/// 两侧都不可用时用不透明粉色圆形 + 昵称首字，不显示假图。
 /// 头像整体禁透明：图片下方垫不透明粉色底，透明通道不透出背景。
 class AccountAvatar extends StatefulWidget {
   const AccountAvatar({
@@ -34,46 +35,43 @@ class AccountAvatar extends StatefulWidget {
 }
 
 class _AccountAvatarState extends State<AccountAvatar> {
-  String? _path;
+  String? _url;
 
   @override
   void initState() {
     super.initState();
-    _path = _resolve(widget.avatarUrl);
+    _url = _resolve(widget.avatarUrl);
   }
 
   @override
   void didUpdateWidget(covariant AccountAvatar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.avatarUrl != widget.avatarUrl) {
-      _path = _resolve(widget.avatarUrl);
+      _url = _resolve(widget.avatarUrl);
     }
   }
 
   static String? _resolve(String? avatarUrl) {
     final url = avatarUrl?.trim();
     if (url == null || url.isEmpty) return null;
-    final root = Platform.environment['APPDATA'];
-    if (root == null || root.isEmpty) return null;
-    final relative = url.replaceAll('/', '\\');
-    for (final path in <String>[
-      '$root\\FGSteam\\$relative',
-      '$root\\FGSteam\\avatar\\$relative',
-    ]) {
-      if (File(path).existsSync()) return path;
-    }
-    return null;
+    final parts = url
+        .replaceAll('\\', '/')
+        .split('/')
+        .where((part) => part.isNotEmpty)
+        .map(Uri.encodeComponent)
+        .join('/');
+    return parts.isEmpty ? null : '${ActivityCatalog.baseUrl}/$parts';
   }
 
   @override
   Widget build(BuildContext context) {
     final size = widget.size;
-    final path = _path;
+    final url = _url;
     final fallback = _initial();
-    final child = path == null
+    final child = url == null
         ? fallback
-        : Image.file(
-            File(path),
+        : Image(
+            image: ActivityCache.provider(url),
             width: size,
             height: size,
             fit: BoxFit.cover,

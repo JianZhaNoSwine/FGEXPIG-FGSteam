@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart' show AssetImage;
+
 import '../account/auth_store.dart';
 import '../activities/activity_cache.dart';
 import '../activities/activity_catalog.dart';
@@ -247,7 +249,7 @@ class _CurrencyArt extends StatelessWidget {
   final Currency currency;
   final int amount;
 
-  /// 前 6 个兑换卡背景图（ui/ps.webp），缺失时回退纯色。
+  /// 前 6 个兑换卡背景图（包内 assets/ui/ps.webp），缺失时回退纯色。
   static String? _backgroundPath() => CurrencyAssets.resolveStem('ps');
 
   @override
@@ -258,7 +260,7 @@ class _CurrencyArt extends StatelessWidget {
           ? const BoxDecoration(color: Color(0xFF2E2E30))
           : BoxDecoration(
             image: DecorationImage(
-              image: FgImageDecode.file(File(background)),
+              image: FgImageDecode.cap(AssetImage(background)),
               fit: BoxFit.cover,
             ),
           ),

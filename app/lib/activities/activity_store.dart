@@ -35,6 +35,33 @@ class _ActivityInfo {
   DateTime? get recencyDate => releaseDate;
 }
 
+/// 人工无缝循环攻略：第一轮整首播放，第二轮及以后在 [mop, med] 区间循环。
+/// 时间按「分:秒」记法（如 00:23 / 3:05），两端均为 null 表示无特殊循环。
+class MusicLoopRange {
+  const MusicLoopRange(this.mop, this.med);
+
+  final double? mop;
+  final double? med;
+
+  static double? _parseSeconds(Object? raw) {
+    if (raw == null) return null;
+    final match = RegExp(r'^(\d{1,3}):([0-5]\d)(?:\.(\d{1,3}))?$')
+        .firstMatch('$raw'.trim());
+    if (match == null) return null;
+    final fraction = match.group(3);
+    return int.parse(match.group(1)!) * 60 +
+        int.parse(match.group(2)!) +
+        (fraction == null ? 0.0 : double.parse('0.$fraction'));
+  }
+
+  static MusicLoopRange? of(Object? mop, Object? med) {
+    final start = _parseSeconds(mop);
+    final end = _parseSeconds(med);
+    if (start == null && end == null) return null;
+    return MusicLoopRange(start, end);
+  }
+}
+
 /// 活动数据统一来自云数据库（Supabase 111_shop_activities + 221_library_schedules）。
 ///
 /// 规则（用户最终口径，优先于历史实现）：
@@ -62,6 +89,10 @@ abstract final class ActivityStore {
   /// 全部可见活动 id，按底栏同一条固定规则由旧到新排列。
   /// 详情区「所有活动」网格用它排序，保证与默认合集 9 格顺序一致。
   static List<String> orderedIds = const <String>[];
+
+  /// 活动 id → 人工无缝循环区间（111 表的 mop / med）。
+  static Map<String, MusicLoopRange> musicLoopRanges =
+      const <String, MusicLoopRange>{};
 
   /// 已公告（发行日期无法解析）即"未推出/预告"的活动 id 集合。
   static final Set<String> _announcedIds = <String>{};
@@ -106,7 +137,7 @@ abstract final class ActivityStore {
           base,
           key,
           '111_shop_activities',
-          'id,display,release_date,sort_order',
+          'id,display,release_date,sort_order,mop,med',
           null,
         );
         if (rows == null || rows.isEmpty) continue;
@@ -133,6 +164,12 @@ abstract final class ActivityStore {
         );
         ids = [for (final info in dock) info.id];
         defaultId = _pickDefault(dock);
+        final ranges = <String, MusicLoopRange>{};
+        for (final row in rows) {
+          final range = MusicLoopRange.of(row['mop'], row['med']);
+          if (range != null) ranges['${row['id']}'] = range;
+        }
+        musicLoopRanges = Map<String, MusicLoopRange>.unmodifiable(ranges);
         _announcedIds
           ..clear()
           ..addAll(

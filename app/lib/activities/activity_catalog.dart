@@ -11,9 +11,10 @@ abstract final class ActivityCatalog {
 
   static String get defaultId => ActivityStore.defaultId;
 
-  static String logo(String id) => '$baseUrl/logo/$id.webp';
-  static String wallpaper(String id) => '$baseUrl/wallpaper/5/$id.webp';
-  static String music(String id) => '$baseUrl/music/$id.mp3';
+  static String logo(String id) => '$baseUrl/resources/.core/$id.webp';
+  static String wallpaper(String id) =>
+      '$baseUrl/resources/.core/${id}_wallpaper.webp';
+  static String music(String id) => '$baseUrl/resources/.core/$id.mp3';
 
   /// 评论作者头像：与官网 profile 目录一致，按昵称取 webp。
   static String avatar(String nickname) =>

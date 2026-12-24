@@ -1976,17 +1976,17 @@
     "pl": "Dynamiczny"
   },
   "隐身": {
-    "ja": "隠身",
-    "en": "HID",
-    "fr": "INV",
-    "it": "INV",
-    "de": "UNS",
-    "es": "INV",
-    "ko": "은신",
-    "pt": "INV",
-    "ru": "СКР",
+    "ja": "HI",
+    "en": "HI",
+    "fr": "HI",
+    "it": "HI",
+    "de": "HI",
+    "es": "HI",
+    "ko": "HI",
+    "pt": "HI",
+    "ru": "HI",
     "zh-hant": "隱身",
-    "pl": "UKR"
+    "pl": "HI"
   },
   "活动": {
     "ja": "活動",
@@ -2377,6 +2377,19 @@
     "ru": "Включить музыку везде",
     "zh-hant": "啟用全域音樂播放",
     "pl": "Włącz muzykę wszędzie"
+  },
+  "启用顶栏歌词显示": {
+    "ja": "トップバー歌詞表示を有効化",
+    "en": "Enable top bar lyrics",
+    "fr": "Activer les paroles dans la barre supérieure",
+    "it": "Abilita testi nella barra superiore",
+    "de": "Top-Leisten-Liedtext aktivieren",
+    "es": "Activar letras en la barra superior",
+    "ko": "상단 바 가사 표시 사용",
+    "pt": "Ativar letras na barra superior",
+    "ru": "Включить текст песни в верхней панели",
+    "zh-hant": "啟用頂欄歌詞顯示",
+    "pl": "Włącz tekst piosenki w górnym pasku"
   },
   "宣发": {
     "ja": "宣伝",

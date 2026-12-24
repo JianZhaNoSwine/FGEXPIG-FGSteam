@@ -4,6 +4,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../activities/achievement_store.dart';
 import '../activities/trophy_store.dart';
+import '../currency/currency.dart';
 import '../theme/fade_edge.dart';
 import '../theme/fg_ui.dart';
 import '../theme/grid.dart';
@@ -614,8 +615,8 @@ class _TrophySlot extends StatelessWidget {
   }
 }
 
-/// 奖杯图标：`%APPDATA%\FGSteam\ui\` 下的 ac1~ac4（青铜→彩杯依次对应），
-/// 查找顺序与货币图标一致：缓存 → 官网 → ui 根目录，缺失时绘制占位。
+/// 奖杯图标：安装包内 `assets/ui` 下的 ac1~ac4（青铜→彩杯依次对应），
+/// 缺失时绘制占位。
 class _TrophyIcon extends StatefulWidget {
   const _TrophyIcon({required this.cup});
 
@@ -629,8 +630,6 @@ class _TrophyIconState extends State<_TrophyIcon> {
   late final String? _path = _resolve();
 
   String? _resolve() {
-    final appData = Platform.environment['APPDATA'];
-    if (appData == null || appData.isEmpty) return null;
     // 青铜 ac1 → 白银 ac2 → 黄金 ac3 → 幻彩 ac4（对应客户端铜/银/金/彩杯）。
     final stem = switch (widget.cup) {
       '铜杯' => 'ac1',
@@ -639,15 +638,7 @@ class _TrophyIconState extends State<_TrophyIcon> {
       '彩杯' => 'ac4',
       _ => null,
     };
-    if (stem == null) return null;
-    final base = '$appData\\FGSteam\\ui';
-    for (final dir in <String>['$base\\缓存', '$base\\官网', base]) {
-      for (final ext in const <String>['webp', 'png']) {
-        final path = '$dir\\$stem.$ext';
-        if (File(path).existsSync()) return path;
-      }
-    }
-    return null;
+    return stem == null ? null : CurrencyAssets.resolveStem(stem);
   }
 
   @override
@@ -655,8 +646,8 @@ class _TrophyIconState extends State<_TrophyIcon> {
     final path = _path;
     final scale = TrophyCard.iconScale(widget.cup);
     if (path == null) return _TrophyPlaceholder(scale: scale);
-    return Image.file(
-      File(path),
+    return Image.asset(
+      path,
       width: TrophyCard.iconWidth * scale,
       height: TrophyCard.iconHeight * scale,
       fit: BoxFit.contain,

@@ -16,7 +16,7 @@ import 'glass_button.dart' show kSurfaceGlassSettings;
 
 /// 活动页：与邮箱页同尺寸的大卡片，卡片内全部由 Flutter 原生绘制。
 /// 数据来自 543_others_events，布局/主题/文案来自缓存优先的
-/// `events/<活动名>.js`，背景图来自 `events/<活动名>.webp`。
+/// `news/<活动名>.js`，背景图来自 `news/<活动名>.webp`。
 /// 页面标题由顶栏按当前展示的活动名渲染；页面按业务日自动切换活动并推进时间条。
 class ActivityPage extends StatefulWidget {
   const ActivityPage({super.key});
@@ -126,7 +126,7 @@ class _ActivityPageState extends State<ActivityPage> {
     }));
   }
 
-  /// 活动资源文件（events/<活动名>.js|webp）被下载器更新后会 invalidate 缓存
+  /// 活动资源文件（news/<活动名>.js|webp）被下载器更新后会 invalidate 缓存
   /// 并自增 revision。此前页面无感知，同一活动 id 下 _asset 永不重解，须重启
   /// 或切活动才更新。这里在当前活动资源失效后强制重读磁盘、重新解码。
   void _onAssetRevision() {

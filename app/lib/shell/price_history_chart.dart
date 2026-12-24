@@ -46,6 +46,7 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
   void initState() {
     super.initState();
     _range.addListener(_onRangeChanged);
+    PriceHistoryStore.expanded.addListener(_onExpandedChanged);
   }
 
   void _onRangeChanged() {
@@ -54,9 +55,16 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
     _rangeAnim.forward();
   }
 
+  void _onExpandedChanged() {
+    if (!PriceHistoryStore.expanded.value && _hoverX != null) {
+      setState(() => _hoverX = null);
+    }
+  }
+
   @override
   void dispose() {
     _range.removeListener(_onRangeChanged);
+    PriceHistoryStore.expanded.removeListener(_onExpandedChanged);
     _rangeAnim.dispose();
     PriceHistoryStore.hoverDetail.value = '';
     super.dispose();
@@ -151,6 +159,12 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
                   children: [
                     MouseRegion(
                       onHover: (event) {
+                        // 折扣折线未开启时绝不写入左下角悬停明细。
+                        if (!PriceHistoryStore.expanded.value) {
+                          if (_hoverX != null) setState(() => _hoverX = null);
+                          PriceHistoryStore.hoverDetail.value = '';
+                          return;
+                        }
                         final pos = event.localPosition;
                         // 触发区严格限制在坐标轴矩形内
                         if (pos.dx < data.originX ||

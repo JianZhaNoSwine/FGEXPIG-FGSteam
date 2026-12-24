@@ -53,7 +53,12 @@ abstract final class MessageStore {
   /// 顶栏 Message 标签的常亮提示：存在未读邮件即成立。
   static bool get hasAttention => items.value.any((item) => !item.isRead);
 
-  static Future<void> load() async {
+  static Future<void> load() => _load(force: false);
+
+  /// 实时刷新：绕过「同账号只拉一次」短路，重新读取邮箱列表。
+  static Future<void> refresh() => _load(force: true);
+
+  static Future<void> _load({required bool force}) async {
     final uid = AuthStore.currentUserId;
     final token = AuthStore.token;
     if (uid == null || uid.isEmpty || token == null || token.isEmpty) {
@@ -61,7 +66,7 @@ abstract final class MessageStore {
       items.value = const <MailItem>[];
       return;
     }
-    if (_loadedFor == uid) return;
+    if (!force && _loadedFor == uid) return;
     final result = await _rpc('message_list', <String, Object?>{'p_token': token});
     if (result == null || result['ok'] != true) return;
     final raw = result['items'];

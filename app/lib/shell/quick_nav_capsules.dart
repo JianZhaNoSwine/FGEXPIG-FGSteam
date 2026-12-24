@@ -309,7 +309,7 @@ class _CapsuleState extends State<_Capsule> {
   }
 }
 
-/// 快捷胶囊图标：从 `%APPDATA%\FGSteam\ui` 读取 m1/m2/m3，
+/// 快捷胶囊图标：从安装包内 `assets/ui` 读取 m1/m2/m3，
 /// 缺失时用线性图标占位，保证布局与右侧货币胶囊一致。
 class _NavIcon extends StatefulWidget {
   const _NavIcon({
@@ -343,8 +343,8 @@ class _NavIconState extends State<_NavIcon> {
     if (path == null) {
       return Icon(widget.fallbackIcon, size: widget.size, color: widget.color);
     }
-    return Image.file(
-      File(path),
+    return Image.asset(
+      path,
       width: widget.size,
       height: widget.size,
       fit: BoxFit.contain,

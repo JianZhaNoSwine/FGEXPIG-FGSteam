@@ -10,7 +10,7 @@ import 'package:flutter/foundation.dart';
 /// {"friendCollapsed": false, "displayLocale": "en",
 ///  "fortuneOncePerDay": false, "fortuneSilent": false,
 ///  "musicGlobal": false, "wallpaperVideo": false, "stealth": false,
-///  "fortuneLastToastDay": ""}
+///  "topBarLyrics": false, "fortuneLastToastDay": ""}
 /// ```
 /// 只在启动时读一次，用户改变好友卡展开/收起、显示语言、运势通知、
 /// 音乐作用域或隐身状态时同步写回。最大化是临时态，不记录；退出最大化时
@@ -38,12 +38,19 @@ abstract final class LocalSettings {
   /// 自己在好友卡上显示「隐身」，颜色与离线一致。
   static final ValueNotifier<bool> stealth = ValueNotifier<bool>(false);
 
+  /// 顶栏歌词显示：默认关闭（不显示歌词），开启后在顶栏中间显示 MP3 内嵌歌词。
+  static final ValueNotifier<bool> topBarLyrics = ValueNotifier<bool>(false);
+
   /// 最近一次真正弹出运势通知的业务日，用于「每天只弹一次」判定。
   static String fortuneLastToastDay = '';
 
   /// 最近一次成功抓取 Fandom 新闻的 UTC 时间戳（ISO8601）。
   /// 用于客户端每 12 小时一次的采集节流，随设置持久化。
   static String newsLastFetchAt = '';
+
+  /// 最近一次执行过「升级后缓存无效文件清理」的内部版号。
+  /// 与当前 AppVersion.code 不同时，升级后自动检查清理一次。
+  static String cacheCleanedVersion = '';
 
   static File? get _file {
     final dir = Platform.environment['APPDATA'];
@@ -66,10 +73,13 @@ abstract final class LocalSettings {
         musicGlobal.value = decoded['musicGlobal'] == true;
         wallpaperVideo.value = decoded['wallpaperVideo'] == true;
         stealth.value = decoded['stealth'] == true;
+        topBarLyrics.value = decoded['topBarLyrics'] == true;
         final day = decoded['fortuneLastToastDay'];
         if (day is String) fortuneLastToastDay = day;
         final newsAt = decoded['newsLastFetchAt'];
         if (newsAt is String) newsLastFetchAt = newsAt;
+        final cleaned = decoded['cacheCleanedVersion'];
+        if (cleaned is String) cacheCleanedVersion = cleaned;
       }
     } catch (_) {
       // 文件损坏时保持默认展开，不影响启动。
@@ -113,6 +123,11 @@ abstract final class LocalSettings {
     _write();
   }
 
+  static void setTopBarLyrics(bool value) {
+    topBarLyrics.value = value;
+    _write();
+  }
+
   /// 运势通知真正弹出后记录业务日；同一天不重复写盘。
   static void noteFortuneToastShown(String dayKey) {
     if (dayKey.isEmpty || fortuneLastToastDay == dayKey) return;
@@ -124,6 +139,12 @@ abstract final class LocalSettings {
   static void noteNewsFetched(String stamp) {
     if (stamp.isEmpty || newsLastFetchAt == stamp) return;
     newsLastFetchAt = stamp;
+    _write();
+  }
+
+  static void setCacheCleanedVersion(String version) {
+    if (version.isEmpty || cacheCleanedVersion == version) return;
+    cacheCleanedVersion = version;
     _write();
   }
 
@@ -142,8 +163,10 @@ abstract final class LocalSettings {
           'musicGlobal': musicGlobal.value,
           'wallpaperVideo': wallpaperVideo.value,
           'stealth': stealth.value,
+          'topBarLyrics': topBarLyrics.value,
           'fortuneLastToastDay': fortuneLastToastDay,
           'newsLastFetchAt': newsLastFetchAt,
+          'cacheCleanedVersion': cacheCleanedVersion,
         }),
       );
     } catch (_) {

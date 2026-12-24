@@ -129,9 +129,13 @@ abstract final class ActivityCache {
   }
 
   /// 同一 URL 反复构建时复用 provider，避免每次 rebuild 都同步探测磁盘。
-  /// 缓存补齐后调用 [clearProviderCache] 切回 FileImage；需要刷新时同样调用它。
-  static ImageProvider providerCached(String url) =>
-      _providers.putIfAbsent(url, () => provider(url));
+  /// 本地缓存一旦就绪始终优先切回 FileImage，缺失时才复用官网备用 provider；
+  /// 缓存补齐后也可调用 [clearProviderCache] 主动清空映射。
+  static ImageProvider providerCached(String url) {
+    final file = existing(url);
+    if (file != null) return FgImageDecode.file(file);
+    return _providers.putIfAbsent(url, () => provider(url));
+  }
 
   static final Map<String, ImageProvider> _providers =
       <String, ImageProvider>{};

@@ -33,9 +33,9 @@ bool _isDemoVersion(String name) {
   return lower.contains('demo') || name.contains('体验');
 }
 
-/// 体验版不展开历史价格折线图，始终 3 格高。
+/// 免费商品不展开历史价格折线图，始终 3 格高。
 double _cardHeightFor(PurchaseItem item, double cardHeight) =>
-    _isDemoVersion(item.versionName) ? FgGrid.cell * 3 : cardHeight;
+    _isFreePrice(item.price) ? FgGrid.cell * 3 : cardHeight;
 
 /// 信息卡标签：逐个走数据名译文，避免整串「恶作剧，解谜」查不到词条。
 String _localizedTags(List<String> tags) {
@@ -1067,7 +1067,7 @@ class _PurchaseCardState extends State<_PurchaseCard> {
           ),
           // 图表区向上借用购买按钮下方的 1 间距作为顶部标签留白，
           // 卡片总高、y 轴 2 格、图表 3 格均不变；原点与 x 轴位置不变。
-          if (!_isDemoVersion(widget.item.versionName))
+          if (!_isFreePrice(widget.item.price))
             Positioned(
               left: 0,
               right: 0,

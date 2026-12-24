@@ -358,6 +358,10 @@ class StorePriceTag extends StatelessWidget {
         'zh-hant' => '已擁有',
         _ => 'OWNED',
       };
+      // 免费价签的「免费」两字过短，会挤小「已拥有」；仅对此种情况用与其他
+      // 标准 DLC 价签完全同宽的透明占位文本撑出相同尺寸，可见字符与样式不变。
+      // 其余价签完全沿用原价文本撑宽 + FittedBox 原实现。
+      final spacer = price == '免费' ? '¥ 0.68' : price;
       return Container(
         // 已拥有是固定大小（0.8 格），不随 tall 变成高价签的 1.2 格，
         // 即替换的是固定价签而非直接替换高价签。
@@ -381,7 +385,7 @@ class StorePriceTag extends StatelessWidget {
               Opacity(
                 opacity: 0,
                 child: Text(
-                  price,
+                  spacer,
                   maxLines: 1,
                   marquee: false,
                   style: FgText.regular(

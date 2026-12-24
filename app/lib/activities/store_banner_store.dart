@@ -41,19 +41,19 @@ class StoreAd {
       !day.isAfter(StoreBannerStore.dayOf(end));
 }
 
-/// 广告素材目录：优先新客户端的 `ads/<code>`，同时兼容旧客户端的
+/// 广告素材目录：统一放在 `news/<code>`，同时兼容旧客户端的
 /// `resources/ADS/<code>`（两者文件名均为 picture.webp / music.mp3）。
 abstract final class StoreAdCatalog {
   static const String baseUrl = 'https://fgexpig.cc';
 
   static String picture(String code) =>
-      '$baseUrl/ads/${Uri.encodeComponent(code)}/picture.webp';
+      '$baseUrl/news/${Uri.encodeComponent(code)}/picture.webp';
 
   static String pictureLegacy(String code) =>
       '$baseUrl/resources/ADS/${Uri.encodeComponent(code)}/picture.webp';
 
   static String music(String code) =>
-      '$baseUrl/ads/${Uri.encodeComponent(code)}/music.mp3';
+      '$baseUrl/news/${Uri.encodeComponent(code)}/music.mp3';
 
   static String musicLegacy(String code) =>
       '$baseUrl/resources/ADS/${Uri.encodeComponent(code)}/music.mp3';

@@ -111,6 +111,8 @@ abstract final class PriceHistoryStore {
       ownedAt.value[ownedKey(activityId, name)];
 
   static Future<void> toggle() async {
+    // 切换显示状态时立即清空悬停明细，避免收起后左下角残留折扣信息。
+    hoverDetail.value = '';
     expanded.value = !expanded.value;
     if (expanded.value) {
       unawaited(load());

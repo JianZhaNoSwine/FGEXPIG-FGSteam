@@ -362,6 +362,60 @@ bool FlutterWindow::OnCreate() {
             music_.SetVolume(static_cast<float>(*volume));
           }
           result->Success();
+        } else if (method == "position") {
+          result->Success(music_.positionSeconds());
+        } else if (method == "duration") {
+          result->Success(music_.durationSeconds());
+        } else if (method == "seek") {
+          const auto* seconds = std::get_if<double>(call.arguments());
+          if (seconds != nullptr) {
+            music_.SeekUser(*seconds);
+            SetTimer(GetHandle(), 2, 100, nullptr);
+          }
+          result->Success();
+        } else if (method == "progress") {
+          flutter::EncodableMap info;
+          info[flutter::EncodableValue("percent")] =
+              flutter::EncodableValue(music_.activeProgressPercent());
+          info[flutter::EncodableValue("inLoop")] =
+              flutter::EncodableValue(music_.inLoop());
+          result->Success(std::move(info));
+        } else if (method == "seekPercent") {
+          const auto* percent = std::get_if<double>(call.arguments());
+          if (percent != nullptr) {
+            music_.SeekPercent(*percent);
+            SetTimer(GetHandle(), 2, 100, nullptr);
+          }
+          result->Success();
+        } else if (method == "previewSeekDelta") {
+          const auto* delta = std::get_if<double>(call.arguments());
+          result->Success(delta != nullptr
+                              ? music_.previewSeekDelta(*delta)
+                              : -1.0);
+        } else if (method == "seekDelta") {
+          const auto* delta = std::get_if<double>(call.arguments());
+          if (delta != nullptr) {
+            music_.SeekDelta(*delta);
+            SetTimer(GetHandle(), 2, 100, nullptr);
+          }
+          result->Success();
+        } else if (method == "loopRange") {
+          const auto* list = std::get_if<flutter::EncodableList>(call.arguments());
+          if (list != nullptr && list->size() >= 2) {
+            const double start = std::holds_alternative<double>((*list)[0])
+                                     ? std::get<double>((*list)[0])
+                                     : -1.0;
+            const double end = std::holds_alternative<double>((*list)[1])
+                                   ? std::get<double>((*list)[1])
+                                   : -1.0;
+            music_.SetLoopRange(start, end);
+            if (start >= 0.0 || end >= 0.0) {
+              SetTimer(GetHandle(), 2, 100, nullptr);
+            } else {
+              KillTimer(GetHandle(), 2);
+            }
+          }
+          result->Success();
         } else if (method == "playEffect") {
           const auto* url = std::get_if<std::string>(call.arguments());
           if (url == nullptr || url->empty()) {
@@ -807,6 +861,18 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     }
     return 0;
   }
+  if (message == WM_TIMER && wparam == 2) {
+    if (music_.CheckLoopEnd() && audio_channel_) {
+      const double target = music_.lastSeekSeconds() >= 0.0
+                                ? music_.lastSeekSeconds()
+                                : music_.loopStartSeconds();
+      audio_channel_->InvokeMethod(
+          "lyricRestart",
+          std::make_unique<flutter::EncodableValue>(
+              target >= 0.0 ? target : 0.0));
+    }
+    return 0;
+  }
   if (message == WM_TIMER && wparam == 3) {
     TickEffectDuck();
     return 0;
@@ -883,6 +949,13 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
       break;
     case WM_APP + 6:
       music_.Replay();
+      if (audio_channel_) {
+        const double start = music_.loopStartSeconds();
+        audio_channel_->InvokeMethod(
+            "lyricRestart",
+            std::make_unique<flutter::EncodableValue>(
+                start >= 0.0 ? start : 0.0));
+      }
       return 0;
     case WM_APP + 7:
       menu_music_.Replay();

@@ -51,6 +51,8 @@ create table if not exists "111_shop_activities" (
   name text not null,
   english_name text,
   music text,
+  mop text,                                       -- 人工无缝循环攻略：循环开始 mm:ss（NULL=从头）
+  med text,                                       -- 人工无缝循环攻略：循环结束 mm:ss（NULL=到结尾）
   display integer not null default 1,             -- 1 显示 / 0 隐藏（11 旧默认语义已废弃）
   developer text,
   publisher text,

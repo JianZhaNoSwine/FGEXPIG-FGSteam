@@ -339,13 +339,9 @@ class _TierCardState extends State<_TierCard> {
     Size(376, 357), // ch8
   ];
 
-  /// 图片统一从 %APPDATA%\FGSteam\ui 读取。
-  static String? _chPath(int index) {
-    final appdata = Platform.environment['APPDATA'];
-    if (appdata == null || appdata.isEmpty) return null;
-    final file = File('$appdata\\FGSteam\\ui\\ch${index + 1}.webp');
-    return file.existsSync() ? file.path : null;
-  }
+  /// 图片统一从安装包内 assets/ui 读取。
+  static String? _chPath(int index) =>
+      CurrencyAssets.resolveStem('ch${index + 1}');
 
   @override
   Widget build(BuildContext context) {
@@ -595,8 +591,8 @@ class _TierCardState extends State<_TierCard> {
             Positioned(
               left: centerX - w / 2,
               top: (box.maxHeight - h) / 2,
-              child: Image.file(
-                File(path),
+              child: Image.asset(
+                path,
                 width: w,
                 height: h,
                 fit: BoxFit.fill,

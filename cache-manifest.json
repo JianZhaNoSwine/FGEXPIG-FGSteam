@@ -1,48 +1,6 @@
 {
   "files": [
     {
-      "path": "ads/2026GJSRE9/desktop.ini",
-      "url": "/ads/2026GJSRE9/desktop.ini",
-      "size": 46,
-      "sha256": "27991cd3e2892702f610fd5262898f1c3dfa37e2a05082fd793bce61e99e2d98"
-    },
-    {
-      "path": "ads/2026GJSRE9/music.mp3",
-      "url": "/ads/2026GJSRE9/music.mp3",
-      "size": 3531442,
-      "sha256": "9a92ef8860c4e8fd2e50aa9f3538a6a5887c33f5f85847de220651b5d9a5537c"
-    },
-    {
-      "path": "ads/2026GJSRE9/picture.webp",
-      "url": "/ads/2026GJSRE9/picture.webp",
-      "size": 541016,
-      "sha256": "9b3d5d17f2422f22db4aa95b1f4423ddd10ad923eb8b57cf05ba45a34a403595"
-    },
-    {
-      "path": "ads/2026TGAGTA6/desktop.ini",
-      "url": "/ads/2026TGAGTA6/desktop.ini",
-      "size": 46,
-      "sha256": "27991cd3e2892702f610fd5262898f1c3dfa37e2a05082fd793bce61e99e2d98"
-    },
-    {
-      "path": "ads/2026TGAGTA6/music.mp3",
-      "url": "/ads/2026TGAGTA6/music.mp3",
-      "size": 4464621,
-      "sha256": "2f88ef83ec8e006f7b29f58326b429155865f0f690c4b4f4eece7e740eca59df"
-    },
-    {
-      "path": "ads/2026TGAGTA6/picture.webp",
-      "url": "/ads/2026TGAGTA6/picture.webp",
-      "size": 1082870,
-      "sha256": "66903724667bfb7d25d02682ac4ac1ea07ffec62386ef7e2107896b18751437a"
-    },
-    {
-      "path": "ads/desktop.ini",
-      "url": "/ads/desktop.ini",
-      "size": 46,
-      "sha256": "27991cd3e2892702f610fd5262898f1c3dfa37e2a05082fd793bce61e99e2d98"
-    },
-    {
       "path": "emoji/2026春节祝福语新年快乐.webp",
       "url": "/emoji/2026%E6%98%A5%E8%8A%82%E7%A5%9D%E7%A6%8F%E8%AF%AD%E6%96%B0%E5%B9%B4%E5%BF%AB%E4%B9%90.webp",
       "size": 816638,
@@ -4165,324 +4123,6 @@
       "sha256": "f7b63e12019b713bb2e3cd373662eb855395301d0bd1b1ff27c28c6f29734e44"
     },
     {
-      "path": "events/FGSteam V4先锋任务.js",
-      "url": "/events/FGSteam%20V4%E5%85%88%E9%94%8B%E4%BB%BB%E5%8A%A1.js",
-      "size": 984,
-      "sha256": "0868e34ea084c034c3b93efe5e73a6326030fbb2e3158b3f6656c5fc2ec98bde"
-    },
-    {
-      "path": "events/FGSteam V4先锋任务.webp",
-      "url": "/events/FGSteam%20V4%E5%85%88%E9%94%8B%E4%BB%BB%E5%8A%A1.webp",
-      "size": 510308,
-      "sha256": "1d0556e80d1d9cfb9aa4b7aff437c1a94e366a734fe9a349161f77411b8f5e4a"
-    },
-    {
-      "path": "events/冬至补给站.js",
-      "url": "/events/%E5%86%AC%E8%87%B3%E8%A1%A5%E7%BB%99%E7%AB%99.js",
-      "size": 973,
-      "sha256": "ff12e0e57dab3b27a331e6a6d53e2efcbcd84d79b32a3821307140dced021388"
-    },
-    {
-      "path": "events/冬至补给站.webp",
-      "url": "/events/%E5%86%AC%E8%87%B3%E8%A1%A5%E7%BB%99%E7%AB%99.webp",
-      "size": 936634,
-      "sha256": "c15790eff14c1c1b63af2518c831536453134b3608ce8d5b5db49221f540b513"
-    },
-    {
-      "path": "events/圣诞礼物.js",
-      "url": "/events/%E5%9C%A3%E8%AF%9E%E7%A4%BC%E7%89%A9.js",
-      "size": 982,
-      "sha256": "d4f9622e9ea86ad10df40890ac3d623f1dd635cdcd402b611cc1df0b3990070f"
-    },
-    {
-      "path": "events/圣诞礼物.webp",
-      "url": "/events/%E5%9C%A3%E8%AF%9E%E7%A4%BC%E7%89%A9.webp",
-      "size": 1328302,
-      "sha256": "79090e5bc1c7b827b626c54ebbef8e9bcc1590cf736a9060da5f0f082ee83ee4"
-    },
-    {
-      "path": "events/金猪鼻奖投票任务.js",
-      "url": "/events/%E9%87%91%E7%8C%AA%E9%BC%BB%E5%A5%96%E6%8A%95%E7%A5%A8%E4%BB%BB%E5%8A%A1.js",
-      "size": 1164,
-      "sha256": "c78384443d160e3ba8e62e1a41e30dd6169f809aaa47241e889401cd0d4bfced"
-    },
-    {
-      "path": "events/金猪鼻奖投票任务.webp",
-      "url": "/events/%E9%87%91%E7%8C%AA%E9%BC%BB%E5%A5%96%E6%8A%95%E7%A5%A8%E4%BB%BB%E5%8A%A1.webp",
-      "size": 667158,
-      "sha256": "fac90f1726737e02a5edc1994967f6a56a8ba036770f69ffc1a317063967cc33"
-    },
-    {
-      "path": "logo/JFES110.webp",
-      "url": "/logo/JFES110.webp",
-      "size": 128242,
-      "sha256": "77f49681327e4e5a63fad0a7d0a489d8d5bf973fc70b686fd641b97cfe7c3ff3"
-    },
-    {
-      "path": "logo/JFES115.webp",
-      "url": "/logo/JFES115.webp",
-      "size": 30162,
-      "sha256": "18e5011b818234c14ddb69ebd1215111673c6e57db6ea0185acd65efa6ed4766"
-    },
-    {
-      "path": "logo/JFES120.webp",
-      "url": "/logo/JFES120.webp",
-      "size": 35468,
-      "sha256": "bd9ff8473f1d5f15783baffe7e8eec31d7ef9dce6956cbaf461667fcee94c105"
-    },
-    {
-      "path": "logo/JFES130.webp",
-      "url": "/logo/JFES130.webp",
-      "size": 97856,
-      "sha256": "50aad02bd64e7d780ab1dd134092d082469dee3eb07fef49110009a6e3a46e74"
-    },
-    {
-      "path": "logo/JFES140.webp",
-      "url": "/logo/JFES140.webp",
-      "size": 31186,
-      "sha256": "16a988110e0981713f850221eafd884cea86f15a8500802ec8525484dbeaacec"
-    },
-    {
-      "path": "logo/JFES150.webp",
-      "url": "/logo/JFES150.webp",
-      "size": 25670,
-      "sha256": "6d2aa48223ab1fcfec1d7bcddf4ebf8aac678685efc8dc0e55fde8165188bd6f"
-    },
-    {
-      "path": "logo/JFES160.webp",
-      "url": "/logo/JFES160.webp",
-      "size": 21852,
-      "sha256": "7182e688546fca80b1e288d6a961338c023a5c24b78deed5708d8ee1b6cb580f"
-    },
-    {
-      "path": "logo/JFES170.webp",
-      "url": "/logo/JFES170.webp",
-      "size": 31522,
-      "sha256": "e0890a99dc283031f2fdd38bb7f34e3d913df51f5babd55adb6079e9f940d61d"
-    },
-    {
-      "path": "logo/JFES175.webp",
-      "url": "/logo/JFES175.webp",
-      "size": 40810,
-      "sha256": "5296db28bef6e73aeb909c830385aa2d8aaf939bfec27b59bfc934b2cba1253e"
-    },
-    {
-      "path": "logo/JFES180.webp",
-      "url": "/logo/JFES180.webp",
-      "size": 158422,
-      "sha256": "6603e905f86db5adeb6d4e6ded3526ccc00ea6f1e9788c08c4ca14539800d754"
-    },
-    {
-      "path": "logo/JFES190.webp",
-      "url": "/logo/JFES190.webp",
-      "size": 63876,
-      "sha256": "3e88cfabbfef0336a33ae83cfcd30265895531b2e7933148150a6606c9f2909f"
-    },
-    {
-      "path": "logo/JFES195.webp",
-      "url": "/logo/JFES195.webp",
-      "size": 75338,
-      "sha256": "8be05f182003dabd25d0bdbf2df6a1a3960ad2eb21389f56a5d6d37ed4afb295"
-    },
-    {
-      "path": "logo/JFES200.webp",
-      "url": "/logo/JFES200.webp",
-      "size": 53898,
-      "sha256": "41e4a8445a8f982a02d3bda528672506076ace66d4760f3f7f0458e99dd5b5c9"
-    },
-    {
-      "path": "logo/JZP1100.webp",
-      "url": "/logo/JZP1100.webp",
-      "size": 127678,
-      "sha256": "52d05a7496513a7eb60cf36b16346844a685eac41698713a9c36b361e55ab78a"
-    },
-    {
-      "path": "logo/JZP1200.webp",
-      "url": "/logo/JZP1200.webp",
-      "size": 175790,
-      "sha256": "4cc672aa890600dcbdbd8f14665c42d42e086f4f0d7d829b240ac5db3a6efc6b"
-    },
-    {
-      "path": "logo/JZP1300.webp",
-      "url": "/logo/JZP1300.webp",
-      "size": 22736,
-      "sha256": "0eaac14581128a951b2f8e36d88ed38b528cace6cc906f1ca7473ecde4960a8b"
-    },
-    {
-      "path": "logo/JZP1400.png",
-      "url": "/logo/JZP1400.png",
-      "size": 316203,
-      "sha256": "7b6ff1d372099d538e4b447a7bbb33d63ac1a5ff0ca1e5a52930bdfcb5ad4375"
-    },
-    {
-      "path": "logo/JZP2000.webp",
-      "url": "/logo/JZP2000.webp",
-      "size": 271034,
-      "sha256": "0815f352883784a2efbf59867b7da84f562d1c6bc7558f3f88e2cb45a305fdce"
-    },
-    {
-      "path": "music/JFES110.mp3",
-      "url": "/music/JFES110.mp3",
-      "size": 2298490,
-      "sha256": "845fb436729b10895fd596482a81cefc4e753a9b31377f0fbfd6470af5ee2280"
-    },
-    {
-      "path": "music/JFES115.mp3",
-      "url": "/music/JFES115.mp3",
-      "size": 2308964,
-      "sha256": "1f83b92dc96975eaa3630d130f0bf500faaf905402e64c61e0132fb2f44259bf"
-    },
-    {
-      "path": "music/JFES120.mp3",
-      "url": "/music/JFES120.mp3",
-      "size": 4814344,
-      "sha256": "dd7fc5af9c601d08d7666f6cdafeebfe60b5ec49275d0253462cf9754063c4b0"
-    },
-    {
-      "path": "music/JFES130.mp3",
-      "url": "/music/JFES130.mp3",
-      "size": 2936564,
-      "sha256": "15cbe5d96183d96d1119aa24f731db27f5abf2567cd7014a35ae32904e2bc6fc"
-    },
-    {
-      "path": "music/JFES140.mp3",
-      "url": "/music/JFES140.mp3",
-      "size": 3900638,
-      "sha256": "b07de0e12d4b18b6666bb1ae5cd13af17687e8b1f9dd2e0ec25983e8d56f3be1"
-    },
-    {
-      "path": "music/JFES150.mp3",
-      "url": "/music/JFES150.mp3",
-      "size": 3845585,
-      "sha256": "a3071a4f80a5fc8fc053da8203710c8f2008107bdc31bc4026970755d0598b67"
-    },
-    {
-      "path": "music/JFES160.mp3",
-      "url": "/music/JFES160.mp3",
-      "size": 3313317,
-      "sha256": "1940c1926a2aa3e0be0676687aeea82d0074908f5e2687621c231205c56fa0f3"
-    },
-    {
-      "path": "music/JFES170.mp3",
-      "url": "/music/JFES170.mp3",
-      "size": 4638939,
-      "sha256": "727f4c2377ee4dd10aa9ce95a33584852d9789cdeabb330a2e9cb8aa5f1ebc08"
-    },
-    {
-      "path": "music/JFES175.mp3",
-      "url": "/music/JFES175.mp3",
-      "size": 4217517,
-      "sha256": "14aa93bffe7bbba858f4faab7a62c44f85cd6c38e3ebefed648761fe02a80b3c"
-    },
-    {
-      "path": "music/JFES180.mp3",
-      "url": "/music/JFES180.mp3",
-      "size": 3367264,
-      "sha256": "090e6482dfe08a51ec43b5ff41324e78dbc9f878c09e9b7ceb9ab84de91fbc4a"
-    },
-    {
-      "path": "music/JFES190.mp3",
-      "url": "/music/JFES190.mp3",
-      "size": 4235131,
-      "sha256": "e67d688a4e476b34cb194449aa672c47b72757d6aa4f3b9e8ced0875854fe065"
-    },
-    {
-      "path": "music/JFES195.mp3",
-      "url": "/music/JFES195.mp3",
-      "size": 3647715,
-      "sha256": "4531e4043cfed979e2a29fe10f1356baf4719350015c8afbed480676031d79d1"
-    },
-    {
-      "path": "music/JFES200.mp3",
-      "url": "/music/JFES200.mp3",
-      "size": 3649215,
-      "sha256": "f790b3771702683e7048ac2ef4fc7ea0d5c1b713cc7cbbabf2cb953e7fcb2bd9"
-    },
-    {
-      "path": "music/JZP1100.mp3",
-      "url": "/music/JZP1100.mp3",
-      "size": 3607200,
-      "sha256": "f8f9baaea8d0138bd723c46361ca553961c23cd2dfc933066b6054f0b19c484e"
-    },
-    {
-      "path": "music/JZP1200.mp3",
-      "url": "/music/JZP1200.mp3",
-      "size": 6134247,
-      "sha256": "7e3def819eac221507a513f36f2b1340a1998f6dee344225878a204f5a26e65b"
-    },
-    {
-      "path": "music/JZP1300.mp3",
-      "url": "/music/JZP1300.mp3",
-      "size": 5003941,
-      "sha256": "c98714b8f2ac5c0281c136ab9ee2e7978f8597e10340b8bf68105c6dc288bf2d"
-    },
-    {
-      "path": "music/JZP1400.mp3",
-      "url": "/music/JZP1400.mp3",
-      "size": 6753743,
-      "sha256": "0eb1e4dce1594d945b3acfcf92206504742af81d67f8a57a6b9f009553e56175"
-    },
-    {
-      "path": "music/JZP2000.mp3",
-      "url": "/music/JZP2000.mp3",
-      "size": 2954125,
-      "sha256": "3e472ebf7f63f53c5583f0cbc7e2e46ebd0d6fd1ff14213174c4913cd31fe1e9"
-    },
-    {
-      "path": "music/JZP3100.mp3",
-      "url": "/music/JZP3100.mp3",
-      "size": 3403440,
-      "sha256": "25ff886e3c4476a94208cd929000e3dc5e923cfb295d75d55737b2005ae45896"
-    },
-    {
-      "path": "music/JZP3200.mp3",
-      "url": "/music/JZP3200.mp3",
-      "size": 3557526,
-      "sha256": "ec0e4cda942bbbbf3c5b93e193f90ed8047f46cf06d26215a14a9a8234b39780"
-    },
-    {
-      "path": "music/JZP3300.mp3",
-      "url": "/music/JZP3300.mp3",
-      "size": 5249991,
-      "sha256": "e4167e941048ae7335f283022ba24ff5a4f72a9b6bb3ef1ac7d2f1fd64f9131f"
-    },
-    {
-      "path": "music/JZP3400.mp3",
-      "url": "/music/JZP3400.mp3",
-      "size": 5542598,
-      "sha256": "5e1096d7fb1f9b4c6037cd841ede3a58eae133c3ce31de7ce03467c5e494d957"
-    },
-    {
-      "path": "music/JZP4100.mp3",
-      "url": "/music/JZP4100.mp3",
-      "size": 4048502,
-      "sha256": "5a573baa739f36c21d748957c57f818600a72aa2b42230c6981070df719e0daa"
-    },
-    {
-      "path": "music/JZP4200.mp3",
-      "url": "/music/JZP4200.mp3",
-      "size": 2616251,
-      "sha256": "e29aece247d51849977513e3edd3e25a9f1fa7c4ee8addc5aca791423ae13dc0"
-    },
-    {
-      "path": "music/JZP5100.mp3",
-      "url": "/music/JZP5100.mp3",
-      "size": 7064708,
-      "sha256": "56f4fb7b606f247655188174e771b96daae223d33c34924dae603f0c5801163a"
-    },
-    {
-      "path": "music/JZP5200.mp3",
-      "url": "/music/JZP5200.mp3",
-      "size": 3266729,
-      "sha256": "a4b5ed6f6d798fd0d54ebfb88678e7cb4c3a80e2200c6ef0f275ab5a849cb5d6"
-    },
-    {
-      "path": "music/minigames.mp3",
-      "url": "/music/minigames.mp3",
-      "size": 1992687,
-      "sha256": "6eb5041d5f7ec517dbba01a6f9c6c1ea1fb3a258c7652945ccf91c5485752645"
-    },
-    {
       "path": "news/FG_Frozen_Festivities_Fame_Pass_key_art.webp",
       "url": "/news/FG_Frozen_Festivities_Fame_Pass_key_art.webp",
       "size": 132580,
@@ -4513,28 +4153,22 @@
       "sha256": "38a36de36b57427fe8f0313e16163c318afb340d2eb16e7e276f19e573a57bbf"
     },
     {
-      "path": "news/FG_promo_Ski_Fall_High_Scorers.webp",
-      "url": "/news/FG_promo_Ski_Fall_High_Scorers.webp",
-      "size": 119048,
-      "sha256": "5ec7c99b457669a09fc8749117f74e542442cab7e87e535c0a28ce90ef69e042"
-    },
-    {
       "path": "news/FG_promo_Snug_Sundae.webp",
       "url": "/news/FG_promo_Snug_Sundae.webp",
       "size": 123036,
       "sha256": "2b3e2654447caa6b618ecd38e5620bada620e3eceec6a49ec220f277590fc262"
     },
     {
-      "path": "news/FG_promo_Tip_Toe_Finale.webp",
-      "url": "/news/FG_promo_Tip_Toe_Finale.webp",
-      "size": 133756,
-      "sha256": "5823f8cb393b2be315b5d3e6099b490aec728c7d682722d4ddaf0abc1a279d1f"
+      "path": "news/圣诞礼物.js",
+      "url": "/news/%E5%9C%A3%E8%AF%9E%E7%A4%BC%E7%89%A9.js",
+      "size": 982,
+      "sha256": "d4f9622e9ea86ad10df40890ac3d623f1dd635cdcd402b611cc1df0b3990070f"
     },
     {
-      "path": "news/FG_Promo_Winter_Pegwin_Bow.webp",
-      "url": "/news/FG_Promo_Winter_Pegwin_Bow.webp",
-      "size": 103830,
-      "sha256": "e09dcf165b48a7697eab5386fa9fb113bcd3d165276d0a149da777c32dd7b19a"
+      "path": "news/圣诞礼物.webp",
+      "url": "/news/%E5%9C%A3%E8%AF%9E%E7%A4%BC%E7%89%A9.webp",
+      "size": 1328302,
+      "sha256": "79090e5bc1c7b827b626c54ebbef8e9bcc1590cf736a9060da5f0f082ee83ee4"
     },
     {
       "path": "profile/miss.webp",
@@ -4643,6 +4277,372 @@
       "url": "/profile/%E8%BA%BA%E8%B1%86%E4%BA%BA.webp",
       "size": 93648,
       "sha256": "5a0265882ea42ee69cc561c7e3a46806824008745cf20edadf29c50cbc013db3"
+    },
+    {
+      "path": "resources/.core/desktop.ini",
+      "url": "/resources/.core/desktop.ini",
+      "size": 46,
+      "sha256": "27991cd3e2892702f610fd5262898f1c3dfa37e2a05082fd793bce61e99e2d98"
+    },
+    {
+      "path": "resources/.core/JFES110.mp3",
+      "url": "/resources/.core/JFES110.mp3",
+      "size": 3692893,
+      "sha256": "90e08a4a8e80a881f68b40be1b624589256acdda308a2fdc6e5eaf50d0040a4a"
+    },
+    {
+      "path": "resources/.core/JFES110.mp4",
+      "url": "/resources/.core/JFES110.mp4",
+      "size": 13056821,
+      "sha256": "2ac34fb274d10ec583c3c6e46ce6f48676ab3b977c5b6e2510ee81bbafb59727"
+    },
+    {
+      "path": "resources/.core/JFES110.webp",
+      "url": "/resources/.core/JFES110.webp",
+      "size": 128242,
+      "sha256": "77f49681327e4e5a63fad0a7d0a489d8d5bf973fc70b686fd641b97cfe7c3ff3"
+    },
+    {
+      "path": "resources/.core/JFES110_wallpaper.webp",
+      "url": "/resources/.core/JFES110_wallpaper.webp",
+      "size": 2602946,
+      "sha256": "8e7d2138f63e5a24c033cc10fc47f7381b994ab0a4fcd1cfaa830947ccb0f133"
+    },
+    {
+      "path": "resources/.core/JFES115.mp3",
+      "url": "/resources/.core/JFES115.mp3",
+      "size": 4856984,
+      "sha256": "272b79ef3bb4391968baefe18ffce4530c3e012add1af23235d31e40255f3221"
+    },
+    {
+      "path": "resources/.core/JFES115.mp4",
+      "url": "/resources/.core/JFES115.mp4",
+      "size": 12978012,
+      "sha256": "44af0bf44bf17897a78d0241a515a4dc44df51643752f4c0bff24f93d5286dfb"
+    },
+    {
+      "path": "resources/.core/JFES115.webp",
+      "url": "/resources/.core/JFES115.webp",
+      "size": 30162,
+      "sha256": "18e5011b818234c14ddb69ebd1215111673c6e57db6ea0185acd65efa6ed4766"
+    },
+    {
+      "path": "resources/.core/JFES115_wallpaper.webp",
+      "url": "/resources/.core/JFES115_wallpaper.webp",
+      "size": 2893932,
+      "sha256": "b9b8f29db0079558092b4f9b8c3f26c097d98919a44277c998dd30763200b5af"
+    },
+    {
+      "path": "resources/.core/JFES120.mp3",
+      "url": "/resources/.core/JFES120.mp3",
+      "size": 3809477,
+      "sha256": "037025f75f06aa34fb5fddcb043fa66fd0bfbc2dc3e441492f2b3da08ff00ae7"
+    },
+    {
+      "path": "resources/.core/JFES120.mp4",
+      "url": "/resources/.core/JFES120.mp4",
+      "size": 12707352,
+      "sha256": "2b49b2b620b864bf0fb081e02fd655434a1197a1157144d5f4be09f316757c5f"
+    },
+    {
+      "path": "resources/.core/JFES120.webp",
+      "url": "/resources/.core/JFES120.webp",
+      "size": 35468,
+      "sha256": "bd9ff8473f1d5f15783baffe7e8eec31d7ef9dce6956cbaf461667fcee94c105"
+    },
+    {
+      "path": "resources/.core/JFES120_wallpaper.webp",
+      "url": "/resources/.core/JFES120_wallpaper.webp",
+      "size": 1161386,
+      "sha256": "ebb4a0a5a4e4c484453fb474923c1c44c1022d0a243ccb5692ca8977ed5a6053"
+    },
+    {
+      "path": "resources/.core/JFES130.mp3",
+      "url": "/resources/.core/JFES130.mp3",
+      "size": 4845519,
+      "sha256": "300318718eb45e52d0c3dd69768334ff92356ada6256b7f9081eb60681b630ff"
+    },
+    {
+      "path": "resources/.core/JFES130.mp4",
+      "url": "/resources/.core/JFES130.mp4",
+      "size": 12971844,
+      "sha256": "efe7c9d70992c006123746489145f395b792640c6b7ebf071a558aa61baf76c9"
+    },
+    {
+      "path": "resources/.core/JFES130.webp",
+      "url": "/resources/.core/JFES130.webp",
+      "size": 97856,
+      "sha256": "50aad02bd64e7d780ab1dd134092d082469dee3eb07fef49110009a6e3a46e74"
+    },
+    {
+      "path": "resources/.core/JFES130_wallpaper.webp",
+      "url": "/resources/.core/JFES130_wallpaper.webp",
+      "size": 2246572,
+      "sha256": "90099928c78bf6e201945f797a0182d8633c5a8bd857f5fc5b994d3151966a52"
+    },
+    {
+      "path": "resources/.core/JFES140.mp3",
+      "url": "/resources/.core/JFES140.mp3",
+      "size": 3763805,
+      "sha256": "0df0a39c6bb68e046e1f4d82e6821f6057398d1a62d01f8f74a898419fa43cc6"
+    },
+    {
+      "path": "resources/.core/JFES140.mp4",
+      "url": "/resources/.core/JFES140.mp4",
+      "size": 12984009,
+      "sha256": "daee6ebb6c72196900c993d9b776cf7b24883de80b47839a040937ac878509a5"
+    },
+    {
+      "path": "resources/.core/JFES140.webp",
+      "url": "/resources/.core/JFES140.webp",
+      "size": 31186,
+      "sha256": "16a988110e0981713f850221eafd884cea86f15a8500802ec8525484dbeaacec"
+    },
+    {
+      "path": "resources/.core/JFES140_wallpaper.webp",
+      "url": "/resources/.core/JFES140_wallpaper.webp",
+      "size": 1490320,
+      "sha256": "17cdf8b4c8abccd51d79e9a58fb40c964e7f28d0425bfa5c11ed6da674423792"
+    },
+    {
+      "path": "resources/.core/JFES150.mp3",
+      "url": "/resources/.core/JFES150.mp3",
+      "size": 3215774,
+      "sha256": "276d3c013ed648fcaab9b0a82974a29c931c3fd960c1070c5b9ee6ba13d75458"
+    },
+    {
+      "path": "resources/.core/JFES150.mp4",
+      "url": "/resources/.core/JFES150.mp4",
+      "size": 13025249,
+      "sha256": "4ce994ab2a9391d66989a603970c0d3cf2985b07d71aa65c0f51cb2a8806c5d0"
+    },
+    {
+      "path": "resources/.core/JFES150.webp",
+      "url": "/resources/.core/JFES150.webp",
+      "size": 25670,
+      "sha256": "6d2aa48223ab1fcfec1d7bcddf4ebf8aac678685efc8dc0e55fde8165188bd6f"
+    },
+    {
+      "path": "resources/.core/JFES150_wallpaper.webp",
+      "url": "/resources/.core/JFES150_wallpaper.webp",
+      "size": 2358640,
+      "sha256": "21750cfdf0e0070f6c6816b37204bbbbc4f309207b0972726ed7e1e52246e9a7"
+    },
+    {
+      "path": "resources/.core/JFES160.mp3",
+      "url": "/resources/.core/JFES160.mp3",
+      "size": 5206710,
+      "sha256": "a6643bb0540aa5f43c3b07e86b18972a8436eb8129e7d41fca4fca2bf7c8c2c4"
+    },
+    {
+      "path": "resources/.core/JFES160.mp4",
+      "url": "/resources/.core/JFES160.mp4",
+      "size": 13017578,
+      "sha256": "4c3b0a91d340cb7d403a3674a1ccfc552b2bc992ac3ba9ded65f4b00cbb5b78a"
+    },
+    {
+      "path": "resources/.core/JFES160.webp",
+      "url": "/resources/.core/JFES160.webp",
+      "size": 21852,
+      "sha256": "7182e688546fca80b1e288d6a961338c023a5c24b78deed5708d8ee1b6cb580f"
+    },
+    {
+      "path": "resources/.core/JFES160_wallpaper.webp",
+      "url": "/resources/.core/JFES160_wallpaper.webp",
+      "size": 1016024,
+      "sha256": "3ce33de5cc5e8144741d0f542baa1385898ab44fdcde8c78cab38055c9e98101"
+    },
+    {
+      "path": "resources/.core/JFES170.mp3",
+      "url": "/resources/.core/JFES170.mp3",
+      "size": 4356194,
+      "sha256": "db8df50d49ac26478114cf67f4e60fd65765d3122633e2d9aa22f8f6fec85807"
+    },
+    {
+      "path": "resources/.core/JFES170.mp4",
+      "url": "/resources/.core/JFES170.mp4",
+      "size": 12960296,
+      "sha256": "eb31ac1d811f6f55dcf1c833bb3f55c56c3de8d425d533f92175a7687c31c14c"
+    },
+    {
+      "path": "resources/.core/JFES170.webp",
+      "url": "/resources/.core/JFES170.webp",
+      "size": 31522,
+      "sha256": "e0890a99dc283031f2fdd38bb7f34e3d913df51f5babd55adb6079e9f940d61d"
+    },
+    {
+      "path": "resources/.core/JFES170_wallpaper.webp",
+      "url": "/resources/.core/JFES170_wallpaper.webp",
+      "size": 1966434,
+      "sha256": "c9d4b68b2ca796f8ab53b33ef4ed5ca93b6e1c410a66db9f8b1dcc4d4d302459"
+    },
+    {
+      "path": "resources/.core/JFES175.mp3",
+      "url": "/resources/.core/JFES175.mp3",
+      "size": 5426612,
+      "sha256": "2196f0a6d73aa38aa30a398fe70172f65bdddd35c1483a47efabf98ffd3aa289"
+    },
+    {
+      "path": "resources/.core/JFES175.mp4",
+      "url": "/resources/.core/JFES175.mp4",
+      "size": 12685194,
+      "sha256": "412a63f7bc7aaa28c059d4cbc7d2bd522af82c17c732c98b5acfe7ca9bada610"
+    },
+    {
+      "path": "resources/.core/JFES175.webp",
+      "url": "/resources/.core/JFES175.webp",
+      "size": 40810,
+      "sha256": "5296db28bef6e73aeb909c830385aa2d8aaf939bfec27b59bfc934b2cba1253e"
+    },
+    {
+      "path": "resources/.core/JFES175_wallpaper.webp",
+      "url": "/resources/.core/JFES175_wallpaper.webp",
+      "size": 2120192,
+      "sha256": "a1fade440709e05013d48e0da65a55f9ba863e759f858091306dd4a18df79039"
+    },
+    {
+      "path": "resources/.core/JFES180.mp3",
+      "url": "/resources/.core/JFES180.mp3",
+      "size": 7408121,
+      "sha256": "36a5ecb413a058ddb2035b2ae897bbc01a27beaac3eaff19cf312b447a4b3986"
+    },
+    {
+      "path": "resources/.core/JFES180.mp4",
+      "url": "/resources/.core/JFES180.mp4",
+      "size": 12994630,
+      "sha256": "b4eaf304ab40a54d97be04672ec890f58f31da17e7df77f9a541d50ae3dafc4a"
+    },
+    {
+      "path": "resources/.core/JFES180.webp",
+      "url": "/resources/.core/JFES180.webp",
+      "size": 158422,
+      "sha256": "6603e905f86db5adeb6d4e6ded3526ccc00ea6f1e9788c08c4ca14539800d754"
+    },
+    {
+      "path": "resources/.core/JFES180_wallpaper.webp",
+      "url": "/resources/.core/JFES180_wallpaper.webp",
+      "size": 1896144,
+      "sha256": "a0c8a13614ed61b9de6295259fe9998308d54a36b08c2ac2535af1ad6dc6cfab"
+    },
+    {
+      "path": "resources/.core/JFES190.mp3",
+      "url": "/resources/.core/JFES190.mp3",
+      "size": 3124719,
+      "sha256": "769ade3a43a5ec0fb6c93eecafd9bf6183e548e23c72090a336efbd552bdc90a"
+    },
+    {
+      "path": "resources/.core/JFES190.mp4",
+      "url": "/resources/.core/JFES190.mp4",
+      "size": 13043283,
+      "sha256": "94f3875d62bb53778c88b574bba6f32d4bd3bcd8ca2a5fe6462e832a4a6e4e9b"
+    },
+    {
+      "path": "resources/.core/JFES190.webp",
+      "url": "/resources/.core/JFES190.webp",
+      "size": 63876,
+      "sha256": "3e88cfabbfef0336a33ae83cfcd30265895531b2e7933148150a6606c9f2909f"
+    },
+    {
+      "path": "resources/.core/JFES190_wallpaper.webp",
+      "url": "/resources/.core/JFES190_wallpaper.webp",
+      "size": 2030520,
+      "sha256": "f85e558c8d23226b3a4cdfd57e77898f0e0c03ae5ebeee8b37e4a257879c4d4d"
+    },
+    {
+      "path": "resources/.core/JFES195.mp3",
+      "url": "/resources/.core/JFES195.mp3",
+      "size": 4620790,
+      "sha256": "12c38399e34f7920e07b5aee11f03624a4e7690465d50464f83b05c30c9310e1"
+    },
+    {
+      "path": "resources/.core/JFES195.mp4",
+      "url": "/resources/.core/JFES195.mp4",
+      "size": 13045605,
+      "sha256": "119ad013b96cbd3411916359d9f67cd4383a4ac85c38aaa25e0850189866784b"
+    },
+    {
+      "path": "resources/.core/JFES195.webp",
+      "url": "/resources/.core/JFES195.webp",
+      "size": 75338,
+      "sha256": "8be05f182003dabd25d0bdbf2df6a1a3960ad2eb21389f56a5d6d37ed4afb295"
+    },
+    {
+      "path": "resources/.core/JFES195_wallpaper.webp",
+      "url": "/resources/.core/JFES195_wallpaper.webp",
+      "size": 1088518,
+      "sha256": "432c22f753af94571408b5813986d2b0694301505d927fada15860ccacc4254c"
+    },
+    {
+      "path": "resources/.core/JFES200.mp3",
+      "url": "/resources/.core/JFES200.mp3",
+      "size": 5075439,
+      "sha256": "d225838a7abb1db0777801b5ac02bc525fc8a6713d59cbb602091d6c467c5f23"
+    },
+    {
+      "path": "resources/.core/JFES200.mp4",
+      "url": "/resources/.core/JFES200.mp4",
+      "size": 13055191,
+      "sha256": "61561c4a8d88cd4c9c0eb17540eaa75332da2d3a1d971e603bd8c897c64e440c"
+    },
+    {
+      "path": "resources/.core/JFES200.webp",
+      "url": "/resources/.core/JFES200.webp",
+      "size": 53898,
+      "sha256": "41e4a8445a8f982a02d3bda528672506076ace66d4760f3f7f0458e99dd5b5c9"
+    },
+    {
+      "path": "resources/.core/JFES200_wallpaper.webp",
+      "url": "/resources/.core/JFES200_wallpaper.webp",
+      "size": 1497906,
+      "sha256": "7073130085d8b0935c0ff7e329e39fae7ba0a2415b83cf2c98d12e78821089a5"
+    },
+    {
+      "path": "resources/.core/JZP1100.mp3",
+      "url": "/resources/.core/JZP1100.mp3",
+      "size": 4716335,
+      "sha256": "d7de40f0cf6dacf04be8c42189226ec8d0d7f4e4416ce392b75ab16704f09d09"
+    },
+    {
+      "path": "resources/.core/JZP1100.webp",
+      "url": "/resources/.core/JZP1100.webp",
+      "size": 127678,
+      "sha256": "52d05a7496513a7eb60cf36b16346844a685eac41698713a9c36b361e55ab78a"
+    },
+    {
+      "path": "resources/.core/JZP1100_wallpaper.webp",
+      "url": "/resources/.core/JZP1100_wallpaper.webp",
+      "size": 1073568,
+      "sha256": "9852b0e6761f5bf86e1ac27cb6cd14959e57e62ea8ead5fa3c9348ede64fdb73"
+    },
+    {
+      "path": "resources/.core/JZP1300.webp",
+      "url": "/resources/.core/JZP1300.webp",
+      "size": 22736,
+      "sha256": "0eaac14581128a951b2f8e36d88ed38b528cace6cc906f1ca7473ecde4960a8b"
+    },
+    {
+      "path": "resources/.core/JZP1400.webp",
+      "url": "/resources/.core/JZP1400.webp",
+      "size": 215206,
+      "sha256": "c1860d521152db0ccbb6f131effae71fc5732e23d27508519714f42f4ec38fc8"
+    },
+    {
+      "path": "resources/.core/JZP1400_wallpaper.webp",
+      "url": "/resources/.core/JZP1400_wallpaper.webp",
+      "size": 1098456,
+      "sha256": "95c2500b576877adfa1b6d03ea3236680f38ae2c8543ae8d51d0e595986d8d85"
+    },
+    {
+      "path": "resources/.core/JZP2000.webp",
+      "url": "/resources/.core/JZP2000.webp",
+      "size": 271034,
+      "sha256": "0815f352883784a2efbf59867b7da84f562d1c6bc7558f3f88e2cb45a305fdce"
+    },
+    {
+      "path": "resources/.core/JZP2000_wallpaper.webp",
+      "url": "/resources/.core/JZP2000_wallpaper.webp",
+      "size": 2310528,
+      "sha256": "304680ea6ca3ec6c9717759518eced888cca0051b6a35c2d8914eae6e77198c3"
     },
     {
       "path": "resources/JFES110/awards/2026金猪鼻最佳赛道.webp",
@@ -7879,6 +7879,12 @@
       "sha256": "e68075cdced26f80748195930a9c07c0b966c597b74717a8d1276401e4fcaf83"
     },
     {
+      "path": "resources/JFES200/pictures/废案.webp",
+      "url": "/resources/JFES200/pictures/%E5%BA%9F%E6%A1%88.webp",
+      "size": 891352,
+      "sha256": "a4998dbb7c96ffabbaa0bc2dc916b301016f020ae3594d56fb3a2c0086a331cc"
+    },
+    {
       "path": "resources/JFES200/pictures/规则.webp",
       "url": "/resources/JFES200/pictures/%E8%A7%84%E5%88%99.webp",
       "size": 1037918,
@@ -7889,480 +7895,6 @@
       "url": "/resources/JZP2000/awards/2026%E9%87%91%E7%8C%AA%E9%BC%BB%E6%9C%80%E5%8F%97%E6%9C%9F%E5%BE%85%E6%B8%B8%E6%88%8F.webp",
       "size": 1729334,
       "sha256": "efb4f0abfa6e2fd9030e1a4c8b6accd79988d825e52c87b1d3cdc526b2159075"
-    },
-    {
-      "path": "ui/ac1.webp",
-      "url": "/ui/ac1.webp",
-      "size": 10860,
-      "sha256": "08e1443db54e0bdc4c909ef1a38900dc52e3b6fb926702193ab94483cfb7d6e3"
-    },
-    {
-      "path": "ui/ac2.webp",
-      "url": "/ui/ac2.webp",
-      "size": 8820,
-      "sha256": "26e7c742486c19a9407257d852c60b8855ab0b00ba288a70e2a3bd754d2cac6d"
-    },
-    {
-      "path": "ui/ac3.webp",
-      "url": "/ui/ac3.webp",
-      "size": 6684,
-      "sha256": "bda8106377c5a9719fdda290e5aea8c484e342dd590ef35984b9bba226ca15cb"
-    },
-    {
-      "path": "ui/ac4.webp",
-      "url": "/ui/ac4.webp",
-      "size": 19154,
-      "sha256": "3c0f4f3603d835c0e4b9f07429f0d749d7274fad3666b3b69ccfa599c680592e"
-    },
-    {
-      "path": "ui/buqian.webp",
-      "url": "/ui/buqian.webp",
-      "size": 474256,
-      "sha256": "d415fe16c59c6ff8141ca2d2459188ab1381736585907700dea641a14e1a8749"
-    },
-    {
-      "path": "ui/C0.mp3",
-      "url": "/ui/C0.mp3",
-      "size": 523200,
-      "sha256": "032e8738dd7230ec3ba0c1d66919024e591d7937aa376d11e09052debde37a35"
-    },
-    {
-      "path": "ui/C1.mp3",
-      "url": "/ui/C1.mp3",
-      "size": 99840,
-      "sha256": "ecee7c3877f009240c1d314d9592904827fec1ecafcefc4a2db91d0e50f1c688"
-    },
-    {
-      "path": "ui/C10.mp3",
-      "url": "/ui/C10.mp3",
-      "size": 99840,
-      "sha256": "e8afafb97dea3e5454700f121a959c54fe9e72bc1e77127c6ecb730ca5129785"
-    },
-    {
-      "path": "ui/C11.mp3",
-      "url": "/ui/C11.mp3",
-      "size": 95040,
-      "sha256": "1d9930ab4b61facab196e211caa0535b89fc905ca7c177b736a9175935ca3193"
-    },
-    {
-      "path": "ui/C2.mp3",
-      "url": "/ui/C2.mp3",
-      "size": 99840,
-      "sha256": "ecee7c3877f009240c1d314d9592904827fec1ecafcefc4a2db91d0e50f1c688"
-    },
-    {
-      "path": "ui/C3.mp3",
-      "url": "/ui/C3.mp3",
-      "size": 104640,
-      "sha256": "1b658ae82aca6931572db202d43eca80b06d37b870f813c0c93c23ae5660a7ee"
-    },
-    {
-      "path": "ui/C4.mp3",
-      "url": "/ui/C4.mp3",
-      "size": 111360,
-      "sha256": "2d9ddc6136bed0f5b7394d1052b3a30ceef9aa3a6a6543f5384fff5dcdeb1bd7"
-    },
-    {
-      "path": "ui/C5.mp3",
-      "url": "/ui/C5.mp3",
-      "size": 107520,
-      "sha256": "2a07061b8229cb315cdd16286d9ca48fe0af4cd762e8cb4c5a9887a8cc0bd361"
-    },
-    {
-      "path": "ui/C6.mp3",
-      "url": "/ui/C6.mp3",
-      "size": 144000,
-      "sha256": "7e375caacfce251581576f152d121b2fc2ae6f179d6d924d26d5eae4ebadc3d2"
-    },
-    {
-      "path": "ui/C7.mp3",
-      "url": "/ui/C7.mp3",
-      "size": 119040,
-      "sha256": "711e47c5ecbb1c6d5f1d988a07e22a03ddf04db1c90f965625568ed79f549ace"
-    },
-    {
-      "path": "ui/C8.mp3",
-      "url": "/ui/C8.mp3",
-      "size": 126720,
-      "sha256": "c8320812d911ce0630e4246caa05dfa09adc1fa2f597b1b1f0194790de664777"
-    },
-    {
-      "path": "ui/C9.mp3",
-      "url": "/ui/C9.mp3",
-      "size": 103680,
-      "sha256": "1bd735f38e7a20ef218b3bd949835b054d9912a2730f005df8a309ec60326fe6"
-    },
-    {
-      "path": "ui/ch1.webp",
-      "url": "/ui/ch1.webp",
-      "size": 50466,
-      "sha256": "12399f630f8b74bbfff0ae04cfe0b763ff11b069043317e973a4c380c2486837"
-    },
-    {
-      "path": "ui/ch2.webp",
-      "url": "/ui/ch2.webp",
-      "size": 67382,
-      "sha256": "412541ff3a7d02f2943306a15ee9a86581477e3f4ccaae72dd8034f55eb8a41c"
-    },
-    {
-      "path": "ui/ch3.webp",
-      "url": "/ui/ch3.webp",
-      "size": 86666,
-      "sha256": "37d692b852ed3df3177540c6c6c84fca3ee507079a8d544e7a8305ec94cecb6e"
-    },
-    {
-      "path": "ui/ch4.webp",
-      "url": "/ui/ch4.webp",
-      "size": 106350,
-      "sha256": "f3b3b6b53a2ebb8bdd25a48fc457c10ecee6bbb1841b71c605639705751a3153"
-    },
-    {
-      "path": "ui/ch5.webp",
-      "url": "/ui/ch5.webp",
-      "size": 117242,
-      "sha256": "f9ad8a46f9df927ac471854c1efc38b41c52dd6b53083f37d0554479f02b28fe"
-    },
-    {
-      "path": "ui/ch6.webp",
-      "url": "/ui/ch6.webp",
-      "size": 111180,
-      "sha256": "201e5457960968e417074177fdfc75be4089be70aaf40b2acf7773a9686f2cb7"
-    },
-    {
-      "path": "ui/ch7.webp",
-      "url": "/ui/ch7.webp",
-      "size": 138850,
-      "sha256": "dff17ae032bfb73e20bd28e0ad360cca48b722a9e3a73347d62f0a5b531a64aa"
-    },
-    {
-      "path": "ui/ch8.webp",
-      "url": "/ui/ch8.webp",
-      "size": 121962,
-      "sha256": "8b2c4e9d5ec71186e38cf796b71d026c10736d0e5fa21659d778ddcea32398e6"
-    },
-    {
-      "path": "ui/m1.webp",
-      "url": "/ui/m1.webp",
-      "size": 652836,
-      "sha256": "cd0760a96b970deb524518a48e316663586f37f2f29fee93583c15dff405e227"
-    },
-    {
-      "path": "ui/m2.webp",
-      "url": "/ui/m2.webp",
-      "size": 571414,
-      "sha256": "47c16155f476a0e2f0903aa23e2b60158db033147503e4854dc7aeac23af7dbf"
-    },
-    {
-      "path": "ui/m3.webp",
-      "url": "/ui/m3.webp",
-      "size": 598480,
-      "sha256": "876044a14ee197a7c3860ee2de4ec996c62013243b60f135291be4f326133cb4"
-    },
-    {
-      "path": "ui/ps.webp",
-      "url": "/ui/ps.webp",
-      "size": 637988,
-      "sha256": "b4dc5f9eb2cb0f1215e6312ae9f96db71d6eff74ae0d90c3428bf5ba01839372"
-    },
-    {
-      "path": "ui/ss.webp",
-      "url": "/ui/ss.webp",
-      "size": 19220,
-      "sha256": "aa46dcbaf6a0d07bdaa8e2d29b3e400c7661a1d1966f320c9c8160f79d3d9331"
-    },
-    {
-      "path": "ui/ss00.webp",
-      "url": "/ui/ss00.webp",
-      "size": 68774,
-      "sha256": "979fba62efa7827b2c64d8936c4451069e8f4c96dbe8e2f460c5286b198ceb28"
-    },
-    {
-      "path": "ui/ss01.webp",
-      "url": "/ui/ss01.webp",
-      "size": 69466,
-      "sha256": "f9f51760fd7db0a839bd0b25c7ad5e22eadf8a294aefcef56e66ba2cb64737cc"
-    },
-    {
-      "path": "ui/ss02.webp",
-      "url": "/ui/ss02.webp",
-      "size": 69716,
-      "sha256": "017f1ba92eff43c7f5452f93b59bc73b2a72388f6dbeb6353f73e1d5552cd133"
-    },
-    {
-      "path": "ui/ss03.webp",
-      "url": "/ui/ss03.webp",
-      "size": 69186,
-      "sha256": "6113ae4405ae51954cef1221ec590656e9424cb4b370ded7cf18205f44907a51"
-    },
-    {
-      "path": "ui/ss04.webp",
-      "url": "/ui/ss04.webp",
-      "size": 70050,
-      "sha256": "898b03eca4ffd5e5baf023d4963461ca796d4581c928d9f0d168133eeb94ced6"
-    },
-    {
-      "path": "ui/ss11.webp",
-      "url": "/ui/ss11.webp",
-      "size": 69616,
-      "sha256": "0add300f7edf26761bc121cfc5335bc3451496e5f080b11092804c119141e405"
-    },
-    {
-      "path": "ui/ss12.webp",
-      "url": "/ui/ss12.webp",
-      "size": 69214,
-      "sha256": "322275b189f0dfd20493096e71864e8409e530fd45eda2015685b67b4ccdfdaf"
-    },
-    {
-      "path": "ui/ss13.webp",
-      "url": "/ui/ss13.webp",
-      "size": 70560,
-      "sha256": "47a7b153b2eab2cb38e78dff337698822fce2175b594a96e0f95d517d8fe31f5"
-    },
-    {
-      "path": "ui/ss14.webp",
-      "url": "/ui/ss14.webp",
-      "size": 70496,
-      "sha256": "fd9de8851acce43d305ee8089c4dce28d7842d2c1bc9a33ac42edb3c28bf9f49"
-    },
-    {
-      "path": "ui/ss15.webp",
-      "url": "/ui/ss15.webp",
-      "size": 70192,
-      "sha256": "40d81bee903dc136ccc9de109189424ca53504fa29ad29aaabde6a80471f730f"
-    },
-    {
-      "path": "ui/ss16.webp",
-      "url": "/ui/ss16.webp",
-      "size": 70892,
-      "sha256": "3450f3d6647f5ff6b9ad9ae3db34bdbd7d6486e7229edcb6eb60dae7ca2ff4dd"
-    },
-    {
-      "path": "ui/ssb.webp",
-      "url": "/ui/ssb.webp",
-      "size": 12576,
-      "sha256": "41ad2102b7b8cfbf73bba6401ceaa9578215b117cff1b6e7c8115c8e95bfe75b"
-    },
-    {
-      "path": "ui/vip1.webp",
-      "url": "/ui/vip1.webp",
-      "size": 5294,
-      "sha256": "5cb666f4c83c775c15edd96dae8f08addb47c6b754bc9017eac5249aafa0d511"
-    },
-    {
-      "path": "ui/vip2.webp",
-      "url": "/ui/vip2.webp",
-      "size": 5050,
-      "sha256": "1073826eae26eaa42c4dfe20486e600df81ac3505c080fca23bcd1666800fa23"
-    },
-    {
-      "path": "ui/vip3.webp",
-      "url": "/ui/vip3.webp",
-      "size": 5488,
-      "sha256": "a32d110712a061f38c2e534b9c693e06bb1a34930cc7ab167364e90525c5e643"
-    },
-    {
-      "path": "ui/zhubi.webp",
-      "url": "/ui/zhubi.webp",
-      "size": 658722,
-      "sha256": "b8e0156f91da56f1a223c29fadfa6afc4cd646bb210106ea1cf0582dd88a43d4"
-    },
-    {
-      "path": "ui/zhupian.webp",
-      "url": "/ui/zhupian.webp",
-      "size": 470436,
-      "sha256": "7d9271e655a4cc09dc4d6916cae44d0e4e8e157b5a69e79efba3f5f640f445b1"
-    },
-    {
-      "path": "ui/zhushi.webp",
-      "url": "/ui/zhushi.webp",
-      "size": 562540,
-      "sha256": "269623d7bbb11039027ab5674e59fc46a8e10a3ee4e5c7dcc6b5542289801852"
-    },
-    {
-      "path": "wallpaper/JFES110.mp4",
-      "url": "/wallpaper/JFES110.mp4",
-      "size": 13056821,
-      "sha256": "2ac34fb274d10ec583c3c6e46ce6f48676ab3b977c5b6e2510ee81bbafb59727"
-    },
-    {
-      "path": "wallpaper/JFES110.webp",
-      "url": "/wallpaper/JFES110.webp",
-      "size": 2602946,
-      "sha256": "8e7d2138f63e5a24c033cc10fc47f7381b994ab0a4fcd1cfaa830947ccb0f133"
-    },
-    {
-      "path": "wallpaper/JFES115.mp4",
-      "url": "/wallpaper/JFES115.mp4",
-      "size": 12978012,
-      "sha256": "44af0bf44bf17897a78d0241a515a4dc44df51643752f4c0bff24f93d5286dfb"
-    },
-    {
-      "path": "wallpaper/JFES115.webp",
-      "url": "/wallpaper/JFES115.webp",
-      "size": 2893932,
-      "sha256": "b9b8f29db0079558092b4f9b8c3f26c097d98919a44277c998dd30763200b5af"
-    },
-    {
-      "path": "wallpaper/JFES120.mp4",
-      "url": "/wallpaper/JFES120.mp4",
-      "size": 12707352,
-      "sha256": "2b49b2b620b864bf0fb081e02fd655434a1197a1157144d5f4be09f316757c5f"
-    },
-    {
-      "path": "wallpaper/JFES120.webp",
-      "url": "/wallpaper/JFES120.webp",
-      "size": 1161386,
-      "sha256": "ebb4a0a5a4e4c484453fb474923c1c44c1022d0a243ccb5692ca8977ed5a6053"
-    },
-    {
-      "path": "wallpaper/JFES130.mp4",
-      "url": "/wallpaper/JFES130.mp4",
-      "size": 12971844,
-      "sha256": "efe7c9d70992c006123746489145f395b792640c6b7ebf071a558aa61baf76c9"
-    },
-    {
-      "path": "wallpaper/JFES130.webp",
-      "url": "/wallpaper/JFES130.webp",
-      "size": 2246572,
-      "sha256": "90099928c78bf6e201945f797a0182d8633c5a8bd857f5fc5b994d3151966a52"
-    },
-    {
-      "path": "wallpaper/JFES140.mp4",
-      "url": "/wallpaper/JFES140.mp4",
-      "size": 12984009,
-      "sha256": "daee6ebb6c72196900c993d9b776cf7b24883de80b47839a040937ac878509a5"
-    },
-    {
-      "path": "wallpaper/JFES140.webp",
-      "url": "/wallpaper/JFES140.webp",
-      "size": 1490320,
-      "sha256": "17cdf8b4c8abccd51d79e9a58fb40c964e7f28d0425bfa5c11ed6da674423792"
-    },
-    {
-      "path": "wallpaper/JFES150.mp4",
-      "url": "/wallpaper/JFES150.mp4",
-      "size": 13025249,
-      "sha256": "4ce994ab2a9391d66989a603970c0d3cf2985b07d71aa65c0f51cb2a8806c5d0"
-    },
-    {
-      "path": "wallpaper/JFES150.webp",
-      "url": "/wallpaper/JFES150.webp",
-      "size": 2358640,
-      "sha256": "21750cfdf0e0070f6c6816b37204bbbbc4f309207b0972726ed7e1e52246e9a7"
-    },
-    {
-      "path": "wallpaper/JFES160.mp4",
-      "url": "/wallpaper/JFES160.mp4",
-      "size": 13017578,
-      "sha256": "4c3b0a91d340cb7d403a3674a1ccfc552b2bc992ac3ba9ded65f4b00cbb5b78a"
-    },
-    {
-      "path": "wallpaper/JFES160.webp",
-      "url": "/wallpaper/JFES160.webp",
-      "size": 1016024,
-      "sha256": "3ce33de5cc5e8144741d0f542baa1385898ab44fdcde8c78cab38055c9e98101"
-    },
-    {
-      "path": "wallpaper/JFES170.mp4",
-      "url": "/wallpaper/JFES170.mp4",
-      "size": 12960296,
-      "sha256": "eb31ac1d811f6f55dcf1c833bb3f55c56c3de8d425d533f92175a7687c31c14c"
-    },
-    {
-      "path": "wallpaper/JFES170.webp",
-      "url": "/wallpaper/JFES170.webp",
-      "size": 1966434,
-      "sha256": "c9d4b68b2ca796f8ab53b33ef4ed5ca93b6e1c410a66db9f8b1dcc4d4d302459"
-    },
-    {
-      "path": "wallpaper/JFES175.mp4",
-      "url": "/wallpaper/JFES175.mp4",
-      "size": 12685194,
-      "sha256": "412a63f7bc7aaa28c059d4cbc7d2bd522af82c17c732c98b5acfe7ca9bada610"
-    },
-    {
-      "path": "wallpaper/JFES175.webp",
-      "url": "/wallpaper/JFES175.webp",
-      "size": 2120192,
-      "sha256": "a1fade440709e05013d48e0da65a55f9ba863e759f858091306dd4a18df79039"
-    },
-    {
-      "path": "wallpaper/JFES180.mp4",
-      "url": "/wallpaper/JFES180.mp4",
-      "size": 12994630,
-      "sha256": "b4eaf304ab40a54d97be04672ec890f58f31da17e7df77f9a541d50ae3dafc4a"
-    },
-    {
-      "path": "wallpaper/JFES180.webp",
-      "url": "/wallpaper/JFES180.webp",
-      "size": 1896144,
-      "sha256": "a0c8a13614ed61b9de6295259fe9998308d54a36b08c2ac2535af1ad6dc6cfab"
-    },
-    {
-      "path": "wallpaper/JFES190.mp4",
-      "url": "/wallpaper/JFES190.mp4",
-      "size": 13043283,
-      "sha256": "94f3875d62bb53778c88b574bba6f32d4bd3bcd8ca2a5fe6462e832a4a6e4e9b"
-    },
-    {
-      "path": "wallpaper/JFES190.webp",
-      "url": "/wallpaper/JFES190.webp",
-      "size": 2030520,
-      "sha256": "f85e558c8d23226b3a4cdfd57e77898f0e0c03ae5ebeee8b37e4a257879c4d4d"
-    },
-    {
-      "path": "wallpaper/JFES195.mp4",
-      "url": "/wallpaper/JFES195.mp4",
-      "size": 13045605,
-      "sha256": "119ad013b96cbd3411916359d9f67cd4383a4ac85c38aaa25e0850189866784b"
-    },
-    {
-      "path": "wallpaper/JFES195.webp",
-      "url": "/wallpaper/JFES195.webp",
-      "size": 1088518,
-      "sha256": "432c22f753af94571408b5813986d2b0694301505d927fada15860ccacc4254c"
-    },
-    {
-      "path": "wallpaper/JFES200.mp4",
-      "url": "/wallpaper/JFES200.mp4",
-      "size": 13055191,
-      "sha256": "61561c4a8d88cd4c9c0eb17540eaa75332da2d3a1d971e603bd8c897c64e440c"
-    },
-    {
-      "path": "wallpaper/JFES200.webp",
-      "url": "/wallpaper/JFES200.webp",
-      "size": 1497906,
-      "sha256": "7073130085d8b0935c0ff7e329e39fae7ba0a2415b83cf2c98d12e78821089a5"
-    },
-    {
-      "path": "wallpaper/JZP1100.webp",
-      "url": "/wallpaper/JZP1100.webp",
-      "size": 1073568,
-      "sha256": "9852b0e6761f5bf86e1ac27cb6cd14959e57e62ea8ead5fa3c9348ede64fdb73"
-    },
-    {
-      "path": "wallpaper/JZP1200.webp",
-      "url": "/wallpaper/JZP1200.webp",
-      "size": 1452678,
-      "sha256": "c4e6c14f1f0e604f40d3b46866968b20d9161a12a43ef419010856d83928862c"
-    },
-    {
-      "path": "wallpaper/JZP1300.webp",
-      "url": "/wallpaper/JZP1300.webp",
-      "size": 1072916,
-      "sha256": "c640c8e622741208e88323048fac2f4e23bf2f7a5a3a7511f3952e65e5909d07"
-    },
-    {
-      "path": "wallpaper/JZP1400.webp",
-      "url": "/wallpaper/JZP1400.webp",
-      "size": 1098456,
-      "sha256": "95c2500b576877adfa1b6d03ea3236680f38ae2c8543ae8d51d0e595986d8d85"
-    },
-    {
-      "path": "wallpaper/JZP2000.webp",
-      "url": "/wallpaper/JZP2000.webp",
-      "size": 2310528,
-      "sha256": "304680ea6ca3ec6c9717759518eced888cca0051b6a35c2d8914eae6e77198c3"
     }
   ],
   "plugins": [

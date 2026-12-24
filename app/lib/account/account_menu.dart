@@ -24,12 +24,12 @@ String get _settingsLabel => I18n.tr('个性设置');
 double _menuWidthFor(bool signedIn) {
   final submenuLabels = <String>{
     _languageLabel,
-    _settingsLabel,
+    if (signedIn) _settingsLabel,
   };
   final labels = <String>[
     _accountLabel(signedIn),
     _languageLabel,
-    _settingsLabel,
+    if (signedIn) _settingsLabel,
   ];
   var width = 0.0;
   for (final label in labels) {
@@ -41,8 +41,8 @@ double _menuWidthFor(bool signedIn) {
   return width;
 }
 
-/// 固定 3 项：账户、显示语言、个性设置。
-double menuHeightFor() => FgMenuSpec.heightFor(3);
+/// 登录态 3 项（账户、显示语言、个性设置）；访客仅 2 项（链接账户、显示语言）。
+double menuHeightFor(bool signedIn) => FgMenuSpec.heightFor(signedIn ? 3 : 2);
 
 const LiquidGlassSettings _menuGlass = LiquidGlassSettings(
   glassColor: Color(0x33FFFFFF),
@@ -104,7 +104,7 @@ class _AccountMenuState extends State<AccountMenu> {
     final screen = MediaQuery.of(context).size;
     final signedIn = AuthStore.signedIn;
     final menuWidth = _menuWidthFor(signedIn);
-    final menuHeight = menuHeightFor();
+    final menuHeight = menuHeightFor(signedIn);
     var left = origin.dx;
     if (left + menuWidth > screen.width - 8) {
       left = screen.width - menuWidth - 8;
@@ -132,6 +132,7 @@ class _AccountMenuState extends State<AccountMenu> {
               direction: MenuPopDirection.topDown,
               child: _AccountDropdown(
                 width: menuWidth,
+                signedIn: signedIn,
                 label: _accountLabel(signedIn),
                 languageLabel: _languageLabel,
                 settingsLabel: _settingsLabel,
@@ -251,6 +252,7 @@ class _AccountMenuState extends State<AccountMenu> {
 class _AccountDropdown extends StatelessWidget {
   const _AccountDropdown({
     required this.width,
+    required this.signedIn,
     required this.label,
     required this.languageLabel,
     required this.settingsLabel,
@@ -260,6 +262,7 @@ class _AccountDropdown extends StatelessWidget {
   });
 
   final double width;
+  final bool signedIn;
   final String label;
   final String languageLabel;
   final String settingsLabel;
@@ -284,7 +287,11 @@ class _AccountDropdown extends StatelessWidget {
             children: [
               _MenuItem(label: label, onTap: onOpenLogin),
               LanguageSubmenuEntry(label: languageLabel, onTap: onShowLanguage),
-              LanguageSubmenuEntry(label: settingsLabel, onTap: onShowSettings),
+              if (signedIn)
+                LanguageSubmenuEntry(
+                  label: settingsLabel,
+                  onTap: onShowSettings,
+                ),
             ],
           ),
         ),

@@ -9,6 +9,7 @@ import '../account/account_menu.dart';
 import '../local_settings.dart';
 import '../theme/palette.dart';
 import '../theme/typography.dart';
+import 'music_lyrics_bar.dart';
 
 const double kTopBarHeight = 56;
 
@@ -18,7 +19,7 @@ const double kTopBarCaptionHeight = 32;
 
 /// 顶栏关闭按钮：Windows 下走原生 quit（内部 PostMessage WM_CLOSE），
 /// 确保窗口销毁前能同步上报 offline；其他平台回退到 windowManager.close()。
-void _closeAppWindow() {
+void closeAppWindow() {
   if (Platform.isWindows) {
     const MethodChannel('fgsteam/audio').invokeMethod<void>('quit');
   } else {
@@ -77,6 +78,16 @@ class TopBar extends StatelessWidget {
             height: _captionHeight,
             child: _DragArea(onDoubleTap: onToggleMaximize),
           ),
+          // 标题栏最顶一行中间 14 格：仅最大化时挂载（画布顶行被本标题栏覆盖），
+          // 窗口化时由画布顶行那份负责，避免两份歌词重叠。
+          if (maximized)
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: _captionHeight,
+              child: const MusicLyricsBar(),
+            ),
           // 左上：返回 / FGSteam / Element / Message，与窗口按钮同款扁平样式。
           Positioned(
             left: 0,
@@ -132,7 +143,7 @@ class TopBar extends StatelessWidget {
                     ),
                   WindowCaptionButton.close(
                     brightness: Brightness.dark,
-                    onPressed: _closeAppWindow,
+                    onPressed: closeAppWindow,
                   ),
                 ],
               ),

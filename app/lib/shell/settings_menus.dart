@@ -5,10 +5,11 @@ import '../i18n/i18n.dart';
 import '../local_settings.dart';
 import '../theme/fg_ui.dart';
 import '../theme/palette.dart';
+import '../theme/spacing.dart';
 import '../theme/typography.dart';
 
 /// FGSteam 下拉「个性设置」二级面板。
-/// 由原「每日运势」「影音媒体」合并而来，共 4 项独立勾选；
+/// 由原「每日运势」「影音媒体」合并而来，共 5 项独立勾选；
 /// 与「显示语言」「开发者选项」共用同一套玻璃、尺寸与勾选样式。
 const LiquidGlassSettings _menuGlass = LiquidGlassSettings(
   glassColor: Color(0x33FFFFFF),
@@ -23,20 +24,26 @@ const LiquidGlassSettings _menuGlass = LiquidGlassSettings(
 );
 
 const double _checkWidth = 16;
+/// 文本与勾选框之间的最小间距：宽度公式与行内布局共用，最长译文也不贴框。
+const double _checkGap = FgSpacing.gap * 0.5;
 
 List<String> _personalizationLabels() => <String>[
       I18n.tr('减少运势通知频率'),
       I18n.tr('禁用运势通知音效'),
       I18n.tr('启用动态视频壁纸'),
       I18n.tr('启用全局音乐播放'),
+      I18n.tr('启用顶栏歌词显示'),
     ];
 
-double get personalizationSubmenuWidth =>
-    FgMenuSpec.widthFor(_personalizationLabels(), trailingWidth: _checkWidth);
-double get settingsSubmenuHeight => FgMenuSpec.heightFor(4);
+double get personalizationSubmenuWidth => FgMenuSpec.widthFor(
+      _personalizationLabels(),
+      trailingWidth: _checkWidth + _checkGap,
+    );
+double get settingsSubmenuHeight => FgMenuSpec.heightFor(5);
 
-/// 「个性设置」二级面板：4 项独立勾选。
-/// 前两项控制运势通知，后两项控制动态视频壁纸与全局音乐播放。
+/// 「个性设置」二级面板：5 项独立勾选。
+/// 前两项控制运势通知，后两项控制动态视频壁纸与全局音乐播放，
+/// 末项控制顶栏歌词显示。
 class PersonalizationSubmenu extends StatelessWidget {
   const PersonalizationSubmenu({super.key});
 
@@ -52,31 +59,39 @@ class PersonalizationSubmenu extends StatelessWidget {
             valueListenable: LocalSettings.wallpaperVideo,
             builder: (context, video, _) => ValueListenableBuilder<bool>(
               valueListenable: LocalSettings.musicGlobal,
-              builder: (context, global, _) => _panel(
-                width: personalizationSubmenuWidth,
-                children: <Widget>[
-                  _CheckItem(
-                    label: I18n.tr('减少运势通知频率'),
-                    selected: oncePerDay,
-                    onTap: () =>
-                        LocalSettings.setFortuneOncePerDay(!oncePerDay),
-                  ),
-                  _CheckItem(
-                    label: I18n.tr('禁用运势通知音效'),
-                    selected: silent,
-                    onTap: () => LocalSettings.setFortuneSilent(!silent),
-                  ),
-                  _CheckItem(
-                    label: I18n.tr('启用动态视频壁纸'),
-                    selected: video,
-                    onTap: () => LocalSettings.setWallpaperVideo(!video),
-                  ),
-                  _CheckItem(
-                    label: I18n.tr('启用全局音乐播放'),
-                    selected: global,
-                    onTap: () => LocalSettings.setMusicGlobal(!global),
-                  ),
-                ],
+              builder: (context, global, _) => ValueListenableBuilder<bool>(
+                valueListenable: LocalSettings.topBarLyrics,
+                builder: (context, lyrics, _) => _panel(
+                  width: personalizationSubmenuWidth,
+                  children: <Widget>[
+                    _CheckItem(
+                      label: I18n.tr('减少运势通知频率'),
+                      selected: oncePerDay,
+                      onTap: () =>
+                          LocalSettings.setFortuneOncePerDay(!oncePerDay),
+                    ),
+                    _CheckItem(
+                      label: I18n.tr('禁用运势通知音效'),
+                      selected: silent,
+                      onTap: () => LocalSettings.setFortuneSilent(!silent),
+                    ),
+                    _CheckItem(
+                      label: I18n.tr('启用动态视频壁纸'),
+                      selected: video,
+                      onTap: () => LocalSettings.setWallpaperVideo(!video),
+                    ),
+                    _CheckItem(
+                      label: I18n.tr('启用全局音乐播放'),
+                      selected: global,
+                      onTap: () => LocalSettings.setMusicGlobal(!global),
+                    ),
+                    _CheckItem(
+                      label: I18n.tr('启用顶栏歌词显示'),
+                      selected: lyrics,
+                      onTap: () => LocalSettings.setTopBarLyrics(!lyrics),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -153,6 +168,7 @@ class _CheckItemState extends State<_CheckItem> {
                 ),
               ),
               const Spacer(),
+              const SizedBox(width: _checkGap),
               Container(
                 width: _checkWidth,
                 height: _checkWidth,

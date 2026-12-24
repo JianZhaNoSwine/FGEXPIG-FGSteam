@@ -8,7 +8,7 @@ import '../activities/activity_cache.dart';
 /// 动态壁纸的视频源解析。
 ///
 /// 视频与图片走同一条缓存链路：由 CacheDownloader 按官网
-/// `cache-manifest.json` 下载到 `%APPDATA%\FGSteam\wallpaper\<id>.mp4`。
+/// `cache-manifest.json` 下载到 `%APPDATA%\FGSteam\resources\.core\<id>.mp4`。
 /// 安装包内不携带任何视频素材；缓存未就绪时保持静态壁纸。
 abstract final class WallpaperVideoSource {
   static final Map<String, Future<String?>> _resolved =
@@ -31,7 +31,7 @@ abstract final class WallpaperVideoSource {
     final root = ActivityCache.root;
     if (root == null) return null;
     try {
-      final cached = File('$root\\wallpaper\\$id.mp4');
+      final cached = File('$root\\resources\\.core\\$id.mp4');
       if (cached.existsSync() && cached.lengthSync() > 0) return cached.path;
     } catch (_) {}
     return null;

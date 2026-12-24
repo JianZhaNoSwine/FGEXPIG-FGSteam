@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import '../theme/fg_ui.dart';
+import '../theme/ui_assets.dart';
 
 /// 站内货币：猪币（coin）、猪片（zhupian）与结算用的猪石（stone）。
 /// 猪元（yuan）保留枚举兼容旧数据，但不再出现在顶栏与余额展示中。
@@ -78,51 +77,20 @@ enum Currency {
   ];
 }
 
-/// UI 资产的落盘位置与查找规则。
-///
-/// 约定（用户设定）：UI 资产放在 `%APPDATA%\FGSteam\ui\` 下，
-/// 分「缓存」与「官网」两个子目录；正常读取缓存，缓存由官网下载得到
-/// （下载逻辑后续实现）。当前磁盘上也可能直接把图标平铺在 ui 根目录，
-/// 因此三级回退：缓存 → 官网 → ui 根目录。
+/// 货币图标与通用 ui 图标的包内资产解析。
+/// 全部随安装包分发在 `assets/ui`，不释放到缓存目录，与 opening / rail 一致。
 abstract final class CurrencyAssets {
-  /// ui 资产根目录；拿不到 APPDATA 时返回 null（只有非 Windows 才会出现）。
-  static String? get root {
-    final appData = Platform.environment['APPDATA'];
-    if (appData == null || appData.isEmpty) return null;
-    return '$appData\\FGSteam\\ui';
-  }
+  static const List<String> extensions = UiAssets.extensions;
 
-  /// 依次尝试的目录，优先级从高到低。
-  static List<String> get searchDirs {
-    final base = root;
-    if (base == null) return const [];
-    return <String>['$base\\缓存', '$base\\官网', base];
-  }
-
-  /// 支持的扩展名。
-  static const List<String> extensions = ['webp', 'png'];
-
-  /// 按文件名主干解析 ui 目录下的图片（缓存 → 官网 → 根目录）。
+  /// 按文件名主干解析包内 asset key（优先 webp，其次 png）。
   /// 顶栏左侧快捷按钮的 m1/m2/m3 图标也走这条通用规则。
-  static String? resolveStem(String stem) {
-    for (final dir in searchDirs) {
-      for (final ext in extensions) {
-        final path = '$dir\\$stem.$ext';
-        if (File(path).existsSync()) return path;
-      }
-    }
-    return null;
-  }
+  static String? resolveStem(String stem) => UiAssets.resolveStem(stem);
 
-  /// 解析出某个货币图标的实际路径；全部缺失返回 null，调用方用绘制占位兜底。
+  /// 解析出某个货币图标的包内 asset key；全部缺失返回 null，调用方用绘制占位兜底。
   static String? resolve(Currency currency) {
-    for (final dir in searchDirs) {
-      for (final stem in currency.fileStems) {
-        for (final ext in extensions) {
-          final path = '$dir\\$stem.$ext';
-          if (File(path).existsSync()) return path;
-        }
-      }
+    for (final stem in currency.fileStems) {
+      final key = resolveStem(stem);
+      if (key != null) return key;
     }
     return null;
   }

@@ -1256,15 +1256,7 @@ class _MakeupCurrency extends StatefulWidget {
 class _MakeupCurrencyState extends State<_MakeupCurrency> {
   late final String? _path = _resolveIcon();
 
-  String? _resolveIcon() {
-    for (final dir in CurrencyAssets.searchDirs) {
-      for (final ext in CurrencyAssets.extensions) {
-        final path = '$dir\\buqian.$ext';
-        if (File(path).existsSync()) return path;
-      }
-    }
-    return null;
-  }
+  String? _resolveIcon() => CurrencyAssets.resolveStem('buqian');
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
@@ -1284,8 +1276,8 @@ class _MakeupCurrencyState extends State<_MakeupCurrency> {
                   height: FgGrid.cell,
                   child: _path == null
                       ? _placeholder()
-                      : Image.file(
-                        File(_path),
+                      : Image.asset(
+                        _path,
                         width: FgGrid.cell,
                         height: FgGrid.cell,
                         fit: BoxFit.contain,

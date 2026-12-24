@@ -308,3 +308,43 @@ select a.user_id,
       where m.recipient = a.user_id
         and m.title = '白日梦预购奖励'
    );
+
+-- 2026-12-23 全员邮件：折扣历史版本更新奖励（立即发放，带附件）。
+-- 附件：10000 猪片（gift_zhupian=10000，其余 NULL）；正文分行用 chr(10)。
+-- 按标题 + 收件人判重，重复执行不会重复发放。
+insert into public."541_others_message"
+  (recipient, title, content, gift_zhupian, created_at)
+select a.user_id,
+       '折扣历史版本更新奖励',
+       '更新版本：' || chr(10)
+       || 'FGSteam V4 Lead（需升级至Ver.2026-1223-1659及以上）' || chr(10)
+       || '更新内容：' || chr(10)
+       || '1.历史折扣史低查询：在游戏详情页点击愿望单图标左边的折扣历史图标，即可进入折扣历史视图。在此视图下，每个购买选项将追加显示阶梯图来呈现打折历史，阶梯图中也存在购买日期的标点可查看购买日期。' || chr(10)
+       || '2.价格标签更新：仅游戏详情页的每个购买选项的价格标签享有此更新，在折扣百分比左边现在会显示新史低、平史低、非史低字样来突出显示本次折扣力度，即无需进入折扣历史视图即可快速了解本次折扣力度。' || chr(10)
+       || '3.会员权益补充说明：白银会员每月1日自动抽取福袋，1~5点分别对应1/2/3/4/5张补签卡，6点对应黑胶会员X天或8张补签卡，3天内未私信者自动选择8张补签卡。黄金会员每3/9月1日自动抽取全部大福袋，1/3/5点分别对应1/3/5猪元，2/4/6点都是滚木。以上所有均在微信群内公开用骰子抽取。' || chr(10)
+       || '4.修复了部分已知问题。',
+       10000, now()
+  from "011_core_accounts" a
+ where not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = a.user_id
+      and m.title = '折扣历史版本更新奖励'
+ );
+
+-- 2026-12-23 全员邮件：[限定]圣诞礼物邮件奖励（定时 2026-12-24 04:00 北京时间发放，带附件）。
+-- 附件：12 猪石 / 240 猪币 / 2500 猪片（gift_makeup_card 为 NULL）；正文分行用 chr(10)。
+-- created_at 兼发放时刻，未到点邮件不进入列表、不可归档；按标题 + 收件人判重。
+insert into public."541_others_message"
+  (recipient, title, content, gift_stone, gift_coin, gift_zhupian, created_at)
+select a.user_id,
+       '[限定]圣诞礼物邮件奖励',
+       '圣诞节快乐！' || chr(10)
+       || '已发放奖励12猪石/240猪币/2500猪片，您可以点击下方按钮来领取你的奖励。' || chr(10)
+       || '限定：本邮件将于2026年12月31日自动销毁。',
+       12, 240, 2500, timestamptz '2026-12-24 04:00:00+08'
+  from "011_core_accounts" a
+ where not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = a.user_id
+      and m.title = '[限定]圣诞礼物邮件奖励'
+ );

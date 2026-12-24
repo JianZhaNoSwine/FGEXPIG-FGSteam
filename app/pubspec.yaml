@@ -69,6 +69,9 @@ flutter:
   assets:
     - assets/opening/
     - assets/rail/
+    - assets/ui/
+    - assets/i18n/
+    - assets/i18n/lang/
     - assets/loading.gif
     - assets/supabase.json
 

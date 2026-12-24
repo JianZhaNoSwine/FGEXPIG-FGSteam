@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import 'api_client.dart';
+import 'server_heartbeat.dart';
 
 /// 固化表本地缓存：启动时立即给出上一版数据，后台按 revision 只拉变化的表。
 ///
@@ -46,6 +47,10 @@ abstract final class StaticCache {
   static Map<String, dynamic>? _manifest;
   static Future<void>? _refreshing;
   static bool _prewarmStarted = false;
+  static Timer? _pollTimer;
+
+  /// 与好友轮询 / 在线心跳回报同步的刷新间隔。
+  static const Duration pollInterval = Duration(seconds: 20);
 
   static Directory get _directory {
     final appData = Platform.environment['APPDATA'];
@@ -76,6 +81,11 @@ abstract final class StaticCache {
     if (_prewarmStarted) return;
     _prewarmStarted = true;
     scheduleRefresh();
+    // 与好友轮询（20 秒）和心跳回报同步：在线时按 revision 增量刷新固化表，
+    // 无变化时仅一次轻量查询，不写盘、不触发监听。
+    _pollTimer ??= Timer.periodic(pollInterval, (_) {
+      if (!ServerHeartbeat.disconnected.value) scheduleRefresh();
+    });
   }
 
   static void scheduleRefresh() {

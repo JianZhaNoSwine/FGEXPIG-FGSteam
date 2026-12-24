@@ -333,8 +333,8 @@ class _AppToastTileState extends State<_AppToastTile>
                                     maxHeight: FgGrid.cell * 3,
                                     child: FadeTransition(
                                       opacity: _glow!,
-                                      child: Image.file(
-                                        File(widget.item.glowPath!),
+                                      child: Image.asset(
+                                        widget.item.glowPath!,
                                         height: FgGrid.cell * 3,
                                         fit: BoxFit.contain,
                                       ),
@@ -343,8 +343,8 @@ class _AppToastTileState extends State<_AppToastTile>
                                 ),
                               ),
                             Center(
-                              child: Image.file(
-                                File(widget.item.imagePath!),
+                              child: Image.asset(
+                                widget.item.imagePath!,
                                 height: FgGrid.cell * 1.6,
                                 fit: BoxFit.contain,
                               ),

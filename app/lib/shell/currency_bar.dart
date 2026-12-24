@@ -165,8 +165,8 @@ class _CurrencyChip extends StatelessWidget {
   }
 }
 
-/// 货币图标：从 `%APPDATA%\FGSteam\ui` 读取（缓存 → 官网 → 根目录），
-/// 文件缺失时用绘制占位，保证布局不受影响。
+/// 货币图标：从安装包内 `assets/ui` 直接读取，
+/// 资产缺失时用绘制占位，保证布局不受影响。
 class CurrencyIcon extends StatefulWidget {
   const CurrencyIcon({super.key, required this.currency, required this.size});
 
@@ -201,8 +201,8 @@ class _CurrencyIconState extends State<CurrencyIcon> {
   Widget build(BuildContext context) {
     final path = _path;
     if (path == null) return _placeholder();
-    return Image.file(
-      File(path),
+    return Image.asset(
+      path,
       width: widget.size,
       height: widget.size,
       fit: BoxFit.contain,

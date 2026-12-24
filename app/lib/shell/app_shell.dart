@@ -47,6 +47,7 @@ import '../help/cache_downloader.dart';
 import '../help/update_flow.dart';
 import '../i18n/i18n.dart';
 import '../local_settings.dart';
+import '../net/data_refresher.dart';
 import '../net/realtime_client.dart';
 import '../net/server_heartbeat.dart';
 import '../theme/grid.dart';
@@ -59,6 +60,7 @@ import 'activity_dock.dart';
 import 'activity_page.dart';
 import 'app_update_progress_bar.dart';
 import 'cache_progress_bar.dart';
+import 'music_lyrics_bar.dart';
 import 'app_page.dart';
 import 'nav_history.dart';
 import 'app_toast.dart';
@@ -204,6 +206,8 @@ class _AppShellState extends State<AppShell>
   @override
   void initState() {
     super.initState();
+    // 20 秒一拍的全局数据实时刷新（与好友轮询/心跳同步）。
+    DataRefresher.start();
     // 注册全局导航服务，供各卡片在自身导航动作前压栈、返回钮统一回退。
     NavHistory.capture = _captureNav;
     NavHistory.restore = _restoreNav;
@@ -387,6 +391,7 @@ class _AppShellState extends State<AppShell>
 
   @override
   void dispose() {
+    DataRefresher.stop();
     NavHistory.capture = null;
     NavHistory.restore = null;
     NavHistory.record = null;
@@ -458,7 +463,7 @@ class _AppShellState extends State<AppShell>
     // 断网遮罩直接复用这条心跳的结果，登录态不再额外发探测请求。
     ServerHeartbeat.setPresenceSource(AuthStore.signedIn);
     if (AuthStore.signedIn) {
-      // 登录后补下访客阶段跳过的媒体（ads/emoji/profile、详情资源）。
+      // 登录后补下访客阶段跳过的媒体（emoji/profile、详情资源）。
       // 缓存只增不减：登出不清缓存，重新登录也不重复下载。
       CacheDownloader.requestFullSync();
       FriendStore.startPolling();
@@ -999,10 +1004,11 @@ class _AppShellState extends State<AppShell>
                 right: 0,
                 top: 0,
                 height: CurrencyBar.bandTop,
-                child: const Stack(
+                child: Stack(
                   children: [
-                    CacheProgressBar(),
-                    AppUpdateProgressBar(),
+                    if (!_windowMaximized) const MusicLyricsBar(),
+                    const CacheProgressBar(),
+                    const AppUpdateProgressBar(),
                   ],
                 ),
               ),
@@ -2049,10 +2055,18 @@ class _AppShellState extends State<AppShell>
             builder: (context, detail, _) => WindowInfoBar(left: detail),
           ),
         // 商店详情页历史价格折线图悬停明细：窗口左下角信息条，离开图表即清空。
+        // 仅在折扣折线显示开启时挂载：收起态的图表仍以 Opacity(0) 占位，
+        // 若不门控，鼠标划过购买卡会误触发悬停并在左下角显示折扣信息。
         if (_page == AppPage.store)
-          ValueListenableBuilder<String>(
-            valueListenable: PriceHistoryStore.hoverDetail,
-            builder: (context, detail, _) => WindowInfoBar(left: detail),
+          ValueListenableBuilder<bool>(
+            valueListenable: PriceHistoryStore.expanded,
+            builder: (context, expanded, _) {
+              if (!expanded) return const SizedBox.shrink();
+              return ValueListenableBuilder<String>(
+                valueListenable: PriceHistoryStore.hoverDetail,
+                builder: (context, detail, _) => WindowInfoBar(left: detail),
+              );
+            },
           ),
         // 顶栏灵动岛：导航胶囊本体在此形变为新闻卡；短线条可展开、点空白关闭。
         NewsIslandOverlay(navCapsule: islandNav),

@@ -7,12 +7,13 @@ import 'package:window_manager/legacy.dart';
 
 import '../net/server_heartbeat.dart';
 import '../theme/typography.dart';
-import 'top_bar.dart' show kTopBarCaptionHeight;
+import 'top_bar.dart' show closeAppWindow, kTopBarCaptionHeight;
 
 /// 全应用最外层的断网遮罩。
 ///
 /// 半透明黑底 + 循环 gif + 中字号提示。AbsorbPointer 阻断 Flutter 侧其余
-/// 命中；但顶部标签栏这一行单独放行，断网期间仍可拖动窗口。原生 WebView2
+/// 命中；但顶部标签栏这一行单独放行、右上角 X 叠在动画层之上，断网期间仍可
+/// 拖动与关闭窗口。原生 WebView2
 /// 是独立 HWND，浮在 Flutter 窗口之上，因此同时通过 fgsteam/plugin 的
 /// setOffline 把它压成全透明并禁用其交互。
 class ServerDisconnectedOverlay extends StatefulWidget {
@@ -99,6 +100,16 @@ class _ServerDisconnectedOverlayState extends State<ServerDisconnectedOverlay> {
                 onPanStart: (_) => windowManager.startDragging(),
               ),
             ),
+            // 右上角关闭按钮叠在动画层之上：断网期间仍能正常关闭 App。
+            if (Platform.isWindows)
+              Positioned(
+                right: 0,
+                top: 0,
+                child: WindowCaptionButton.close(
+                  brightness: Brightness.dark,
+                  onPressed: closeAppWindow,
+                ),
+              ),
           ],
         );
       },
