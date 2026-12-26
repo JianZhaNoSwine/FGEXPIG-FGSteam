@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../activities/activity_cache.dart';
 import 'app_version.dart';
 import 'cache_downloader.dart';
 
@@ -161,9 +162,8 @@ abstract final class AppUpdater {
 
   /// 持久化更新目录：意外关闭 App 后分卷进度保留，重启按 Range 续下。
   static Directory? get _updateRoot {
-    final appData = Platform.environment['APPDATA'];
-    if (appData == null || appData.isEmpty) return null;
-    final dir = Directory('$appData\\FGSteam\\updates');
+    if (ActivityCache.root == null) return null;
+    final dir = ActivityCache.dir('updates');
     if (!dir.existsSync()) dir.createSync(recursive: true);
     return dir;
   }

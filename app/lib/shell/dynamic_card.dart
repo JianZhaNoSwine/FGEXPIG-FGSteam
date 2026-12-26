@@ -1603,9 +1603,8 @@ class _StickerState extends State<_Sticker> {
   /// 之前只查 %TEMP%\fgsteam_media，导致 678 个本地表情全被绕过走网络，
   /// 跨帧测量始终拿不到文件、退回首帧，帧内容被裁。
   static File? _localFile(String name) {
-    final root = Platform.environment['APPDATA'];
-    if (root == null || root.isEmpty) return null;
-    final file = File('$root\\FGSteam\\emoji\\$name.webp');
+    if (ActivityCache.root == null) return null;
+    final file = ActivityCache.file('emoji/$name.webp');
     try {
       if (file.existsSync() && file.lengthSync() > 0) return file;
     } catch (_) {}

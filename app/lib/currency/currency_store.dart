@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../account/auth_store.dart';
+import '../mobile/mobile_paths.dart';
 import 'currency.dart';
 import '../net/api_client.dart';
 
@@ -20,15 +21,11 @@ abstract final class CurrencyStore {
 
   static int amountOf(Currency currency) => balances.value[currency] ?? 0;
 
-  static String? get _appData {
-    final dir = Platform.environment['APPDATA'];
-    if (dir == null || dir.isEmpty) return null;
-    return dir;
-  }
+  static String? get _appData => MobilePaths.appData;
 
   static File? get _cacheFile {
     final dir = _appData;
-    return dir == null ? null : File('$dir\\FGSteam\\currency.json');
+    return dir == null ? null : File(MobilePaths.join(dir, 'FGSteam/currency.json'));
   }
 
   /// 启动或登录态变化时调用。

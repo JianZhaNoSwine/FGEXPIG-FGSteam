@@ -5,7 +5,9 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 
+import '../activities/activity_cache.dart';
 import '../activities/activity_catalog.dart';
+import '../mobile/mobile_paths.dart';
 import '../help/app_time.dart';
 import '../help/cache_downloader.dart';
 import '../net/api_client.dart';
@@ -118,14 +120,15 @@ abstract final class PluginStore {
   };
 
   static Directory get root {
-    final appData = Platform.environment['APPDATA'];
-    if (appData == null || appData.isEmpty) {
+    final cache = ActivityCache.root;
+    if (cache == null || cache.isEmpty) {
       return Directory('plugins');
     }
-    return Directory('$appData\\FGSteam\\plugins');
+    return ActivityCache.dir('plugins');
   }
 
-  static Directory pluginDir(String code) => Directory('${root.path}\\$code');
+  static Directory pluginDir(String code) =>
+      Directory(MobilePaths.join(root.path, code));
 
   /// 安装/回滚包与版本预览都随插件放在各自文件夹内，plugins 根目录下
   /// 不再出现 packages/previews 这类集中缓存目录。

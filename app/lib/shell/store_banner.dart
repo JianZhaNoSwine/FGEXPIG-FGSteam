@@ -18,12 +18,17 @@ import '../theme/typography.dart';
 /// 布局沿用旧客户端：活动横幅 = 壁纸 + logo + 日程文本黑框 + 大号状态字；
 /// 广告横幅 = 单张自适应铺满的广告图。
 class StoreBannerCard extends StatelessWidget {
-  const StoreBannerCard({super.key, this.radius = 12});
+  const StoreBannerCard({super.key, this.radius = 12, this.height});
 
   final double radius;
 
+  /// 显式指定高度（Android 按 Win 比例换算时传入）；为空时沿用 Win 网格高度。
+  final double? height;
+
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+  Widget build(BuildContext context) {
+    final explicitHeight = height;
+    return ValueListenableBuilder<String>(
     valueListenable: I18n.locale,
     builder: (context, _, _) => ValueListenableBuilder<StoreBanner?>(
       valueListenable: StoreBannerStore.current,
@@ -32,9 +37,9 @@ class StoreBannerCard extends StatelessWidget {
         return LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            final height = width >= FgGrid.cell * 28
+            final height = explicitHeight ?? (width >= FgGrid.cell * 28
                 ? FgGrid.cell * 9
-                : FgGrid.cell * 6;
+                : FgGrid.cell * 6);
             return ClipRRect(
               borderRadius: BorderRadius.circular(radius),
               child: DecoratedBox(
@@ -44,7 +49,7 @@ class StoreBannerCard extends StatelessWidget {
                   height: height,
                   child: banner.ad != null
                       ? _AdBanner(ad: banner.ad!)
-                      : _ActivityBanner(
+                      : StoreActivityBanner(
                           activityId: banner.activityId ?? '',
                           text: banner.text,
                           kind: banner.kind,
@@ -57,13 +62,14 @@ class StoreBannerCard extends StatelessWidget {
       },
     ),
   );
+  }
 }
 
 /// 活动横幅：壁纸铺满、压暗；上方 2/3 区由「logo 上方 1 间距 + 自适应 logo
 /// （占满剩余高度）+ 日程名胶囊（固有高度）」铺满；下方 1/3 放状态字并垂直居中。
 /// 状态字用壁纸莫奈取主色，不透明并带白色描边。
-class _ActivityBanner extends StatefulWidget {
-  const _ActivityBanner({
+class StoreActivityBanner extends StatefulWidget {
+  const StoreActivityBanner({
     required this.activityId,
     required this.text,
     required this.kind,
@@ -74,10 +80,10 @@ class _ActivityBanner extends StatefulWidget {
   final StoreBannerKind kind;
 
   @override
-  State<_ActivityBanner> createState() => _ActivityBannerState();
+  State<StoreActivityBanner> createState() => StoreActivityBannerState();
 }
 
-class _ActivityBannerState extends State<_ActivityBanner> {
+class StoreActivityBannerState extends State<StoreActivityBanner> {
   String? _colorId;
   Future<Color?>? _color;
 
@@ -88,7 +94,7 @@ class _ActivityBannerState extends State<_ActivityBanner> {
   }
 
   @override
-  void didUpdateWidget(covariant _ActivityBanner oldWidget) {
+  void didUpdateWidget(covariant StoreActivityBanner oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.activityId != widget.activityId) {
       _prepareColor(widget.activityId);

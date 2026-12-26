@@ -88,7 +88,7 @@ class NewsIslandOverlay extends StatefulWidget {
 }
 
 class _NewsIslandOverlayState extends State<NewsIslandOverlay>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _morph = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: NewsIsland.morphMs),

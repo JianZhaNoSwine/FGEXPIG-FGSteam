@@ -7,6 +7,8 @@ import 'package:flutter/painting.dart'
     show ImageProvider, MemoryImage, NetworkImage;
 
 import '../account/auth_store.dart';
+import '../mobile/mobile_paths.dart';
+import 'activity_cache.dart';
 import '../i18n/i18n.dart';
 import '../net/api_client.dart';
 import '../theme/image_decode.dart';
@@ -138,11 +140,7 @@ abstract final class NewsStore {
 
   /// 此目录仅用于配图 webp 缓存（已纳入高级缓存，为全用户下载）；
   /// 数据库只存图片 URL，图片本体仍需从本地缓存或网络读取，故保留。
-  static String? get cacheDir {
-    final appData = Platform.environment['APPDATA'];
-    if (appData == null || appData.isEmpty) return null;
-    return '$appData\\FGSteam\\news';
-  }
+  static String? get cacheDir => ActivityCache.path('news');
 
   /// 配图 provider：优先读本地 news\<文件名>.webp（高级缓存已为全用户下载），
   /// 本地缺失时回退 Fandom 线上直链。图片 stem 与缓存文件名严格一致。
@@ -152,7 +150,7 @@ abstract final class NewsStore {
       if (dir != null) {
         final stem = _imageStem(url);
         if (stem != null && stem.isNotEmpty) {
-          final file = File('$dir\\$stem.webp');
+          final file = File(MobilePaths.join(dir, '$stem.webp'));
           try {
             if (file.existsSync() && file.lengthSync() > 0) {
               return FgImageDecode.file(file);

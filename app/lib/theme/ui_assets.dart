@@ -10,6 +10,9 @@ abstract final class UiAssets {
 
   static final Set<String> _assets = <String>{};
 
+  /// 包内 ui 资产 key 列表，供开屏预热使用。
+  static List<String> get assetKeys => _assets.toList();
+
   static Future<void> boot() async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     _assets

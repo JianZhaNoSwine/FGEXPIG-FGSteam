@@ -5,6 +5,8 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../activities/activity_cache.dart';
+
 /// Bridge for messages posted by plugin pages through `window.ipc.postMessage`.
 ///
 /// The native WebView2 host forwards every page message to
@@ -449,9 +451,9 @@ class PluginHost {
   // livetip and zhubiao states are written to it as well.
 
   static String get _pluginsRoot {
-    final appData = Platform.environment['APPDATA'];
-    if (appData == null || appData.isEmpty) return 'plugins';
-    return '$appData\\FGSteam\\plugins';
+    final cache = ActivityCache.root;
+    if (cache == null || cache.isEmpty) return 'plugins';
+    return ActivityCache.path('plugins');
   }
 
   static bool _validCode(String code) =>

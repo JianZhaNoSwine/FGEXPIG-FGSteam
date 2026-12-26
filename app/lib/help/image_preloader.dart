@@ -6,8 +6,9 @@ import 'package:flutter/widgets.dart';
 import '../account/plugin_store.dart';
 import '../activities/activity_cache.dart';
 import '../theme/image_decode.dart';
+import '../theme/ui_assets.dart';
 
-/// 静态图片预热：把本地已缓存的壁纸 / logo / UI 图标 / 插件预览图
+/// 静态图片预热：把本地已缓存的核心资源（壁纸 / logo）/ 包内 UI 图标 / 插件预览图
 /// 一次性解码进 imageCache，使进入任意页面时不再出现「先空后加载」。
 ///
 /// 关键：[precacheImage] 需要一个活着/build 中的 context 来取 [ImageConfiguration]。
@@ -33,9 +34,9 @@ abstract final class ImagePreloader {
     final config = configOf(context);
     final root = ActivityCache.root;
     if (root == null) return;
-    await _warmDirectory(Directory('$root\\wallpaper'), config);
-    await _warmDirectory(Directory('$root\\logo'), config);
-    await _warmDirectory(Directory('$root\\ui'), config);
+    // 核心资源（壁纸 + logo）已平铺在 resources/.core；ui 已改为包内直读。
+    await _warmDirectory(ActivityCache.dir('resources/.core'), config);
+    await _warmBundleUi(config);
     // 插件预览图：每个插件目录下的 previews 子目录。
     try {
       final plugins = PluginStore.root;
@@ -106,6 +107,16 @@ abstract final class ImagePreloader {
         await _precache(FgImageDecode.file(file), config);
       }
     } catch (_) {}
+  }
+
+  /// 预热包内 assets/ui 图片（ui 不释放到缓存目录，直接由 AssetImage 读取）。
+  static Future<void> _warmBundleUi(ImageConfiguration config) async {
+    const imageExts = <String>{'.webp', '.png', '.jpg', '.jpeg', '.gif', '.bmp'};
+    for (final key in UiAssets.assetKeys) {
+      final lower = key.toLowerCase();
+      if (!imageExts.any(lower.endsWith)) continue;
+      await _precache(FgImageDecode.cap(AssetImage(key)), config);
+    }
   }
 
   /// 与 [precacheImage] 等价，但直接用已捕获的配置，不依赖 context。

@@ -341,7 +341,7 @@ class StorePriceTag extends StatelessWidget {
   /// 高价签用于中央轮播：原价换到现价上方，高度 1.2 格。
   final bool tall;
 
-  /// 折扣卡图片上悬浮的高价签专属：不透明灰底（0xFF979799），
+  /// 折扣卡图片上悬浮的高价签专属：与普通价签同色（Palette.chatWhiteGlass），
   /// 圆角与中央轮播的正常高价签一致（不做直角）；其他调用方保持玻璃圆角样式。
   final bool cardOverlay;
 
@@ -370,7 +370,7 @@ class StorePriceTag extends StatelessWidget {
           // 折扣页大图悬浮价签沿用不透明灰底，避免半透明玻璃透出图片；
           // 圆角与轮播高价签一致，不做直角；其余调用方保持玻璃圆角样式。
           color: cardOverlay
-              ? const Color(0xFF979799)
+              ? Palette.chatWhiteGlass
               : Palette.chatWhiteGlass,
           borderRadius: tagRadius,
         ),
@@ -432,7 +432,7 @@ class StorePriceTag extends StatelessWidget {
           decoration: BoxDecoration(
             // 折扣卡悬浮价签用不透明灰色底，圆角与中央轮播的正常高价签一致。
           color: cardOverlay
-              ? const Color(0xFF979799)
+              ? Palette.chatWhiteGlass
               : Palette.chatWhiteGlass,
           borderRadius: tagRadius,
         ),

@@ -26,11 +26,15 @@ class QuickNavCapsules extends StatelessWidget {
     required this.onOpenMail,
     required this.onOpenActivity,
     required this.onOpenPet,
+    this.onlyActivity = false,
   });
 
   final VoidCallback onOpenMail;
   final VoidCallback onOpenActivity;
   final VoidCallback onOpenPet;
+
+  /// Android 单列：邮箱已归入好友导航，顶栏只保留活动快捷胶囊（社区页入口）。
+  final bool onlyActivity;
 
   /// 单枚：3.5 格 × 1 格，与右侧货币胶囊一致。
   static const double capsuleWidth = FgGrid.cell * 3.5; // 112
@@ -59,19 +63,21 @@ class QuickNavCapsules extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // 邮箱：有未读时呼吸闪烁（替代原先常驻 hover）。
-        ValueListenableBuilder<List<MailItem>>(
-          valueListenable: MessageStore.items,
-          builder: (context, items, _) => _Capsule(
-            label: '邮箱',
-            iconStem: 'm1',
-            iconSize: QuickNavCapsules.mailIconSize,
-            fallbackIcon: Icons.mail_outline,
-            attention: items.any((item) => !item.isRead),
-            onTap: onOpenMail,
+        if (!onlyActivity) ...[
+          // 邮箱：有未读时呼吸闪烁（替代原先常驻 hover）。
+          ValueListenableBuilder<List<MailItem>>(
+            valueListenable: MessageStore.items,
+            builder: (context, items, _) => _Capsule(
+              label: '邮箱',
+              iconStem: 'm1',
+              iconSize: QuickNavCapsules.mailIconSize,
+              fallbackIcon: Icons.mail_outline,
+              attention: items.any((item) => !item.isRead),
+              onTap: onOpenMail,
+            ),
           ),
-        ),
-        const SizedBox(width: gap),
+          const SizedBox(width: gap),
+        ],
         // 活动：当前时间窗内的活动未读时同样呼吸闪烁。
         ValueListenableBuilder<List<EventItem>>(
           valueListenable: EventStore.items,
@@ -101,15 +107,17 @@ class QuickNavCapsules extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: gap),
-        _Capsule(
-          label: '···',
-          iconStem: 'm3',
-          iconSize: QuickNavCapsules.petIconSize,
-          fallbackIcon: Icons.pets_outlined,
-          onTap: onOpenPet,
-          enabled: false,
-        ),
+        if (!onlyActivity) ...[
+          const SizedBox(width: gap),
+          _Capsule(
+            label: '···',
+            iconStem: 'm3',
+            iconSize: QuickNavCapsules.petIconSize,
+            fallbackIcon: Icons.pets_outlined,
+            onTap: onOpenPet,
+            enabled: false,
+          ),
+        ],
       ],
     );
   }

@@ -35,7 +35,7 @@ bool _isDemoVersion(String name) {
 
 /// 免费商品不展开历史价格折线图，始终 3 格高。
 double _cardHeightFor(PurchaseItem item, double cardHeight) =>
-    _isFreePrice(item.price) ? FgGrid.cell * 3 : cardHeight;
+    storeIsFreePrice(item.price) ? FgGrid.cell * 3 : cardHeight;
 
 /// 信息卡标签：逐个走数据名译文，避免整串「恶作剧，解谜」查不到词条。
 String _localizedTags(List<String> tags) {
@@ -66,7 +66,7 @@ String _compareHeader(String versionName) {
 }
 
 /// 价格为 0（含 "0.00"）视为免费：价签显示「免费」，按钮走入库/出库。
-bool _isFreePrice(String price) {
+bool storeIsFreePrice(String price) {
   final text = price.trim();
   return text.isNotEmpty && num.tryParse(text) == 0;
 }
@@ -604,7 +604,7 @@ class _StoreDetailContentState extends State<StoreDetailContent>
                   ],
                   if (purchases.isNotEmpty) ...[
                     const _PurchaseDivider(glassOnly: true),
-                    _CompareCard(purchases: purchases, glassOnly: true),
+                    StoreCompareCard(purchases: purchases, glassOnly: true),
                   ],
                   const SizedBox(height: FgSpacing.gap),
                 ],
@@ -618,8 +618,8 @@ class _StoreDetailContentState extends State<StoreDetailContent>
 /// 详情页所有卡片严格复制库存页底栏合集卡片的玻璃结构：
 /// GlassContainer（useOwnLayer + minimal + kSurfaceGlassSettings）+ 12 格
 /// LiquidRoundedSuperellipse + 白色 10% 极细描边，与 ActivityDock 完全一致。
-class _DetailCard extends StatelessWidget {
-  const _DetailCard({required this.child, this.height});
+class StoreDetailCard extends StatelessWidget {
+  const StoreDetailCard({required this.child, this.height});
 
   final Widget child;
   final double? height;
@@ -727,7 +727,7 @@ class _PurchaseList extends StatelessWidget {
                       // 购买卡之后再补 1 格分割线 + 版本对比卡片。
                       if (purchases.isNotEmpty) ...[
                         const _PurchaseDivider(),
-                        _CompareCard(purchases: purchases),
+                        StoreCompareCard(purchases: purchases),
                       ],
                     ],
                   );
@@ -755,12 +755,17 @@ class _PurchaseDivider extends StatelessWidget {
 /// 版本对比卡片：移植旧客户端「购物表」右半的版本对比矩阵。
 /// 列 = 各版本（过滤体验版/Demo），行 = 所有版本包含内容去重（按首次出现顺序），
 /// 单元格 = 包含画对勾、否则留空。UI 与日历卡片同款：只画内框线、全文本小字号、
-/// 固定行高按内容行数撑开；外层沿用详情页统一的 _DetailCard 玻璃底。
-class _CompareCard extends StatelessWidget {
-  const _CompareCard({required this.purchases, this.glassOnly = false});
+/// 固定行高按内容行数撑开；外层沿用详情页统一的 玻璃底。
+class StoreCompareCard extends StatelessWidget {
+  const StoreCompareCard({
+    required this.purchases,
+    this.glassOnly = false,
+    this.gap = FgSpacing.gap,
+  });
 
   final List<PurchaseItem> purchases;
   final bool glassOnly;
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
@@ -780,11 +785,11 @@ class _CompareCard extends StatelessWidget {
 
     const rowHeight = FgGrid.cell * 1.1;
     // 卡片高度 = 上下各 1 内间距 + 表头行 + 内容行。
-    final height = FgSpacing.gap * 2 + rowHeight * (rows.length + 1);
+    final height = gap * 2 + rowHeight * (rows.length + 1);
 
     final body = LayoutBuilder(
       builder: (context, constraints) {
-        final innerWidth = constraints.maxWidth - FgSpacing.gap * 2;
+        final innerWidth = constraints.maxWidth - gap * 2;
         // 第一列（内容名）占一半，其余各版本列均分剩下的一半。
         final nameWidth = innerWidth * 0.5;
         final versionWidth = (innerWidth - nameWidth) / versions.length;
@@ -797,16 +802,16 @@ class _CompareCard extends StatelessWidget {
         );
         // 玻璃层只保留同尺寸透明占位，不画文字/对勾/框线。
         return Padding(
-          padding: const EdgeInsets.all(FgSpacing.gap),
+          padding: EdgeInsets.all(gap),
           child: glassOnly ? const SizedBox.expand() : grid,
         );
       },
     );
-    // 与购买卡一致：玻璃只画在独立的玻璃层。内容层若也包 _DetailCard，
+    // 与购买卡一致：玻璃只画在独立的玻璃层。内容层若也包，
     // FgScrollFade 的 ShaderMask 会让 BackdropFilter 采样失效，背景退化成
     // 普通半透明底色，与前面卡片不一样。
     return glassOnly
-        ? _DetailCard(height: height, child: body)
+        ? StoreDetailCard(height: height, child: body)
         : SizedBox(height: height, child: body);
   }
 }
@@ -956,7 +961,11 @@ class _CompareGridPainter extends CustomPainter {
 }
 
 /// 购买卡公共内容（不含玻璃），玻璃层与内容层共用，确保两层高度完全一致。
-Widget _purchaseCardBody(BuildContext context, PurchaseItem item) {
+Widget storePurchaseCardBody(
+  BuildContext context,
+  PurchaseItem item, {
+  double gap = FgSpacing.gap,
+}) {
   final activityName = StoreDetailData.name.value;
   // 未推出的活动：版本卡文本与按钮的「购买」都改为「预购」。
   final verb = I18n.tr(StoreDetailData.isReleased.value ? '购买' : '预购');
@@ -968,7 +977,7 @@ Widget _purchaseCardBody(BuildContext context, PurchaseItem item) {
       ? '$verb $version'
       : (activity.isEmpty ? '$verb$version' : '$verb《$activity》$version');
   return Padding(
-    padding: const EdgeInsets.all(FgSpacing.gap),
+    padding: EdgeInsets.all(gap),
     child: Stack(
       children: [
         Positioned(
@@ -993,11 +1002,11 @@ Widget _purchaseCardBody(BuildContext context, PurchaseItem item) {
               ValueListenableBuilder<List<PriceHistoryEntry>>(
                 valueListenable: PriceHistoryStore.entries,
                 builder: (context, _, __) => StorePriceTag(
-                  price: _isFreePrice(item.price)
+                  price: storeIsFreePrice(item.price)
                       ? '免费'
                       : (item.price.isEmpty ? '暂未上架' : '¥ ${item.price}'),
                   // 免费项不参与折扣计算，否则价签会把「免费」解析成 ¥0.00。
-                  discountPercent: _isFreePrice(item.price)
+                  discountPercent: storeIsFreePrice(item.price)
                       ? null
                       : item.discountPercent,
                   // 仅详情页价签显示史低标记。
@@ -1005,14 +1014,14 @@ Widget _purchaseCardBody(BuildContext context, PurchaseItem item) {
                     activityId: item.activityId,
                     kind: item.isDlc ? 'dlc' : 'version',
                     name: item.versionName,
-                    currentDiscount: _isFreePrice(item.price)
+                    currentDiscount: storeIsFreePrice(item.price)
                         ? null
                         : item.discountPercent,
                   ),
                 ),
               ),
-              const SizedBox(width: FgSpacing.gap),
-              _PurchaseButton(item: item),
+              SizedBox(width: gap),
+              StorePurchaseButton(item: item),
             ],
           ),
         ),
@@ -1063,11 +1072,11 @@ class _PurchaseCardState extends State<_PurchaseCard> {
         children: [
           SizedBox(
             height: FgGrid.cell * 3,
-            child: _purchaseCardBody(context, widget.item),
+            child: storePurchaseCardBody(context, widget.item),
           ),
           // 图表区向上借用购买按钮下方的 1 间距作为顶部标签留白，
           // 卡片总高、y 轴 2 格、图表 3 格均不变；原点与 x 轴位置不变。
-          if (!_isFreePrice(widget.item.price))
+          if (!storeIsFreePrice(widget.item.price))
             Positioned(
               left: 0,
               right: 0,
@@ -1117,24 +1126,24 @@ class _GlassPurchaseCardState extends State<_GlassPurchaseCard> {
   }
 
   @override
-  Widget build(BuildContext context) => _DetailCard(
+  Widget build(BuildContext context) => StoreDetailCard(
     height: widget.cardHeight,
-    child: Opacity(opacity: 0, child: _purchaseCardBody(context, widget.item)),
+    child: Opacity(opacity: 0, child: storePurchaseCardBody(context, widget.item)),
   );
 }
 
 /// 购买按钮：与价签同高，宽度固定 3 格。优先级：
 /// 体验版「已下架」灰禁用 > 免费「入库/出库」直接改库 > 已拥有绿禁用 >
 /// 已包含灰禁用 > 已加购天蓝 > 购买/预购粉。全部不透明底色、白字。
-class _PurchaseButton extends StatelessWidget {
-  const _PurchaseButton({required this.item});
+class StorePurchaseButton extends StatelessWidget {
+  const StorePurchaseButton({required this.item});
 
   final PurchaseItem item;
 
   @override
   Widget build(BuildContext context) {
     final demo = _isDemoVersion(item.versionName);
-    final free = !demo && _isFreePrice(item.price);
+    final free = !demo && storeIsFreePrice(item.price);
     final owned = MapStore.ownsVersion(item.activityId, item.versionName);
     // 库中已有版本覆盖了本版本的全部内容时，本版本不可重复购买。
     final included =
@@ -1213,7 +1222,11 @@ class _PurchaseButton extends StatelessWidget {
 }
 
 /// 右列信息卡内容：logo + 中文名/英文名/开发商/发行商/发行日/标签/评价。
-Widget _infoCardBody(String activityId) {
+Widget storeDetailInfoBody(
+  String activityId, {
+  bool showLogo = true,
+  double gap = FgSpacing.gap,
+}) {
   StoreProduct? product;
   for (final p in StoreCarouselStore.products.value) {
     if (p.id == activityId) {
@@ -1237,27 +1250,29 @@ Widget _infoCardBody(String activityId) {
     ('评价', _reviewLabel(average), _reviewBandColor(average)),
   ];
   return Padding(
-    padding: const EdgeInsets.all(FgSpacing.gap),
+    padding: EdgeInsets.all(gap),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: SizedBox(
-              width: FgGrid.cell * 4,
-              height: FgGrid.cell * 3.5,
-              child: Image(
-                image: ActivityCache.providerCached(
-                  ActivityCatalog.logo(activityId),
+        if (showLogo) ...[
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: SizedBox(
+                width: FgGrid.cell * 4,
+                height: FgGrid.cell * 3.5,
+                child: Image(
+                  image: ActivityCache.providerCached(
+                    ActivityCatalog.logo(activityId),
+                  ),
+                  fit: BoxFit.contain,
+                  gaplessPlayback: true,
                 ),
-                fit: BoxFit.contain,
-                gaplessPlayback: true,
               ),
             ),
           ),
-        ),
-        const SizedBox(height: FgSpacing.gap),
+          SizedBox(height: gap),
+        ],
         // 下方每条信息与好友卡同款：整行 1.5 格，内部两行文本 0.9 格，
         // 第一行是信息本身（小号主要色），第二行是信息类别（极小号次要色），
         // 两行均左对齐、上下分布，整组在行内垂直居中。
@@ -1311,9 +1326,9 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = _infoCardBody(activityId);
+    final body = storeDetailInfoBody(activityId);
     return glassOnly
-        ? _DetailCard(child: Opacity(opacity: 0, child: body))
+        ? StoreDetailCard(child: Opacity(opacity: 0, child: body))
         : body;
   }
 }
@@ -1367,7 +1382,7 @@ class _AwardSection extends StatelessWidget {
             children: [
               const SizedBox(height: FgSpacing.gap),
               glassOnly
-                  ? _DetailCard(child: Opacity(opacity: 0, child: card))
+                  ? StoreDetailCard(child: Opacity(opacity: 0, child: card))
                   : card,
             ],
           );
@@ -1379,7 +1394,7 @@ class _AwardSection extends StatelessWidget {
 const double _reviewLineHeightFactor = (FgGrid.cell * 0.6) / FgType.small;
 const int _reviewMaxLines = 5;
 
-StrutStyle _reviewStrut() => StrutStyle(
+StrutStyle storeReviewStrut() => StrutStyle(
   fontFamily: 'Sarasa',
   fontFamilyFallback: FgText.fallback,
   fontSize: FgType.small,
@@ -1387,7 +1402,7 @@ StrutStyle _reviewStrut() => StrutStyle(
   forceStrutHeight: true,
 );
 
-TextStyle _reviewTextStyle() => FgText.regular(
+TextStyle storeReviewTextStyle() => FgText.regular(
   fontSize: FgType.small,
   color: Palette.text,
   height: _reviewLineHeightFactor,
@@ -1426,7 +1441,7 @@ String _reviewExpandedText(String source) {
 
 /// 评测卡第 1 行只有两个信息：左上角评论人、右上角裸分数（无「分」单位）。
 /// 分数按旧客户端三色档位着色；来源不再占用这一行。
-Widget _reviewHeadRow(ReviewItem item) {
+Widget storeReviewHeadRow(ReviewItem item) {
   final score = _reviewScore(item.score);
   return Row(
     crossAxisAlignment: CrossAxisAlignment.center,
@@ -1572,7 +1587,7 @@ class _ReviewSectionState extends State<_ReviewSection> {
 Widget _reviewCollapsedCard(ReviewItem item, Widget? hint, bool glassOnly) {
   final body = _reviewCardBody(item);
   if (glassOnly) {
-    return _DetailCard(child: Opacity(opacity: 0, child: body));
+    return StoreDetailCard(child: Opacity(opacity: 0, child: body));
   }
   if (hint == null) return body;
   return Stack(
@@ -1592,7 +1607,7 @@ Widget _reviewCollapsedCard(ReviewItem item, Widget? hint, bool glassOnly) {
 /// 切换器页签文字：只标来源（本体 / 具体 DLC 名），同一个评论人的评测才
 /// 会出现在同一组切换器里，不需要重复用户名。DLC 名字优先取商品详情页
 /// 左列的购买卡名称，保证与左列完全一致。
-String _reviewTabLabel(ReviewItem item) {
+String storeReviewTabLabel(ReviewItem item) {
   final source = item.source.trim();
   if (source.isEmpty || source == '本体') return '本体';
   for (final dlc in StoreDetailData.dlcs.value) {
@@ -1613,7 +1628,7 @@ Widget _reviewExpandedCard(
   ValueChanged<int> onSwitch,
 ) {
   final item = reviews[index];
-  final head = _reviewHeadRow(item);
+  final head = storeReviewHeadRow(item);
   // 切换器只在「同一个评论人」的本体 / DLC 评测之间切换，不跨评论人。
   // 顺序固定：本体永远第一；多个 DLC 按商品详情页左列的 DLC 顺序排列，
   // 不随分数或文本排序变化。左列没出现的来源排在最后并保留评测列表顺序。
@@ -1661,11 +1676,11 @@ Widget _reviewExpandedCard(
         child: item.text.isEmpty
             ? const SizedBox.shrink()
             : RichText(
-                strutStyle: _reviewStrut(),
+                strutStyle: storeReviewStrut(),
                 text: TextSpan(
                   children: bodyEmojiSpans(
                     _reviewExpandedText(item.text),
-                    _reviewTextStyle(),
+                    storeReviewTextStyle(),
                   ),
                 ),
               ),
@@ -1684,7 +1699,7 @@ Widget _reviewExpandedCard(
             const SizedBox(height: FgSpacing.gap * 0.5),
             _ReviewTabs(
               labels: [
-                for (final review in samePerson) _reviewTabLabel(review),
+                for (final review in samePerson) storeReviewTabLabel(review),
               ],
               selected: localIndex < 0 ? 0 : localIndex,
               onChanged: (next) {
@@ -1704,7 +1719,7 @@ Widget _reviewExpandedCard(
     ),
   );
   if (glassOnly) {
-    return _DetailCard(child: Opacity(opacity: 0, child: body));
+    return StoreDetailCard(child: Opacity(opacity: 0, child: body));
   }
   if (hint == null) return body;
   return Stack(
@@ -1723,7 +1738,7 @@ Widget _reviewExpandedCard(
 
 /// 单条测评卡片内容：顶部一行「左上角用户名 + 右上角裸分数」，下方正文最多 5 行省略。
 Widget _reviewCardBody(ReviewItem item) {
-  final head = _reviewHeadRow(item);
+  final head = storeReviewHeadRow(item);
   return Padding(
     padding: const EdgeInsets.all(FgSpacing.gap),
     child: Column(
@@ -1733,11 +1748,11 @@ Widget _reviewCardBody(ReviewItem item) {
         if (item.text.isNotEmpty) ...[
           const SizedBox(height: FgSpacing.gap * 0.5),
           RichText(
-            strutStyle: _reviewStrut(),
+            strutStyle: storeReviewStrut(),
             maxLines: _reviewMaxLines,
             overflow: TextOverflow.ellipsis,
             text: TextSpan(
-              children: bodyEmojiSpans(item.text, _reviewTextStyle()),
+              children: bodyEmojiSpans(item.text, storeReviewTextStyle()),
             ),
           ),
         ],

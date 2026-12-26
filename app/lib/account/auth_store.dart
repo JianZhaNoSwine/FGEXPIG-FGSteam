@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import '../mobile/mobile_paths.dart';
 import '../net/api_client.dart';
 
 /// 登录态与"登过的号"。
@@ -76,6 +77,8 @@ abstract final class AuthStore {
   }
 
   static File? get _file {
+    final mobile = MobilePaths.file('accounts.json');
+    if (mobile != null) return mobile;
     final dir = Platform.environment['APPDATA'];
     if (dir == null || dir.isEmpty) return null;
     return File('$dir\\FGSteam\\accounts.json');
@@ -90,8 +93,9 @@ abstract final class AuthStore {
       ..._saved.where((account) => account.userId != _current),
     ];
     for (final account in order) {
-      final profile = await _profile(account.token);
-      if (profile != null) {
+      final checked = await _profileCheck(account.token);
+      if (checked.profile != null) {
+        final profile = checked.profile!;
         _current = account.userId;
         _replace(
           account.copyWith(
@@ -106,6 +110,17 @@ abstract final class AuthStore {
           token: account.token,
         );
         _writeFile();
+        revision.value++;
+        return;
+      }
+      if (!checked.reachedServer) {
+        // 网络不可用时按本地已保存账号恢复登录态，绝不误判令牌失效而掉登录。
+        _current = account.userId;
+        state.value = AuthState(
+          userId: account.userId,
+          nickname: account.nickname,
+          token: account.token,
+        );
         revision.value++;
         return;
       }
@@ -364,6 +379,36 @@ abstract final class AuthStore {
       nickname: '${profile['nickname'] ?? userId}',
       avatarUrl: avatar.isEmpty ? null : avatar,
       title: title,
+    );
+  }
+
+  /// 启动自动登录专用：区分「网络不可达」与「服务端明确拒绝令牌」。
+  /// 只有 reachedServer=true 且 profile=null 才可判定令牌失效并剔除。
+  static Future<({UserProfile? profile, bool reachedServer})> _profileCheck(
+    String token,
+  ) async {
+    final result = await _rpc('my_data', <String, Object?>{'p_token': token});
+    if (result == null) return (profile: null, reachedServer: false);
+    if (result['ok'] != true) return (profile: null, reachedServer: true);
+    final profile = result['profile'];
+    if (profile is! Map) return (profile: null, reachedServer: true);
+    final userId = '${profile['user_id'] ?? ''}';
+    if (userId.isEmpty) return (profile: null, reachedServer: true);
+    final avatar = '${profile['avatar_url'] ?? ''}'.trim();
+    final equipped = result['equipped_title'];
+    String? title;
+    if (equipped is Map) {
+      final text = '${equipped['title_text'] ?? ''}'.trim();
+      if (text.isNotEmpty) title = text;
+    }
+    return (
+      profile: UserProfile(
+        userId: userId,
+        nickname: '${profile['nickname'] ?? userId}',
+        avatarUrl: avatar.isEmpty ? null : avatar,
+        title: title,
+      ),
+      reachedServer: true,
     );
   }
 }

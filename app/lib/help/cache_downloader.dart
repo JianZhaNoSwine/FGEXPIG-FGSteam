@@ -202,7 +202,7 @@ abstract final class CacheDownloader {
 
   static String get _statePath {
     final root = ActivityCache.root;
-    return root == null ? '' : '$root\\cache-manifest.json';
+    return root == null ? '' : ActivityCache.path('cache-manifest.json');
   }
 
   /// 访客下载白名单：仅 `resources`（含平铺的 `.core` 核心资源与
@@ -462,6 +462,15 @@ abstract final class CacheDownloader {
   /// 缓存根目录内必须保留的运行数据目录（设置/状态清单、按需插件、安装包续传）。
   static const Set<String> _keepDirs = <String>{'data', 'plugins', 'updates'};
 
+  /// 缓存根目录内必须保留的运行文件：登录令牌、本地偏好、汇率与下载状态清单。
+  /// 这些文件不在媒体清单中，升级清理绝不能删除，否则每次更新都会掉登录。
+  static const Set<String> _keepRootFiles = <String>{
+    'accounts.json',
+    'settings.json',
+    'currency.json',
+    'cache-manifest.json',
+  };
+
   /// 删除缓存目录内不在 [validPaths] 中的全部文件与随后变空的目录。
   /// 直接永久删除，不经过回收站；仅由升级后的首次完整同步触发一次。
   static Future<void> _cleanInvalidFiles(Set<String> validPaths) async {
@@ -492,7 +501,7 @@ abstract final class CacheDownloader {
               .substring(rootDir.path.length)
               .replaceAll('\\', '/')
               .replaceFirst(RegExp(r'^/'), '');
-          if (!valid.contains(relative)) {
+          if (!valid.contains(relative) && !_keepRootFiles.contains(relative)) {
             try {
               await entity.delete();
             } catch (_) {}
@@ -574,10 +583,7 @@ abstract final class CacheDownloader {
         lower.endsWith('.bmp');
   }
 
-  static File _localFile(String relative) {
-    final root = ActivityCache.root ?? '';
-    return File('$root\\${relative.replaceAll('/', '\\')}');
-  }
+  static File _localFile(String relative) => ActivityCache.file(relative);
 
   /// 流式 sha256：逐块读取并上报字节，大文件不会整块占内存，
   /// 校验阶段也能实时推进进度条。

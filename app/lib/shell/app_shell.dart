@@ -206,6 +206,11 @@ class _AppShellState extends State<AppShell>
   @override
   void initState() {
     super.initState();
+    // Android 单列：收起常驻好友卡列，让 23 格商店/社区卡铺满整屏宽。
+    if (Platform.isAndroid) {
+      FriendCard.maximized.value = false;
+      FriendCard.collapsed.value = true;
+    }
     // 20 秒一拍的全局数据实时刷新（与好友轮询/心跳同步）。
     DataRefresher.start();
     // 注册全局导航服务，供各卡片在自身导航动作前压栈、返回钮统一回退。
@@ -677,8 +682,9 @@ class _AppShellState extends State<AppShell>
   /// 回到库存默认活动；其余胶囊项走统一跳转入口。
   /// 从其它页面切回库存时保留原有的选中合集/活动，不重置回默认。
   void _selectNav(int index) {
-    if (index < 0 || index >= AppPage.navPages.length) return;
-    final page = AppPage.navPages[index];
+    final pages = Platform.isAndroid ? FgGlassNavBar.mobilePages : AppPage.navPages;
+    if (index < 0 || index >= pages.length) return;
+    final page = pages[index];
     if (page == _page) {
       // 点当前胶囊回首页同样是一次导航，压栈以便返回时回到原站点。
       _recordNav();
@@ -862,11 +868,16 @@ class _AppShellState extends State<AppShell>
     final authPageOpen = _loginOpen;
     // 圆角导航胶囊只在四个导航页（及其子页）显示；其余页面在相同位置
     // 居中显示大字号主要色的页面标题。
-    final showCapsule = AppPage.navPages.contains(_page);
+    final isAndroid = Platform.isAndroid;
+    final mobilePages = FgGlassNavBar.mobilePages;
+    final showCapsule = isAndroid
+        ? mobilePages.contains(_page)
+        : AppPage.navPages.contains(_page);
     // 灵动岛形变胶囊本体：把顶栏导航胶囊交给 NewsIslandOverlay，由它在原位
     // 形变成新闻卡；非导航页 / 登录页 / 访客不参与。
-    final islandNav = showCapsule && !authPageOpen && !AuthStore.isGuest
-        ? _TopNav(index: _navIndex, onSelected: _selectNav)
+    // Android 单列 5 导航改为底部悬浮玻璃条，不占用顶栏胶囊位。
+    final islandNav = !isAndroid && showCapsule && !authPageOpen && !AuthStore.isGuest
+        ? FgGlassNavBar(index: _navIndex, onSelected: _selectNav)
         : null;
 
     // 顶栏在最大化时由 _WindowCanvas 单独贴在窗口最上方；普通窗口里仍属于
@@ -1033,6 +1044,7 @@ class _AppShellState extends State<AppShell>
                       onOpenMail: () => _openPage(AppPage.message),
                       onOpenActivity: () => _openPage(AppPage.activity),
                       onOpenPet: () => _openPage(AppPage.pet),
+                      onlyActivity: isAndroid,
                     ),
                     // 导航胶囊本体已交给 NewsIslandOverlay 做形变，原位只留
                     // 同尺寸占位维持货币条对齐；非导航页仍显示页面标题。
@@ -1851,7 +1863,7 @@ class _AppShellState extends State<AppShell>
                                         // width 变化触发 AnimatedPositioned 自身过渡。
                                         // 访客禁止浏览好友隐私，整层隐藏。
                                         // 好友卡跨所有页面常驻，故置于页面 Switcher 之外。
-                                        if (!AuthStore.isGuest)
+                                        if (!AuthStore.isGuest && !isAndroid)
                                           ValueListenableBuilder<bool>(
                                             key: const ValueKey(
                                               'friend-card-layer',
@@ -1905,7 +1917,7 @@ class _AppShellState extends State<AppShell>
                                         // 好友卡底部指示条：仅展开态（非收起）显示，
                                         // 贴在好友卡底部 1 间距内，点击切换最大化。
                                         // 访客同样隐藏。
-                                        if (!AuthStore.isGuest)
+                                        if (!AuthStore.isGuest && !isAndroid)
                                           ValueListenableBuilder<bool>(
                                             key: const ValueKey(
                                               'friend-hint-layer',
@@ -2044,8 +2056,8 @@ class _AppShellState extends State<AppShell>
                 ),
             ],
           ),
-        // 开发者选项：32px 网格辅助线（忽略命中，不影响交互）。
-        const Positioned.fill(child: GridOverlay()),
+        // 开发者选项：32px 网格辅助线（忽略命中，不影响交互）；移动端去掉网格版。
+        if (!isAndroid) const Positioned.fill(child: GridOverlay()),
         // 社区排行榜悬停明细：窗口左下角信息条，与库存合集名/更新日志信息
         // 同一套样式（WindowInfoBar）。只在社区页显示，离开页面时由排行榜页
         // dispose 清空，避免残留。
@@ -2070,6 +2082,20 @@ class _AppShellState extends State<AppShell>
           ),
         // 顶栏灵动岛：导航胶囊本体在此形变为新闻卡；短线条可展开、点空白关闭。
         NewsIslandOverlay(navCapsule: islandNav),
+        // Android 单列 5 导航：沿用 Win 同款 GlassTabBar 液态玻璃底栏。
+        if (isAndroid && !authPageOpen)
+          Positioned(
+            left: FgGrid.cell,
+            right: FgGrid.cell,
+            bottom: FgGrid.cell * 0.5,
+            child: FgGlassNavBar(
+              index: mobilePages.indexOf(_page) >= 0
+                  ? mobilePages.indexOf(_page)
+                  : _navIndex,
+              onSelected: _selectNav,
+              mobile: true,
+            ),
+          ),
         // 应用内通知条：优先级最高，浮在所有控件之上。
         const AppToastOverlay(),
       ],
@@ -2122,7 +2148,23 @@ class _WindowCanvas extends StatelessWidget {
         final height = constraints.maxHeight;
         final base = kWindowBaseSize;
 
-        Widget scaledCanvas(double scale) => RepaintBoundary(
+        Widget scaledCanvas(double scale) {
+          // 移动端缩放比 > 1，Transform + UnconstrainedBox 会触发
+          // RenderConstraintsTransformBox 溢出断言；FittedBox 等价等比缩放且不报溢出。
+          if (Platform.isAndroid || Platform.isIOS) {
+            return RepaintBoundary(
+              child: FittedBox(
+                fit: BoxFit.contain,
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: base.width,
+                  height: base.height,
+                  child: child,
+                ),
+              ),
+            );
+          }
+          return RepaintBoundary(
               // 关键：把整块内容画布缓存成一张固定基准尺寸的纹理。拖动窗口
               // 时只改外层 Transform 的合成矩阵，不重绘整棵液态玻璃控件树
               // （几十个 BackdropFilter + shader 逐帧重采样是卡顿主因），
@@ -2149,13 +2191,30 @@ class _WindowCanvas extends StatelessWidget {
                 ),
               ),
             );
+        }
 
         // 壁纸按固定 16:9 逻辑画布布局，只靠 Transform 放大到覆盖客户区：
         // Image 的解码尺寸恒定，拖动时不会按每个新窗口尺寸重新采样 4K 图。
         // 关键是用 Positioned.fill 给 ClipRect **紧约束**：此前 ClipRect 直接
         // 作为 Stack 子项，在 loose 约束下只取到画布自身尺寸，窗口大于画布时
         // 右侧/底部就露出黑边。
-        Widget fullScreenBackground() => Positioned.fill(
+        Widget fullScreenBackground() {
+          if (Platform.isAndroid || Platform.isIOS) {
+            return Positioned.fill(
+              child: ClipRect(
+                child: FittedBox(
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: _wallpaperCanvas.width,
+                    height: _wallpaperCanvas.height,
+                    child: background,
+                  ),
+                ),
+              ),
+            );
+          }
+          return Positioned.fill(
               child: LayoutBuilder(
                 builder: (context, box) {
                   final wallpaper = _wallpaperCanvas;
@@ -2185,6 +2244,7 @@ class _WindowCanvas extends StatelessWidget {
                 },
               ),
             );
+        }
 
         // 顶部遮罩只覆盖标签栏那一行，且始终在所有控件下层。最大化时顶栏
         // 已被压到 kTopBarCaptionHeight 高，遮罩跟着缩短，不再在胶囊上方留黑带。
@@ -2326,27 +2386,72 @@ class _PageTitle extends StatelessWidget {
   }
 }
 
-class _TopNav extends StatelessWidget {
-  const _TopNav({required this.index, required this.onSelected});
+class FgGlassNavBar extends StatelessWidget {
+  const FgGlassNavBar({
+    super.key,
+    required this.index,
+    required this.onSelected,
+    this.mobile = false,
+  });
 
   final int index;
   final ValueChanged<int> onSelected;
+
+  /// Android 单列 5 导航：沿用完全相同的 GlassTabBar 玻璃参数与 RailIcon，
+  /// 仅把底部悬浮条的宽度/项数按手机单列展开。
+  final bool mobile;
 
   // 网格规范：整条 8x1.5 格（256x48），每个选项 2 格宽（64），选中胶囊 2xa。
   static const double _barHeight = 48;
   static const double _horizontalPadding = 0;
 
-  static double widthFor(bool compact) => 256;
+  /// Android 5 导航目标页：好友页承载邮箱，社区页承载活动，
+  /// 其余顶栏入口沿用 Win 顶栏/菜单组件。
+  static const List<AppPage> mobilePages = <AppPage>[
+    AppPage.store,
+    AppPage.library,
+    AppPage.message,
+    AppPage.community,
+    AppPage.changelog,
+  ];
+
+  static const List<String> mobileRails = <String>[
+    'store',
+    'library',
+    'changelog',
+    'community',
+    'profile',
+  ];
+
+  static const List<String> mobileLabels = <String>[
+    '商店',
+    '库存',
+    '好友',
+    '社区',
+    '我的',
+  ];
+
+  double widthFor(bool compact) => mobile ? 21 * 32.0 : 256;
 
   @override
   Widget build(BuildContext context) {
-    // 在此处读取宽度，使 resize 只重建胶囊本身，而不牵连整个 AppShell。
+    // Android 底栏由外层 Padding 给出屏宽；在此处读取宽度，使 resize 只重建
+    // 胶囊本身，而不牵连整个 AppShell。
+    return LayoutBuilder(
+      builder: (context, constraints) {
     final compact = MediaQuery.sizeOf(context).width < 820;
     final iconSize = compact ? 20.0 : 22.0;
     // 选中胶囊：宽按 2 格放大 1.3 倍（不取整网格）；高度必须比整条胶囊更高，
     // 上下各外扩 4px，形成浮起的玻璃块。
     const double magnification = 1.3;
-    final indicatorW = 64 * magnification;
+    final pages = mobile ? mobilePages : AppPage.navPages;
+    final barWidth = mobile
+        ? (constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : widthFor(compact))
+        : widthFor(compact);
+    final tabWidth = mobile ? barWidth / pages.length : 64.25;
+    final indicatorW = mobile ? tabWidth * 1.06 : 64 * magnification;
     final indicatorH = _barHeight + 8;
     // indicatorExpansion 是「在库内基准胶囊之上向外扩张的像素数」，负数会缩小。
     // 库内基准胶囊 = 先按 EdgeInsets.all(4) 内缩，再按 1/itemCount 分宽：
@@ -2355,21 +2460,11 @@ class _TopNav extends StatelessWidget {
     const double libInset = 4;
     // 画布 +1px（右/下各半像素），基准宽度同步用 +1 后的画布宽，
     // 否则 indicatorExpansion 差值算错，选中胶囊会比预期略窄。
-    final canvasWidth = widthFor(compact) + 1;
-    final baseW = (canvasWidth - libInset * 2) / AppPage.navPages.length;
+    // Android 端缩放比 > 1，不做 +1 半像素微调，直接用实际条宽。
+    final canvasWidth = mobile ? barWidth : widthFor(compact) + 1;
+    final baseW = (canvasWidth - libInset * 2) / pages.length;
     final baseH = (_barHeight + 1) - libInset * 2;
-    return SizedBox(
-      width: widthFor(compact),
-      height: _barHeight,
-      // 半像素微调：GlassTabBar 的玻璃 shape 用 ClipPath(antiAlias) 裁剪，
-      // 边界压在整数像素时最右列/最下行覆盖不足，看起来右端与底边各缺 1px。
-      // 让它在 +1px 的画布上绘制并居中溢出 0.5px，使 RRect 右/下边界落在
-      // 半像素，抗锯齿完整覆盖边缘；外层仍占 256x48，布局尺寸不变。
-      child: UnconstrainedBox(
-        child: SizedBox(
-          width: widthFor(compact) + 1,
-          height: _barHeight + 1,
-          child: GlassTabBar.bottom(
+    final bar = GlassTabBar.bottom(
         selectedIndex: index,
         onTabSelected: onSelected,
         // quality 只作用于选中胶囊（背景条用 backgroundQuality）。minimal 档几乎
@@ -2384,7 +2479,7 @@ class _TopNav extends StatelessWidget {
         spacing: 0,
         barBorderRadius: GlassDefaults.capsuleRadius,
         indicatorBorderRadius: GlassDefaults.capsuleRadius,
-        tabWidth: 64.25,
+        tabWidth: tabWidth,
         tabPadding: const EdgeInsets.symmetric(horizontal: 2),
         iconLabelSpacing: 2,
         iconSize: iconSize,
@@ -2419,17 +2514,40 @@ class _TopNav extends StatelessWidget {
         indicatorPinchStrength: 0,
         magnification: 1.3,
         tabs: [
-          for (final page in AppPage.navPages)
+          for (var i = 0; i < pages.length; i++)
             GlassTab(
-              icon: RailIcon(page.rail, selected: false, size: iconSize),
-              activeIcon: RailIcon(page.rail, size: iconSize),
-              label: compact ? null : I18n.tr(page.shortLabel),
-              semanticLabel: I18n.tr(page.title),
+              icon: RailIcon(
+                mobile ? mobileRails[i] : pages[i].rail,
+                selected: false,
+                size: iconSize,
+              ),
+              activeIcon: RailIcon(
+                mobile ? mobileRails[i] : pages[i].rail,
+                size: iconSize,
+              ),
+              label: mobile
+                  ? mobileLabels[i]
+                  : (compact ? null : I18n.tr(pages[i].shortLabel)),
+              semanticLabel: mobile ? mobileLabels[i] : I18n.tr(pages[i].title),
             ),
         ],
-          ),
-        ),
-      ),
+    );
+    // 移动端缩放比 > 1，+1px 抗锯齿画布会触发 UnconstrainedBox 0.5px 溢出断言；
+    // 直接使用精确尺寸；Win 端保留原有半像素微调。
+    return SizedBox(
+      width: barWidth,
+      height: _barHeight,
+      child: mobile
+          ? bar
+          : UnconstrainedBox(
+              child: SizedBox(
+                width: widthFor(compact) + 1,
+                height: _barHeight + 1,
+                child: bar,
+              ),
+            ),
+    );
+      },
     );
   }
 }

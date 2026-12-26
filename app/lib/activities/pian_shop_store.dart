@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 import '../account/auth_store.dart';
+import 'activity_cache.dart';
 import '../currency/currency_store.dart';
 import 'task_reward_store.dart';
 import '../net/api_client.dart';
@@ -65,11 +66,9 @@ abstract final class PianShopStore {
   static bool _loaded = false;
   static Future<void>? _loading;
 
-  static File? get _cacheFile {
-    final appData = Platform.environment['APPDATA'];
-    if (appData == null || appData.isEmpty) return null;
-    return File('$appData\\FGSteam\\data\\pian_shop.json');
-  }
+  static File? get _cacheFile => ActivityCache.root == null
+      ? null
+      : ActivityCache.file('data/pian_shop.json');
 
   /// 同步读取本地缓存：无需 await，供首帧立即显示。
   static void warmupFromDisk() {

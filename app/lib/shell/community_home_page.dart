@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 
 import '../activities/activity_cache.dart';
+import '../mobile/mobile_paths.dart';
 import '../activities/store_carousel_store.dart';
 import '../help/app_time.dart';
 import '../help/menu_animation.dart';
@@ -182,12 +183,12 @@ abstract final class CommunityPictureStore {
   /// 本地资源目录兜底：商店商品数据未就绪时，按 resources 下的活动目录
   /// 就地构造扫描源，名称用目录 id、发行日期留空（归入未定档）。
   static List<Map<String, String>> _localSources(String root) {
-    final resources = Directory('$root\\resources');
+    final resources = ActivityCache.dir('resources');
     if (!resources.existsSync()) return const <Map<String, String>>[];
     final ids = <String>[];
     for (final entity in resources.listSync()) {
       if (entity is Directory &&
-          Directory('${entity.path}\\pictures').existsSync()) {
+          Directory(MobilePaths.join(entity.path, 'pictures')).existsSync()) {
         ids.add(_name(entity.path));
       }
     }
@@ -382,7 +383,7 @@ List<Map<String, dynamic>> _scanPictures(Map<String, dynamic> args) {
   final loaded = <Map<String, dynamic>>[];
   for (final product in source) {
     final id = product['id'] as String;
-    final dir = Directory('$root\\resources\\$id\\pictures');
+    final dir = ActivityCache.dir('resources/$id/pictures');
     if (!dir.existsSync()) continue;
     void add(File file, String title, String category, int sortOrder) {
       final size = CommunityPictureStore._dimensions(file);
@@ -418,7 +419,7 @@ List<Map<String, dynamic>> _scanPictures(Map<String, dynamic> args) {
       continue;
     }
     final list = CommunityPictureStore._readList(
-      File('$root\\resources\\$id\\list.js'),
+      ActivityCache.file('resources/$id/list.js'),
       id,
     );
     if (list.isNotEmpty) {

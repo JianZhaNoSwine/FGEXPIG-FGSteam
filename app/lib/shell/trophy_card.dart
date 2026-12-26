@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../activities/achievement_store.dart';
+import '../activities/activity_cache.dart';
 import '../activities/trophy_store.dart';
 import '../currency/currency.dart';
 import '../theme/fade_edge.dart';
@@ -568,11 +569,9 @@ class _AchievementIcon extends StatelessWidget {
   }
 
   static String? _resolve(String activityId, String name) {
-    final appData = Platform.environment['APPDATA'];
-    if (appData == null || appData.isEmpty) return null;
-    final dir = '$appData\\FGSteam\\resources\\$activityId\\icons';
+    if (ActivityCache.root == null) return null;
     for (final ext in const <String>['webp', 'png']) {
-      final path = '$dir\\$name.$ext';
+      final path = ActivityCache.path('resources/$activityId/icons/$name.$ext');
       if (File(path).existsSync()) return path;
     }
     return null;

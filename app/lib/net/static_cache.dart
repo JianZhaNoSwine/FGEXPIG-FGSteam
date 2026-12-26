@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../activities/activity_cache.dart';
 import 'api_client.dart';
 import 'server_heartbeat.dart';
 
@@ -53,9 +54,9 @@ abstract final class StaticCache {
   static const Duration pollInterval = Duration(seconds: 20);
 
   static Directory get _directory {
-    final appData = Platform.environment['APPDATA'];
-    if (appData != null && appData.isNotEmpty) {
-      return Directory('$appData${Platform.pathSeparator}FGSteam${Platform.pathSeparator}data');
+    final root = ActivityCache.root;
+    if (root != null && root.isNotEmpty) {
+      return ActivityCache.dir('data');
     }
     return Directory('${Directory.systemTemp.path}${Platform.pathSeparator}FGSteam-data');
   }

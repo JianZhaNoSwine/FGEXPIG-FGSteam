@@ -47,7 +47,7 @@ class StoreDiscountPage extends StatelessWidget {
       double.maxFinite;
 
   /// 统一排序：折扣力度降序，同力度按原价升序，末级用唯一标识稳定次序。
-  static int _compareDiscount(StoreProduct a, StoreProduct b) {
+  static int compareDiscount(StoreProduct a, StoreProduct b) {
     final byDiscount = b.discountPercent!.compareTo(a.discountPercent!);
     if (byDiscount != 0) return byDiscount;
     final byPrice = _priceValue(a.price).compareTo(_priceValue(b.price));
@@ -70,7 +70,7 @@ class StoreDiscountPage extends StatelessWidget {
                         p.discountPercent! < 100,
                   )
                   .toList()
-                ..sort(_compareDiscount);
+                ..sort(compareDiscount);
           // 前 5 张竖版折扣卡只取游戏；DLC 不进折扣卡行。
           final games = discounted.where((p) => !p.isDlc).toList();
           if (discounted.isEmpty) return const SizedBox.shrink();
@@ -141,7 +141,7 @@ class StoreDiscountPage extends StatelessWidget {
               final rest = <StoreProduct>[
                 ...games.skip(bigCount),
                 ...discounted.where((p) => p.isDlc),
-              ]..sort(_compareDiscount);
+              ]..sort(compareDiscount);
               for (var i = 0; i < rest.length; i += columns) {
                 addRow(
                   rest.skip(i).take(columns).toList(),

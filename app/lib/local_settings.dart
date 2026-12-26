@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import 'mobile/mobile_paths.dart';
+
 /// 纯本地 UI 偏好（不进数据库、不随账号走）。
 ///
 /// 存储：`%APPDATA%\FGSteam\settings.json`
@@ -53,6 +55,8 @@ abstract final class LocalSettings {
   static String cacheCleanedVersion = '';
 
   static File? get _file {
+    final mobile = MobilePaths.file('settings.json');
+    if (mobile != null) return mobile;
     final dir = Platform.environment['APPDATA'];
     if (dir == null || dir.isEmpty) return null;
     return File('$dir\\FGSteam\\settings.json');

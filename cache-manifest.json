@@ -289,6 +289,12 @@
       "sha256": "3e6eca10691aa1309b8322c1c8a8431e4bc66bd860a464d4d3532efa5903fcae"
     },
     {
+      "path": "emoji/乌萨奇手电筒.webp",
+      "url": "/emoji/%E4%B9%8C%E8%90%A8%E5%A5%87%E6%89%8B%E7%94%B5%E7%AD%92.webp",
+      "size": 31018,
+      "sha256": "5aa9d53b58243ec1083eef113510dd533fbb41734746835a5469c6d168fa529e"
+    },
+    {
       "path": "emoji/乌萨奇打莫莫咖.webp",
       "url": "/emoji/%E4%B9%8C%E8%90%A8%E5%A5%87%E6%89%93%E8%8E%AB%E8%8E%AB%E5%92%96.webp",
       "size": 1683772,
@@ -1027,6 +1033,12 @@
       "sha256": "7c0fbd71fddfa20b0107d4ab095e07c83bc8a425f7b024592c8f7b0c850b33fe"
     },
     {
+      "path": "emoji/包浆吉小8十一弹吉毙你.webp",
+      "url": "/emoji/%E5%8C%85%E6%B5%86%E5%90%89%E5%B0%8F8%E5%8D%81%E4%B8%80%E5%BC%B9%E5%90%89%E6%AF%99%E4%BD%A0.webp",
+      "size": 31066,
+      "sha256": "42d5cb51bb1ec2476918f73461c2a4568d3e52b3ff709416369c028f6d155b85"
+    },
+    {
       "path": "emoji/包浆吉小8十一弹喵.webp",
       "url": "/emoji/%E5%8C%85%E6%B5%86%E5%90%89%E5%B0%8F8%E5%8D%81%E4%B8%80%E5%BC%B9%E5%96%B5.webp",
       "size": 20956,
@@ -1049,6 +1061,12 @@
       "url": "/emoji/%E5%8C%85%E6%B5%86%E5%90%89%E5%B0%8F8%E5%8D%81%E4%B8%80%E5%BC%B9%E6%B5%81%E6%B3%AA.webp",
       "size": 13092,
       "sha256": "5a29f599bf4a6d6d7bda368da23b9f1af89998cd95b21b8a01abc5f6841c0b3b"
+    },
+    {
+      "path": "emoji/包浆吉小8十三弹大笑.webp",
+      "url": "/emoji/%E5%8C%85%E6%B5%86%E5%90%89%E5%B0%8F8%E5%8D%81%E4%B8%89%E5%BC%B9%E5%A4%A7%E7%AC%91.webp",
+      "size": 33082,
+      "sha256": "eea4f009b8412da13f8209355add61a05751e3a0022e5b09d70dce9f076e0e0b"
     },
     {
       "path": "emoji/包浆吉小8十三弹好.webp",
@@ -1351,6 +1369,12 @@
       "sha256": "f95ff4f53b9d4fef768e436fc8f6217a435f0476b84f9eac015e697e394be9fd"
     },
     {
+      "path": "emoji/吾问号.webp",
+      "url": "/emoji/%E5%90%BE%E9%97%AE%E5%8F%B7.webp",
+      "size": 57160,
+      "sha256": "739c370119d55b50c8d30b467e65c1d5946c4fe0f2e6628e4ec96c675601e30b"
+    },
+    {
       "path": "emoji/吾鼻鼻.webp",
       "url": "/emoji/%E5%90%BE%E9%BC%BB%E9%BC%BB.webp",
       "size": 12578,
@@ -1439,6 +1463,12 @@
       "url": "/emoji/%E5%93%88%E5%A5%87%E8%B5%B0%E8%B7%AF.webp",
       "size": 501410,
       "sha256": "f0474b02c8fd1bc365e0ca9bd5b4dc7af098ce6619e70b9590827c5dba9d026b"
+    },
+    {
+      "path": "emoji/哈奇餐桌.webp",
+      "url": "/emoji/%E5%93%88%E5%A5%87%E9%A4%90%E6%A1%8C.webp",
+      "size": 666326,
+      "sha256": "48cc498572b149b7071f03e0e943705227f0db369c14bf20bd024baac002d38b"
     },
     {
       "path": "emoji/哎呦.webp",
@@ -2003,6 +2033,12 @@
       "url": "/emoji/%E6%80%A5%E6%AD%BB%E6%88%91%E4%BA%86%E6%80%A5%E6%AD%BB%E6%88%91%E4%BA%86.webp",
       "size": 230012,
       "sha256": "da5c45b1b4c16f096490a7bfb26f39dab579d8a011c77604fe792f7778996e68"
+    },
+    {
+      "path": "emoji/恶猫出没请.webp",
+      "url": "/emoji/%E6%81%B6%E7%8C%AB%E5%87%BA%E6%B2%A1%E8%AF%B7.webp",
+      "size": 18774,
+      "sha256": "856cdeed11d8e5de78b66942ada4ff53ab0ba72078825ce44c1c381f8899130d"
     },
     {
       "path": "emoji/惊鸿一瞥.webp",
@@ -2897,6 +2933,12 @@
       "url": "/emoji/%E7%8C%AA%E7%8B%97.webp",
       "size": 22012,
       "sha256": "4d636f5480e82deedeb10219f81c378ca164ad4e6daa940db42bd5730da0cef2"
+    },
+    {
+      "path": "emoji/猪猪侠狂笑.webp",
+      "url": "/emoji/%E7%8C%AA%E7%8C%AA%E4%BE%A0%E7%8B%82%E7%AC%91.webp",
+      "size": 493300,
+      "sha256": "1ebc88b57bd5fe907037e922e439391ac4cadddf068a35c2675ff3c164d064c1"
     },
     {
       "path": "emoji/猪猪侠黑眼圈.webp",
@@ -3913,6 +3955,12 @@
       "sha256": "01d8d42233afc9b7f7ee531b319f8a03417bc65e6db5355bdbb9b37b91f3ab83"
     },
     {
+      "path": "emoji/预定.webp",
+      "url": "/emoji/%E9%A2%84%E5%AE%9A.webp",
+      "size": 132882,
+      "sha256": "45482c764d6800855d4a63511ed3df7ad17c12359d0de6069a74af02c5d68d54"
+    },
+    {
       "path": "emoji/领结猫16表面可怜.webp",
       "url": "/emoji/%E9%A2%86%E7%BB%93%E7%8C%AB16%E8%A1%A8%E9%9D%A2%E5%8F%AF%E6%80%9C.webp",
       "size": 619338,
@@ -4103,6 +4151,12 @@
       "url": "/emoji/%E9%BB%84%E8%B1%86%E7%95%99%E6%81%8B.webp",
       "size": 4686,
       "sha256": "6f2d30d57b60601c9c99c2d01ef5643c23dad86665d1d70d8e57f95f8aba8eb1"
+    },
+    {
+      "path": "emoji/黄豆躺狂笑.webp",
+      "url": "/emoji/%E9%BB%84%E8%B1%86%E8%BA%BA%E7%8B%82%E7%AC%91.webp",
+      "size": 24568,
+      "sha256": "0137140160ab7e68c644fc2f90f6ebd79226dafecd70e746819fc9056bc40ebe"
     },
     {
       "path": "emoji/黄黄毛你.webp",
@@ -4407,8 +4461,8 @@
     {
       "path": "resources/.core/JFES150.mp3",
       "url": "/resources/.core/JFES150.mp3",
-      "size": 3215774,
-      "sha256": "276d3c013ed648fcaab9b0a82974a29c931c3fd960c1070c5b9ee6ba13d75458"
+      "size": 3216900,
+      "sha256": "3fe57b8af40205699e6fb68d625a553e25a14828377278d33e0b2bbf84f90cf6"
     },
     {
       "path": "resources/.core/JFES150.mp4",
@@ -7863,8 +7917,8 @@
     {
       "path": "resources/JFES200/news.txt",
       "url": "/resources/JFES200/news.txt",
-      "size": 1903,
-      "sha256": "db6adaab35ad88c86ead522f6e35cde586b8bd1fde4ff3368f04f08a800a2ce8"
+      "size": 6226,
+      "sha256": "29bf1f58feb8a02518558c79181f5ee04a9b72856b13b395bebde5d3c9313d05"
     },
     {
       "path": "resources/JFES200/pictures/予告.webp",
@@ -7877,6 +7931,12 @@
       "url": "/resources/JFES200/pictures/%E5%9C%B0%E5%9B%BE.webp",
       "size": 896280,
       "sha256": "e68075cdced26f80748195930a9c07c0b966c597b74717a8d1276401e4fcaf83"
+    },
+    {
+      "path": "resources/JFES200/pictures/地图2.webp",
+      "url": "/resources/JFES200/pictures/%E5%9C%B0%E5%9B%BE2.webp",
+      "size": 996256,
+      "sha256": "2f8d770953e84e77dae9fdcc3e9f33557c3e7865a944d74ccf37b64eb01fbbe2"
     },
     {
       "path": "resources/JFES200/pictures/废案.webp",

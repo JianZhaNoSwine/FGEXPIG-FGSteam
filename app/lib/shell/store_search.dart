@@ -19,6 +19,26 @@ import 'store_product_grid.dart' show StoreProductCard;
 /// 左列按输入与右侧筛选条件展示活动卡片（一行一个，与首页网格同款），
 /// 右列是旧客户端那套筛选卡片；空输入且未筛选时左列居中显示提示。
 class StoreSearch extends StatefulWidget {
+  /// PC 与 Android 共用的搜索匹配口径：先筛选，再按中文名/译名/id/标签/地图代码检索。
+  static bool matches(
+    StoreProduct product,
+    String query,
+    StoreSearchFilter filter,
+  ) {
+    if (!filter.matches(product)) return false;
+    if (query.isEmpty) return true;
+    if (product.name.toLowerCase().contains(query)) return true;
+    if (product.englishName.toLowerCase().contains(query)) return true;
+    if (product.id.toLowerCase().contains(query)) return true;
+    if (product.tags.any((tag) => tag.toLowerCase().contains(query))) {
+      return true;
+    }
+    if (product.mapCodes.any((code) => code.toLowerCase().contains(query))) {
+      return true;
+    }
+    return false;
+  }
+
   const StoreSearch({
     super.key,
     required this.query,
@@ -82,21 +102,6 @@ class _StoreSearchState extends State<StoreSearch> {
     super.dispose();
   }
 
-  bool _matches(StoreProduct product, String query) {
-    if (!widget.session.filter.matches(product)) return false;
-    if (query.isEmpty) return true;
-    if (product.name.toLowerCase().contains(query)) return true;
-    if (product.englishName.toLowerCase().contains(query)) return true;
-    if (product.id.toLowerCase().contains(query)) return true;
-    if (product.tags.any((tag) => tag.toLowerCase().contains(query))) {
-      return true;
-    }
-    if (product.mapCodes.any((code) => code.toLowerCase().contains(query))) {
-      return true;
-    }
-    return false;
-  }
-
   @override
   Widget build(BuildContext context) =>
       ValueListenableBuilder<TextEditingValue>(
@@ -119,7 +124,7 @@ class _StoreSearchState extends State<StoreSearch> {
                         valueListenable: widget.session.revision,
                         builder: (context, _, _) {
                           final shown = products
-                              .where((p) => _matches(p, query))
+                              .where((p) => StoreSearch.matches(p, query, widget.session.filter))
                               .toList();
                           final hint =
                               query.isEmpty && !widget.session.filter.hasAny;
@@ -476,7 +481,7 @@ class _FilterPanel extends StatelessWidget {
       ]),
       _card('依价格缩小范围', [
         _inset(
-          _PriceSlider(
+          StorePriceSlider(
             maxPrice: filter.priceMax,
             onChanged: (value) {
               filter.priceMax = value;
@@ -703,17 +708,24 @@ class _CheckRowState extends State<_CheckRow> {
 /// 质量并关闭发光，避开按压时加载 3D 棱镜着色器；同时不启用库内 divisions，
 /// 绕开每档 haptic 在 Windows 上的长按卡死。拖动期间完全不 setState、不重建
 /// 滑块，只更新一行价格文字；松手才提交筛选结果。
-class _PriceSlider extends StatefulWidget {
-  const _PriceSlider({required this.maxPrice, required this.onChanged});
+class StorePriceSlider extends StatefulWidget {
+  const StorePriceSlider({
+    required this.maxPrice,
+    required this.onChanged,
+    this.horizontal = false,
+  });
 
   final double maxPrice;
   final ValueChanged<double> onChanged;
 
+  /// Android 搜索筛选行：滑动条与价格文本水平并排占满剩余宽度。
+  final bool horizontal;
+
   @override
-  State<_PriceSlider> createState() => _PriceSliderState();
+  State<StorePriceSlider> createState() => _PriceSliderState();
 }
 
-class _PriceSliderState extends State<_PriceSlider> {
+class _PriceSliderState extends State<StorePriceSlider> {
   /// 价格档 ¥0.5 ~ ¥9.0，每 0.5 一档共 18 档；第 19 个位置是「任意价格」。
   static const int priceCount = 18;
   static const int anyIndex = priceCount;
@@ -740,7 +752,7 @@ class _PriceSliderState extends State<_PriceSlider> {
   }
 
   @override
-  void didUpdateWidget(covariant _PriceSlider oldWidget) {
+  void didUpdateWidget(covariant StorePriceSlider oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.maxPrice != oldWidget.maxPrice) {
       _value = widget.maxPrice;
@@ -765,11 +777,7 @@ class _PriceSliderState extends State<_PriceSlider> {
     widget.onChanged(price);
   }
 
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SizedBox(
+  Widget _slider() => SizedBox(
         height: FgGrid.cell,
         child: GlassSlider(
           value: _index.toDouble(),
@@ -798,32 +806,67 @@ class _PriceSliderState extends State<_PriceSlider> {
             if (_label.value != price) _label.value = price;
           },
         ),
-      ),
-      SizedBox(
-        height: FgGrid.cell,
-        child: Center(
-          child: ValueListenableBuilder<double>(
-            valueListenable: _label,
-            builder: (context, price, _) {
-              final index = _indexFor(price);
-              return FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  index >= anyIndex
-                      ? '任意价格'
-                      : '¥ ${((index + 1) * stepValue).toStringAsFixed(1)} 以下',
-                  maxLines: 1,
-                  marquee: false,
-                  style: FgText.regular(
-                    fontSize: FgType.small,
-                    color: Palette.muted,
-                  ),
-                ),
-              );
-            },
-          ),
+      );
+
+  Widget _labelText({Alignment alignment = Alignment.center}) =>
+      ValueListenableBuilder<double>(
+        valueListenable: _label,
+        builder: (context, price, _) {
+          final index = _indexFor(price);
+          return FittedBox(
+            alignment: alignment,
+            fit: BoxFit.scaleDown,
+            child: Text(
+              index >= anyIndex
+                  ? '任意价格'
+                  : '¥ ${((index + 1) * stepValue).toStringAsFixed(1)} 以下',
+              maxLines: 1,
+              marquee: false,
+              style: FgText.regular(
+                fontSize: FgType.small,
+                color: Palette.muted,
+              ),
+            ),
+          );
+        },
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.horizontal) {
+      const longest = '¥ 9.0 以下';
+      final painter = TextPainter(
+        text: TextSpan(
+          text: longest,
+          style: FgText.regular(fontSize: FgType.small),
         ),
-      ),
-    ],
-  );
+        textDirection: TextDirection.ltr,
+      )..layout();
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(child: _slider()),
+          const SizedBox(width: FgSpacing.gap * 0.75),
+          SizedBox(
+            width: painter.width.ceilToDouble() + 4,
+            height: FgGrid.cell,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: _labelText(alignment: Alignment.centerRight),
+            ),
+          ),
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _slider(),
+        SizedBox(
+          height: FgGrid.cell,
+          child: Center(child: _labelText()),
+        ),
+      ],
+    );
+  }
 }

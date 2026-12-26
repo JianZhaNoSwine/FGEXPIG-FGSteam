@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 与白底绿猪原生启动遮罩一致，避免启动瞬间色差 -->
+    <color name="launch_bg">#FFFFFFFF</color>
+    <!-- 与 Palette.appBg 完全一致，保证状态栏/导航栏沉浸式衔接 -->
+    <color name="app_bg">#FF18181C</color>
+</resources>

@@ -12,7 +12,33 @@ LinearGradient fgEdgeFadeGradient({
   required bool leadingFade,
   required bool trailingFade,
   Axis direction = Axis.vertical,
+  double leadingInset = 0,
 }) {
+  // 顶部被固定浮层覆盖时：浮层区间保持不透明，从浮层下沿开始按同一
+  // leadingStop 淡入，使露出部分的虚化与其他页面完全一致。
+  if (leadingFade && leadingInset > 0) {
+    final start = leadingInset.clamp(0.0, 0.98);
+    final end = (start + leadingStop).clamp(
+      start + 0.001,
+      1 - trailingStop - 0.001,
+    );
+    return LinearGradient(
+      begin: direction == Axis.vertical
+          ? Alignment.topCenter
+          : Alignment.centerLeft,
+      end: direction == Axis.vertical
+          ? Alignment.bottomCenter
+          : Alignment.centerRight,
+      colors: [
+        Colors.white,
+        Colors.transparent,
+        Colors.white,
+        Colors.white,
+        trailingFade ? Colors.transparent : Colors.white,
+      ],
+      stops: [0.0, start, end, 1 - trailingStop, 1.0],
+    );
+  }
   return LinearGradient(
     begin: direction == Axis.vertical
         ? Alignment.topCenter
@@ -65,6 +91,7 @@ class FgEdgeFadeMask extends StatelessWidget {
     required this.leadingFade,
     required this.trailingFade,
     this.direction = Axis.vertical,
+    this.leadingInset = 0,
   });
 
   static const double _overscan = 1;
@@ -75,6 +102,9 @@ class FgEdgeFadeMask extends StatelessWidget {
   final bool leadingFade;
   final bool trailingFade;
   final Axis direction;
+
+  /// 顶部固定浮层覆盖高度（逻辑像素）：虚化从浮层下沿才开始。
+  final double leadingInset;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +121,7 @@ class FgEdgeFadeMask extends StatelessWidget {
               trailingStop: trailingStop,
               leadingFade: leadingFade,
               trailingFade: trailingFade,
+              leadingInset: 0,
             ).createShader(bounds),
             blendMode: BlendMode.dstIn,
             child: child,
@@ -117,6 +148,7 @@ class FgEdgeFadeMask extends StatelessWidget {
                   trailingStop: trailingStop * k,
                   leadingFade: leadingFade,
                   trailingFade: trailingFade,
+                  leadingInset: (leadingInset + _overscan) / total,
                 ).createShader(bounds),
                 blendMode: BlendMode.dstIn,
                 child: Padding(
@@ -286,6 +318,7 @@ class FgFadeEdges extends StatefulWidget {
     this.fadeBottom = true,
     this.extent = 0.14,
     this.direction = Axis.vertical,
+    this.topInset = 0,
   });
 
   final Widget child;
@@ -302,6 +335,9 @@ class FgFadeEdges extends StatefulWidget {
 
   /// 渐隐区占比（0~0.5）。
   final double extent;
+
+  /// 顶部固定浮层覆盖高度（逻辑像素）：虚化从浮层下沿起按 extent 淡入。
+  final double topInset;
 
   @override
   State<FgFadeEdges> createState() => _FgFadeEdgesState();
@@ -374,6 +410,7 @@ class _FgFadeEdgesState extends State<FgFadeEdges>
           trailingStop: bottomStop,
           leadingFade: _topAnim.value > 0,
           trailingFade: _bottomAnim.value > 0,
+          leadingInset: _topAnim.value > 0 ? widget.topInset : 0,
           child: child!,
         );
       },

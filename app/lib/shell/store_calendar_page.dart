@@ -106,7 +106,7 @@ class StoreCalendarPage extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: half,
-                      child: _CalendarCard(today: today, byDay: byDay),
+                      child: StoreCalendarCard(today: today, byDay: byDay),
                     ),
                     const VerticalDivider(
                       width: FgGrid.cell,
@@ -173,8 +173,8 @@ class _SwitchArrow extends StatelessWidget {
 /// 第2行：星期；第3~8行：6×7 共 42 格完整日期，非本月次要色，今日日期粉色文字，胶囊色整格只在本月发行日。
 /// 行高、列宽由卡片可用区域均分（不写死），小/大窗口自然得到两套尺寸；
 /// 只画内框线，不画外框线。整卡不滚动。
-class _CalendarCard extends StatefulWidget {
-  const _CalendarCard({required this.today, required this.byDay});
+class StoreCalendarCard extends StatefulWidget {
+  const StoreCalendarCard({required this.today, required this.byDay});
 
   final DateTime today;
   final Map<DateTime, List<StoreProduct>> byDay;
@@ -184,10 +184,10 @@ class _CalendarCard extends StatefulWidget {
   static const int columns = 7;
 
   @override
-  State<_CalendarCard> createState() => _CalendarCardState();
+  State<StoreCalendarCard> createState() => StoreCalendarCardState();
 }
 
-class _CalendarCardState extends State<_CalendarCard> {
+class StoreCalendarCardState extends State<StoreCalendarCard> {
   /// 当前页码 0..2：当月、次月、第三个月；切换严格约束在这 3 页内。
   int _page = 0;
 
@@ -209,8 +209,8 @@ class _CalendarCardState extends State<_CalendarCard> {
       child: ClipRect(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final cellWidth = constraints.maxWidth / _CalendarCard.columns;
-            final cellHeight = constraints.maxHeight / _CalendarCard.rows;
+            final cellWidth = constraints.maxWidth / StoreCalendarCard.columns;
+            final cellHeight = constraints.maxHeight / StoreCalendarCard.rows;
             return Stack(
               children: [
                 Positioned.fill(
@@ -289,7 +289,7 @@ class _CalendarCardState extends State<_CalendarCard> {
       height: cellHeight,
       child: Row(
         children: [
-          for (final label in _CalendarCard.weekdays)
+          for (final label in StoreCalendarCard.weekdays)
             SizedBox(
               width: cellWidth,
               child: Center(
@@ -388,7 +388,7 @@ class _CalendarGridPainter extends CustomPainter {
       ..strokeWidth = 1;
 
     // 内部横线：行 1~7 之间共 7 条。
-    for (var row = 1; row < _CalendarCard.rows; row++) {
+    for (var row = 1; row < StoreCalendarCard.rows; row++) {
       final y = cellHeight * row;
       canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
     }
@@ -398,7 +398,7 @@ class _CalendarGridPainter extends CustomPainter {
       canvas.drawLine(Offset(x, 0), Offset(x, cellHeight), paint);
     }
     // 第2~8行：6 条内部竖线。
-    for (var col = 1; col < _CalendarCard.columns; col++) {
+    for (var col = 1; col < StoreCalendarCard.columns; col++) {
       final x = cellWidth * col;
       canvas.drawLine(Offset(x, cellHeight), Offset(x, size.height), paint);
     }

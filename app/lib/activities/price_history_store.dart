@@ -43,6 +43,20 @@ abstract final class PriceHistoryStore {
   /// 折线图悬停时送窗口左下角信息条的明细。
   static final ValueNotifier<String> hoverDetail = ValueNotifier<String>('');
 
+  /// Android 详情信息卡的四个结构化数据：日期 / 原价 / 价格 / 折扣。
+  static final ValueNotifier<List<String>> hoverFields =
+      ValueNotifier<List<String>>(const <String>[]);
+
+  /// 当前显示竖线的购买卡 key 与横坐标：全页最多一条竖线，切换卡片自动转移。
+  static final ValueNotifier<String?> hoverOwner = ValueNotifier<String?>(null);
+  static final ValueNotifier<double?> hoverX = ValueNotifier<double?>(null);
+
+  static String itemKey({
+    required String activityId,
+    required String kind,
+    required String name,
+  }) => '$activityId\u0000$kind\u0000$name';
+
   /// 每张商品卡片各自独立的折线图时间范围：ALL / 2Y / 1Y（默认） / 6M。
   /// key = activityId + '\u0000' + kind + '\u0000' + versionName。
   static final Map<String, ValueNotifier<String>> _ranges =
@@ -110,9 +124,17 @@ abstract final class PriceHistoryStore {
   static DateTime? ownedDate(String activityId, String name) =>
       ownedAt.value[ownedKey(activityId, name)];
 
+  /// 切页/退出时清掉竖线与信息区四数据。
+  static void clearHover() {
+    hoverOwner.value = null;
+    hoverX.value = null;
+    hoverDetail.value = '';
+    hoverFields.value = const <String>[];
+  }
+
   static Future<void> toggle() async {
     // 切换显示状态时立即清空悬停明细，避免收起后左下角残留折扣信息。
-    hoverDetail.value = '';
+    clearHover();
     expanded.value = !expanded.value;
     if (expanded.value) {
       unawaited(load());

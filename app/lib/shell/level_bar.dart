@@ -23,6 +23,7 @@ import '../theme/fade_edge.dart';
 import '../theme/emoji_name.dart';
 import '../theme/grid.dart';
 import '../theme/palette.dart';
+import '../theme/ui_assets.dart';
 import '../theme/scroll_behavior.dart';
 import '../theme/spacing.dart';
 import '../theme/typography.dart';
@@ -1156,9 +1157,13 @@ class _VipBadgeState extends State<VipBadge> {
 
   static final Map<String, Future<({Rect bounds, Size canvas})?>> _pending = {};
 
-  static Future<({Rect bounds, Size canvas})?> _measure(File file) async {
+  /// 从安装包内资源解码并测量非透明包围盒（不依赖缓存目录）。
+  static Future<({Rect bounds, Size canvas})?> _measureAsset(
+    String assetKey,
+  ) async {
     try {
-      final codec = await ui.instantiateImageCodec(await file.readAsBytes());
+      final bytes = (await rootBundle.load(assetKey)).buffer.asUint8List();
+      final codec = await ui.instantiateImageCodec(bytes);
       final frame = await codec.getNextFrame();
       final canvas = Size(
         frame.image.width.toDouble(),
@@ -1194,9 +1199,8 @@ class _VipBadgeState extends State<VipBadge> {
   void _load() {
     final stem = _stem(widget.level);
     if (stem.isEmpty) return;
-    final path = _resolveCardPath(stem);
-    if (path == null) return;
-    final file = File(path);
+    final assetKey = UiAssets.resolveStem(stem);
+    if (assetKey == null) return;
     final generation = ++_generation;
 
     final cached = _decoded[stem];
@@ -1205,7 +1209,7 @@ class _VipBadgeState extends State<VipBadge> {
       _canvas = cached.canvas;
     } else {
       var pending = _pending[stem];
-      pending ??= _measure(file);
+      pending ??= _measureAsset(assetKey);
       _pending[stem] = pending;
       pending
           .then((measured) {
@@ -1220,7 +1224,7 @@ class _VipBadgeState extends State<VipBadge> {
           .catchError((_) {});
     }
 
-    final stream = FileImage(file).resolve(ImageConfiguration.empty);
+    final stream = AssetImage(assetKey).resolve(ImageConfiguration.empty);
     final listener = ImageStreamListener(
       (info, _) {
         if (!mounted || generation != _generation) return;
@@ -1282,20 +1286,6 @@ class _VipBadgeState extends State<VipBadge> {
       ),
     );
   }
-}
-
-/// ui 资产查找：与货币图标一致，缓存 → 官网 → ui 根目录。
-String? _resolveCardPath(String stem) {
-  final appData = Platform.environment['APPDATA'];
-  if (appData == null || appData.isEmpty) return null;
-  final base = '$appData\\FGSteam\\ui';
-  for (final dir in <String>['$base\\缓存', '$base\\官网', base]) {
-    for (final ext in const <String>['webp', 'png']) {
-      final path = '$dir\\$stem.$ext';
-      if (File(path).existsSync()) return path;
-    }
-  }
-  return null;
 }
 
 /// 聊天消息显示宽度上限：全角字符算 2，半角字符算 1。

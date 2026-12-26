@@ -348,3 +348,25 @@ select a.user_id,
     where m.recipient = a.user_id
       and m.title = '[限定]圣诞礼物邮件奖励'
  );
+
+-- 2026-12-24 全员邮件：歌词适配版本更新奖励（立即发放，带附件）。
+-- 附件：10000 猪片（gift_zhupian=10000，其余 NULL）；正文分行用 chr(10)。
+-- 按标题 + 收件人判重，重复执行不会重复发放。
+insert into public."541_others_message"
+  (recipient, title, content, gift_zhupian, created_at)
+select a.user_id,
+       '歌词适配版本更新奖励',
+       '更新版本：' || chr(10)
+       || 'FGSteam V4 Polonium（需升级至Ver.2026-1224-1926及以上）' || chr(10)
+       || '更新内容：' || chr(10)
+       || '1.歌词显示：打开“FGSteam>个性设置>启用顶栏歌词显示”的开关，即可在app顶部看见双语歌词显示。' || chr(10)
+       || '2.音乐进度控制：当鼠标停在歌词中间时，音乐进度条会代替歌词显示，此时使用鼠标滚轮即可控制音乐的快进与快退。' || chr(10)
+       || '3.重大项目架构改动：由于对项目大部分文件夹进行了合并重组，所以本次缓存更新将下载大量的文件。请于绿条更新APP完成后，等待粉条下载缓存完成后，一切尘埃落定之后再重启一遍，之后可登录并正常使用，防止出现登录不断丢失、资源显示异常等情况。' || chr(10)
+       || '4.修复了部分已知问题。',
+       10000, now()
+  from "011_core_accounts" a
+ where not exists (
+   select 1 from public."541_others_message" m
+    where m.recipient = a.user_id
+      and m.title = '歌词适配版本更新奖励'
+ );

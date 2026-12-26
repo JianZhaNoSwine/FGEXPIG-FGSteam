@@ -480,7 +480,7 @@ class _CarouselCardState extends State<_CarouselCard> {
               width: panelWidth,
               child: Opacity(
                 opacity: panelFactor,
-                child: _CarouselPanel(item: item, logo: widget.logo),
+                child: StoreCarouselPanel(item: item, logo: widget.logo),
               ),
             ),
           // 中央卡与网格卡片同样 hover 提亮；侧卡只负责切换，不加提亮。
@@ -526,8 +526,8 @@ class _CarouselCardState extends State<_CarouselCard> {
 
 /// 中心卡右侧信息区：上半 logo 完全居中，下半活动名左上、价格右下。
 /// 面板只用淡白玻璃色，与搜索框同色，且区域下面不铺壁纸。
-class _CarouselPanel extends StatelessWidget {
-  const _CarouselPanel({required this.item, required this.logo});
+class StoreCarouselPanel extends StatelessWidget {
+  const StoreCarouselPanel({required this.item, required this.logo});
 
   final StoreCarouselItem item;
   final ImageProvider logo;

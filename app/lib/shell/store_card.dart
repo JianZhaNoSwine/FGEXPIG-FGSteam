@@ -145,7 +145,7 @@ class StoreCard extends StatefulWidget {
   static double get tabsContentWidth {
     var total = 0.0;
     for (final label in pageLabels) {
-      total += _StorePageTabs.measure(label);
+      total += StorePageTabs.measure(label);
     }
     total += FgSpacing.gap * (pageLabels.length - 1);
     return total;
@@ -445,7 +445,7 @@ class _StoreCardState extends State<StoreCard>
                         ),
                       ),
                     ),
-                    // 与 _StoreDetailBody 完全相同的两层遮罩，末帧无跳变。
+                    // 与 StoreDetailBody 完全相同的两层遮罩，末帧无跳变。
                     Positioned.fromRect(
                       rect: rect,
                       child: ClipRRect(
@@ -672,7 +672,7 @@ class _StoreCardState extends State<StoreCard>
                   ? Stack(
                       fit: StackFit.expand,
                       children: [
-                        _StoreDetailBody(activityId: _detailId!),
+                        StoreDetailBody(activityId: _detailId!),
                         Padding(
                           padding: const EdgeInsets.all(FgSpacing.gap),
                           child: Column(
@@ -890,7 +890,7 @@ class _StoreCardState extends State<StoreCard>
             label: '历史价格',
             selected: expanded,
             iconBuilder: (color, size) =>
-                DesignSvgIcon(path: _priceHistoryPath, color: color, size: size),
+                DesignSvgIcon(path: priceHistoryPath, color: color, size: size),
             slotWidth: StoreCard.rowItemHeight,
             slotHeight: FgGrid.cell * 1.5,
             onTap: PriceHistoryStore.toggle,
@@ -925,8 +925,8 @@ class _StoreCardState extends State<StoreCard>
                       iconColor: added ? Palette.accent : Palette.text,
                       iconBuilder: (color, size) => DesignSvgIcon(
                         path: added
-                            ? _wishlistFilledPath
-                            : _wishlistOutlinePath,
+                            ? wishlistFilledPath
+                            : wishlistOutlinePath,
                         color: color,
                         size: size,
                       ),
@@ -954,7 +954,7 @@ class _StoreCardState extends State<StoreCard>
         label: StoreCard.wishlistPage,
         selected: _selectedPage == StoreCard.wishlistPage,
         iconBuilder: (color, size) =>
-            DesignSvgIcon(path: _wishlistOutlinePath, color: color, size: size),
+            DesignSvgIcon(path: wishlistOutlinePath, color: color, size: size),
         onTap: () => _selectPage(StoreCard.wishlistPage),
       ),
       const SizedBox(width: FgSpacing.gap),
@@ -963,7 +963,7 @@ class _StoreCardState extends State<StoreCard>
         label: StoreCard.cartPage,
         selected: _selectedPage == StoreCard.cartPage,
         iconBuilder: (color, size) =>
-            DesignSvgIcon(path: _cartPath, color: color, size: size),
+            DesignSvgIcon(path: cartPath, color: color, size: size),
         onTap: () => _selectPage(StoreCard.cartPage),
       ),
     ],
@@ -1002,7 +1002,7 @@ class _StoreCardState extends State<StoreCard>
                     child: SizedBox(
                       width: StoreCard.unitWidth,
                       height: StoreCard.rowItemHeight,
-                      child: _StorePageTabs(
+                      child: StorePageTabs(
                         labels: StoreCard.pageLabels,
                         selected: _selectedPage,
                         onChanged: (label) {
@@ -1153,7 +1153,7 @@ class _StoreCardState extends State<StoreCard>
               )
             : Center(
                 child: DesignSvgIcon(
-                  path: _storeSearchPath,
+                  path: storeSearchPath,
                   color: Palette.text,
                   size: FgGrid.circleButtonIcon,
                 ),
@@ -1167,8 +1167,8 @@ class _StoreCardState extends State<StoreCard>
 /// 下划线式页签：与旧客户端商店页一致——小字号、水平左对齐、垂直居中，
 /// 选中粉色文字 + 粉色下划线，未选中主要色；下划线平滑滑到当前页。
 /// 切到愿望单/购物车或从之切回时，粉色与下划线淡入淡出。
-class _StorePageTabs extends StatefulWidget {
-  const _StorePageTabs({
+class StorePageTabs extends StatefulWidget {
+  const StorePageTabs({
     required this.labels,
     required this.selected,
     required this.onChanged,
@@ -1192,10 +1192,10 @@ class _StorePageTabs extends StatefulWidget {
   }
 
   @override
-  State<_StorePageTabs> createState() => _StorePageTabsState();
+  State<StorePageTabs> createState() => StorePageTabsState();
 }
 
-class _StorePageTabsState extends State<_StorePageTabs> {
+class StorePageTabsState extends State<StorePageTabs> {
   /// 圆钮页面选中时保留上一个页签位置，让下划线原地淡出而不是跳走。
   int _lastIndex = 0;
 
@@ -1206,7 +1206,7 @@ class _StorePageTabsState extends State<_StorePageTabs> {
       StoreCard.rowItemHeight / 2 + FgType.small * 0.6 + 2;
 
   @override
-  void didUpdateWidget(covariant _StorePageTabs oldWidget) {
+  void didUpdateWidget(covariant StorePageTabs oldWidget) {
     super.didUpdateWidget(oldWidget);
     final next = widget.labels.indexOf(widget.selected);
     if (next >= 0) _lastIndex = next;
@@ -1216,7 +1216,7 @@ class _StorePageTabsState extends State<_StorePageTabs> {
   Widget build(BuildContext context) {
     final index = widget.labels.indexOf(widget.selected);
     final widths = [
-      for (final label in widget.labels) _StorePageTabs.measure(label),
+      for (final label in widget.labels) StorePageTabs.measure(label),
     ];
     final underlineIndex = index >= 0 ? index : _lastIndex;
     var underlineLeft = 0.0;
@@ -1286,24 +1286,24 @@ class _StorePageTabsState extends State<_StorePageTabs> {
 
 /// 商店顶栏/详情页图标：设计稿 SVG 路径（viewBox 1024）。
 /// 搜索=放大镜，心愿单=空心/实心爱心，购物车=清单。
-const String _storeSearchPath = r'''
+const String storeSearchPath = r'''
 M797.525333 752.266667c62.069333-72.736 97.28-165.002667 97.28-262.186667C894.816 266.528 713.621333 85.333333 490.08 85.333333 266.538667 85.333333 85.333333 266.538667 85.333333 490.069333 85.333333 713.610667 266.538667 894.826667 490.069333 894.826667a404.693333 404.693333 0 0 0 118.208-17.546667 32 32 0 0 0-18.666666-61.216 340.693333 340.693333 0 0 1-99.541334 14.762667C301.888 830.816 149.333333 678.261333 149.333333 490.069333 149.333333 301.888 301.888 149.333333 490.069333 149.333333 678.261333 149.333333 830.826667 301.888 830.826667 490.069333c0 89.28-35.381333 173.696-97.141334 237.322667a36.992 36.992 0 0 0 0.384 51.925333l149.973334 149.973334a32 32 0 0 0 45.258666-45.248L797.525333 752.266667z
 ''';
 
-const String _wishlistOutlinePath = r'''
+const String wishlistOutlinePath = r'''
 M667.786667 117.333333C832.864 117.333333 938.666667 249.706667 938.666667 427.861333c0 138.250667-125.098667 290.506667-371.573334 461.589334a96.768 96.768 0 0 1-110.186666 0C210.432 718.368 85.333333 566.112 85.333333 427.861333 85.333333 249.706667 191.136 117.333333 356.213333 117.333333c59.616 0 100.053333 20.832 155.786667 68.096C567.744 138.176 608.170667 117.333333 667.786667 117.333333z m0 63.146667c-41.44 0-70.261333 15.189333-116.96 55.04-2.165333 1.845333-14.4 12.373333-17.941334 15.381333a32.32 32.32 0 0 1-41.770666 0c-3.541333-3.018667-15.776-13.536-17.941334-15.381333-46.698667-39.850667-75.52-55.04-116.96-55.04C230.186667 180.48 149.333333 281.258667 149.333333 426.698667 149.333333 537.6 262.858667 675.242667 493.632 834.826667a32.352 32.352 0 0 0 36.736 0C761.141333 675.253333 874.666667 537.6 874.666667 426.698667c0-145.44-80.853333-246.218667-206.88-246.218667z
 ''';
 
-const String _wishlistFilledPath = r'''
+const String wishlistFilledPath = r'''
 M667.786667 117.333333C832.864 117.333333 938.666667 249.706667 938.666667 427.861333c0 138.250667-125.098667 290.506667-371.573334 461.589334a96.768 96.768 0 0 1-110.186666 0C210.432 718.368 85.333333 566.112 85.333333 427.861333 85.333333 249.706667 191.136 117.333333 356.213333 117.333333c59.616 0 100.053333 20.832 155.786667 68.096C567.744 138.176 608.170667 117.333333 667.786667 117.333333z
 ''';
 
 /// 历史价格折线图（时钟）图标：设计稿 SVG path，viewBox 1024。
-const String _priceHistoryPath = r'''
+const String priceHistoryPath = r'''
 M822.496 473.152l52.053333 29.290667C869.461333 306.56 709.098667 149.333333 512 149.333333c-200.298667 0-362.666667 162.368-362.666667 362.666667s162.368 362.666667 362.666667 362.666667c122.538667 0 234.645333-61.194667 301.578667-161.152a32 32 0 1 1 53.173333 35.616C788.064 866.634667 656.117333 938.666667 512 938.666667 276.362667 938.666667 85.333333 747.637333 85.333333 512S276.362667 85.333333 512 85.333333s426.666667 191.029333 426.666667 426.666667c0 10.954667-0.853333 26.357333-2.517334 46.528-1.930667 23.242667-27.274667 36.682667-47.594666 25.248l-97.450667-54.848a32 32 0 1 1 31.392-55.786667z m-493.12 176.213333L480 498.762667V320a32 32 0 0 1 64 0v192a32 32 0 0 1-9.376 22.624l-160 160a32 32 0 1 1-45.248-45.248z
 ''';
 
-const String _cartPath = r'''
+const String cartPath = r'''
 M821.333333 256a32 32 0 0 1 64 0v565.333333c0 64.8-52.533333 117.333333-117.333333 117.333334H256c-64.8 0-117.333333-52.533333-117.333333-117.333334V202.666667c0-64.8 52.533333-117.333333 117.333333-117.333334h597.333333a32 32 0 0 1 0 64H256a53.333333 53.333333 0 0 0-53.333333 53.333334v618.666666a53.333333 53.333333 0 0 0 53.333333 53.333334h512a53.333333 53.333333 0 0 0 53.333333-53.333334V256zM341.333333 437.333333a32 32 0 0 1 0-64h341.333334a32 32 0 0 1 0 64H341.333333z m0 170.666667a32 32 0 0 1 0-64h213.333334a32 32 0 0 1 0 64H341.333333z
 ''';
 
@@ -1429,8 +1429,8 @@ class StoreCircleButtonState extends State<StoreCircleButton> {
 
 /// 详情页壁纸区：铺满整卡，沿用库存页同款黑色遮罩（全局 20% 黑 +
 /// 上浅下深渐变），不加模糊，不额外留白。
-class _StoreDetailBody extends StatelessWidget {
-  const _StoreDetailBody({required this.activityId});
+class StoreDetailBody extends StatelessWidget {
+  const StoreDetailBody({required this.activityId});
 
   final String activityId;
 

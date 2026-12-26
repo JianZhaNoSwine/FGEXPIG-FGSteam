@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 
+import '../mobile/mobile_paths.dart';
 import '../theme/image_decode.dart';
 
 /// 非数据类媒体（壁纸、logo、音乐、头像、表情、广告素材）的唯一读取入口。
@@ -17,10 +18,21 @@ abstract final class ActivityCache {
   static String? get root {
     final override = overrideRoot;
     if (override != null && override.isNotEmpty) return override;
-    final appData = Platform.environment['APPDATA'];
+    final appData = MobilePaths.appData;
     if (appData == null || appData.isEmpty) return null;
-    return '$appData\\FGSteam';
+    return MobilePaths.join(appData, 'FGSteam');
   }
+
+  /// 按当前平台分隔符解析缓存根目录下的相对路径。
+  static String path(String relative) {
+    final r = root;
+    if (r == null || r.isEmpty) return relative;
+    return MobilePaths.join(r, relative);
+  }
+
+  static File file(String relative) => File(path(relative));
+
+  static Directory dir(String relative) => Directory(path(relative));
 
   /// URL 片段解码：官网 URL 里的中文昵称是 percent-encoded（`%E4%BC%81...`），
   /// 而本地缓存文件按原昵称命名（`企鹅.webp`），必须先解码才能命中。
@@ -83,7 +95,7 @@ abstract final class ActivityCache {
     final root = ActivityCache.root;
     if (root == null) return null;
     for (final relative in _withImageFallbacks(_relativeCandidates(url))) {
-      final file = File('$root\\$relative');
+      final file = ActivityCache.file(relative);
       try {
         if (file.existsSync() && file.lengthSync() > 0) return file;
       } catch (_) {}

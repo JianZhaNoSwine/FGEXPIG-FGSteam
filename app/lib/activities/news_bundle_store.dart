@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../mobile/mobile_paths.dart';
+import 'activity_cache.dart';
+
 /// 一条层级评论：作者名、正文、子回复。
 class NewsComment {
   const NewsComment({
@@ -145,26 +148,26 @@ abstract final class NewsBundleStore {
   /// 按目录名排序。不写死任何活动，新增活动只要 news.txt 随缓存下载即自动解析。
   static Map<String, List<NewsPost>> _parseAll(void _) {
     final result = <String, List<NewsPost>>{};
-    final root = Platform.environment['APPDATA'];
+    final root = ActivityCache.root;
     if (root == null || root.isEmpty) return result;
     var nextId = 1;
     final timePattern = RegExp(r'^\d{4}/\d{1,2}/\d{1,2}/\d{1,2}:\d{2}$');
 
-    final resourcesDir = Directory('$root\\FGSteam\\resources');
+    final resourcesDir = ActivityCache.dir('resources');
     if (!resourcesDir.existsSync()) return result;
     final activityIds = <String>[];
     for (final entity in resourcesDir.listSync(followLinks: false)) {
       if (entity is! Directory) continue;
       final name = entity.path.split(RegExp(r'[\\/]')).last;
       if (name.isEmpty || activityIds.contains(name)) continue;
-      if (File('${entity.path}\\news.txt').existsSync()) {
+      if (File(MobilePaths.join(entity.path, 'news.txt')).existsSync()) {
         activityIds.add(name);
       }
     }
     activityIds.sort();
 
     for (final activityId in activityIds) {
-      final file = File('$root\\FGSteam\\resources\\$activityId\\news.txt');
+      final file = ActivityCache.file('resources/$activityId/news.txt');
       String text;
       try {
         if (!file.existsSync()) continue;

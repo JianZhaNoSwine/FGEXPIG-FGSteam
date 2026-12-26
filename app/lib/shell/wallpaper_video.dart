@@ -31,7 +31,7 @@ abstract final class WallpaperVideoSource {
     final root = ActivityCache.root;
     if (root == null) return null;
     try {
-      final cached = File('$root\\resources\\.core\\$id.mp4');
+      final cached = ActivityCache.file('resources/.core/$id.mp4');
       if (cached.existsSync() && cached.lengthSync() > 0) return cached.path;
     } catch (_) {}
     return null;

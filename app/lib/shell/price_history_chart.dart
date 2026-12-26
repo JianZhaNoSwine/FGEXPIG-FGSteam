@@ -13,9 +13,21 @@ import '../theme/typography.dart';
 
 /// 左列购买卡底部 3 格的历史价格城墙图（SteamDB 风格阶梯折线）。
 class PriceHistoryChart extends StatefulWidget {
-  const PriceHistoryChart({super.key, required this.item});
+  const PriceHistoryChart({
+    super.key,
+    required this.item,
+    this.axisFromWidth = false,
+    this.gap = FgSpacing.gap,
+  });
 
   final PurchaseItem item;
+
+  /// Android 窄卡：按 PC 小窗购买卡（13.5 格宽：左右各 1.5 格 + 绘制区 10.5 格）
+  /// 的比例缩放绘制区，避免折线几乎顶满整张卡。
+  final bool axisFromWidth;
+
+  /// 刻度左对齐 / 范围选择器右对齐 / 顶部与底部留白统一间距。
+  final double gap;
 
   @override
   State<PriceHistoryChart> createState() => _PriceHistoryChartState();
@@ -30,7 +42,30 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
     name: widget.item.versionName,
   );
 
-  double? _hoverX;
+  late final String _ownerKey = PriceHistoryStore.itemKey(
+    activityId: widget.item.activityId,
+    kind: widget.item.isDlc ? 'dlc' : 'version',
+    name: widget.item.versionName,
+  );
+
+  /// 仅当前拥有竖线的卡片返回非空横坐标，保证全页最多一条竖线。
+  double? get _hoverX => PriceHistoryStore.hoverOwner.value == _ownerKey
+      ? PriceHistoryStore.hoverX.value
+      : null;
+
+  void _setHover(double? x) {
+    if (x == null) {
+      if (PriceHistoryStore.hoverOwner.value == _ownerKey) {
+        PriceHistoryStore.hoverOwner.value = null;
+        PriceHistoryStore.hoverX.value = null;
+        PriceHistoryStore.hoverDetail.value = '';
+        PriceHistoryStore.hoverFields.value = const <String>[];
+      }
+      return;
+    }
+    PriceHistoryStore.hoverOwner.value = _ownerKey;
+    PriceHistoryStore.hoverX.value = x;
+  }
   Size _lastSize = Size.zero;
   _ChartData? _currentData;
   double _animProgress = 1;
@@ -56,9 +91,7 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
   }
 
   void _onExpandedChanged() {
-    if (!PriceHistoryStore.expanded.value && _hoverX != null) {
-      setState(() => _hoverX = null);
-    }
+    if (!PriceHistoryStore.expanded.value) _setHover(null);
   }
 
   @override
@@ -67,6 +100,7 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
     PriceHistoryStore.expanded.removeListener(_onExpandedChanged);
     _rangeAnim.dispose();
     PriceHistoryStore.hoverDetail.value = '';
+      PriceHistoryStore.hoverFields.value = const <String>[];
     super.dispose();
   }
 
@@ -87,22 +121,45 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
         widget.item.versionName,
       ),
       range: _range.value,
+      axisFromWidth: widget.axisFromWidth,
+      gap: widget.gap,
     );
+  }
+
+  /// 移动端点击 / 拖动折线图：出现并实时移动竖线及信息区四数据。
+  void _handlePointer(_ChartData data, Offset pos) {
+    if (!PriceHistoryStore.expanded.value) return;
+    if (pos.dx < data.originX ||
+        pos.dx > data.originX + data.axisWidth ||
+        pos.dy < data.topY ||
+        pos.dy > data.originY) {
+      return;
+    }
+    final x = pos.dx;
+    if (_hoverX == x) return;
+    _setHover(x);
+    _updateHoverDetail(data, x);
   }
 
   void _updateHoverDetail(_ChartData data, double x) {
     if (data.originalPrice <= 0) {
       PriceHistoryStore.hoverDetail.value = '';
+      PriceHistoryStore.hoverFields.value = const <String>[];
       return;
     }
     final lineX = data.resolveHoverX(x);
     final day = data.dayOf(lineX);
     final price = data.priceAt(day);
     final discount = ((1 - price / data.originalPrice) * 100).round();
+    final original = '￥${data.originalPrice.toStringAsFixed(2)}';
+    final current = '￥${price.toStringAsFixed(2)}';
+    final discountText = '${discount > 0 ? '-$discount%' : '0%'}';
     PriceHistoryStore.hoverDetail.value =
-        '日期：${AppTime.keyOf(day)}，原价：￥${data.originalPrice.toStringAsFixed(2)}，'
-        '价格：￥${price.toStringAsFixed(2)}，'
-        '折扣：${discount > 0 ? '-$discount%' : '0%'}';
+        '日期：${AppTime.keyOf(day)}，原价：$original，'
+        '价格：$current，'
+        '折扣：$discountText';
+    PriceHistoryStore.hoverFields.value =
+        <String>[AppTime.keyOf(day), original, current, discountText];
   }
 
   Widget _rangeSwitcher(_ChartData data) {
@@ -113,7 +170,7 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
         final key = items[i];
         final y = data.originY - data.axisHeight * (4 - i) / 4;
         return Positioned(
-          right: FgSpacing.gap,
+          right: data.gap,
           top: y - rowHeight / 2,
           width: FgGrid.cell * 2,
           height: rowHeight,
@@ -144,6 +201,15 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
 
   @override
   Widget build(BuildContext context) =>
+      ValueListenableBuilder<String?>(
+        valueListenable: PriceHistoryStore.hoverOwner,
+        builder: (context, _, __) => ValueListenableBuilder<double?>(
+          valueListenable: PriceHistoryStore.hoverX,
+          builder: (context, __, ___) => _buildChart(),
+        ),
+      );
+
+  Widget _buildChart() =>
       ValueListenableBuilder<List<PriceHistoryEntry>>(
         valueListenable: PriceHistoryStore.entries,
         builder: (context, _, __) => ValueListenableBuilder<Map<String, DateTime>>(
@@ -157,12 +223,27 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
                 return Stack(
                   fit: StackFit.expand,
                   children: [
-                    MouseRegion(
+                    // 纵向手势在本组件内被消费，避免手指抖动带动外层 ListView 滚动。
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onVerticalDragStart: (_) {},
+                      onVerticalDragUpdate: (_) {},
+                      onVerticalDragEnd: (_) {},
+                      onVerticalDragCancel: () {},
+                      child: Listener(
+                      onPointerDown: (event) =>
+                          _handlePointer(data, event.localPosition),
+                      onPointerMove: (event) {
+                        // 触摸拖动（buttons != 0）实时移线；鼠标悬停由 MouseRegion 处理。
+                        if (event.buttons != 0) {
+                          _handlePointer(data, event.localPosition);
+                        }
+                      },
+                      child: MouseRegion(
                       onHover: (event) {
                         // 折扣折线未开启时绝不写入左下角悬停明细。
                         if (!PriceHistoryStore.expanded.value) {
-                          if (_hoverX != null) setState(() => _hoverX = null);
-                          PriceHistoryStore.hoverDetail.value = '';
+                          _setHover(null);
                           return;
                         }
                         final pos = event.localPosition;
@@ -171,19 +252,15 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
                             pos.dx > data.originX + data.axisWidth ||
                             pos.dy < data.topY ||
                             pos.dy > data.originY) {
-                          if (_hoverX != null) setState(() => _hoverX = null);
-                          PriceHistoryStore.hoverDetail.value = '';
+                          _setHover(null);
                           return;
                         }
                         final x = pos.dx;
                         if (_hoverX == x) return;
-                        setState(() => _hoverX = x);
+                        _setHover(x);
                         _updateHoverDetail(data, x);
                       },
-                      onExit: (_) {
-                        if (_hoverX != null) setState(() => _hoverX = null);
-                        PriceHistoryStore.hoverDetail.value = '';
-                      },
+                      onExit: (_) => _setHover(null),
                       child: CustomPaint(
                         painter: _PriceHistoryPainter(
                           data: data,
@@ -191,6 +268,8 @@ class _PriceHistoryChartState extends State<PriceHistoryChart>
                           progress: _animProgress,
                         ),
                         child: const SizedBox.expand(),
+                      ),
+                      ),
                       ),
                     ),
                     _rangeSwitcher(data),
@@ -212,6 +291,8 @@ class _ChartData {
     required this.releaseDate,
     required this.ownedDate,
     required this.range,
+    required this.axisFromWidth,
+    required this.gap,
   });
 
   static final DateTime _earliest = DateTime.utc(2026, 12, 7);
@@ -222,13 +303,37 @@ class _ChartData {
   final DateTime? releaseDate;
   final DateTime? ownedDate;
   final String range;
+  final bool axisFromWidth;
+  final double gap;
 
-  late final originX = FgGrid.cell * 1.5;
-  late final originY = size.height - FgGrid.cell;
-  // y 轴固定 2 格高；顶部 1 间距由图表区高度（3.5 格）提供，不压缩 y 轴。
+  static double _tinyLabelHeight() {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: '￥1.98',
+        style: FgText.regular(fontSize: FgType.tiny),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    return painter.height;
+  }
+
+  /// PC 小窗购买卡基准：13.5 格 = 左 1.5 格 + 绘制区 10.5 格 + 右 1.5 格，
+  /// 绘制区占 10.5 / 13.5 = 77.8%，左右各留 11.1%。
+  late final originX = axisFromWidth
+      ? size.width * (1.5 / 13.5)
+      : FgGrid.cell * 1.5;
+  // y 轴固定 2 格，与 PC 完全一致，禁止为留白压矮折线图。
   late final axisHeight = FgGrid.cell * 2;
-  late final axisWidth = FgGrid.cell * 10.5;
-  late final topY = originY - axisHeight;
+  /// Android：最高刻度上边界距购买按钮 [gap]；PC 维持原几何。
+  late final double topY = axisFromWidth
+      ? gap + _tinyLabelHeight() - FgType.tiny * 0.6
+      : originY - axisHeight;
+  late final double originY = axisFromWidth
+      ? topY + axisHeight
+      : size.height - FgGrid.cell;
+  late final axisWidth = axisFromWidth
+      ? size.width * (10.5 / 13.5)
+      : FgGrid.cell * 10.5;
   late final end = AppTime.businessDay();
   late final start = _computeStart();
 
@@ -558,7 +663,7 @@ class _PriceHistoryPainter extends CustomPainter {
           canvas,
           size: size,
           text: _formatPrice(d.originalPrice * k / 4),
-          offset: Offset(FgSpacing.gap, y),
+          offset: Offset(d.gap, y),
           align: TextAlign.left,
           bottom: y + FgType.tiny * 0.6,
           fade: fade,
@@ -575,7 +680,7 @@ class _PriceHistoryPainter extends CustomPainter {
         text: AppTime.keyOf(day).substring(5),
         offset: Offset(d.xOf(day), 0),
         align: TextAlign.center,
-        bottom: size.height - FgSpacing.gap,
+        bottom: size.height - d.gap,
         fade: fade,
       );
     }

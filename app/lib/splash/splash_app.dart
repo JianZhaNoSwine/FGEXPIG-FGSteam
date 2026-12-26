@@ -170,25 +170,17 @@ class _StartupRootState extends State<StartupRoot>
   Future<void> _prepareWallpapers() async {
     // 触发更新日志后台预取（不等待，失败不影响开屏）。
     _changelogLoad.catchError((_) {});
-    // 幻灯片只读本地 wallpaper 目录，不依赖云端活动目录，也不联网。
+    // 幻灯片只读本地核心资源目录中的壁纸图片（<id>_wallpaper.webp），
+    // 与 logo 同目录但不混入 logo，不依赖云端活动目录，也不联网。
     final root = ActivityCache.root;
     if (root != null) {
-      final dir = Directory('$root\\wallpaper');
+      final dir = ActivityCache.dir('resources/.core');
       try {
-        const extensions = <String>[
-          '.webp',
-          '.png',
-          '.jpg',
-          '.jpeg',
-          '.gif',
-          '.bmp',
-        ];
         final files = dir
             .listSync()
             .whereType<File>()
             .where(
-              (file) =>
-                  extensions.any((ext) => file.path.toLowerCase().endsWith(ext)),
+              (file) => file.path.toLowerCase().endsWith('_wallpaper.webp'),
             )
             .toList();
         for (final file in files) {
